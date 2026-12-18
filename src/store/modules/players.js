@@ -29,62 +29,62 @@ const getters = {
   },
   // calculate a Map of player => night order
   nightOrder({ players }, getters, rootState) {
-    const edition = rootState.edition;
+    const town = rootState.town;
     const otherTravellers = rootState.otherTravellers;
     const firstNight = [];
     const otherNight = [];
     players.forEach(({ role }) => {
-      role.firstNightInEdition = edition.firstNight
+      role.firstNightInTown = town.firstNight
         ? otherTravellers.has(role.id)
           ? role.firstNight
-            ? edition.firstNight.indexOf("dusk") + 1.2
+            ? town.firstNight.indexOf("dusk") + 1.2
             : 0
-          : edition.firstNight.indexOf(role.id) + 1
-        : edition.otherNight &&
+          : town.firstNight.indexOf(role.id) + 1
+        : town.otherNight &&
             !rootState.roles.has(role.id) &&
             !otherTravellers.has(role.id)
           ? 0
           : role.firstNight;
-      role.otherNightInEdition = edition.otherNight
+      role.otherNightInTown = town.otherNight
         ? otherTravellers.has(role.id)
           ? role.otherNight
-            ? edition.otherNight.indexOf("dusk") + 1.2
+            ? town.otherNight.indexOf("dusk") + 1.2
             : 0
-          : edition.otherNight.indexOf(role.id) + 1
-        : edition.firstNight &&
+          : town.otherNight.indexOf(role.id) + 1
+        : town.firstNight &&
             !rootState.roles.has(role.id) &&
             !otherTravellers.has(role.id)
           ? 0
           : role.otherNight;
-      if (role.firstNightInEdition && !firstNight.includes(role)) {
+      if (role.firstNightInTown && !firstNight.includes(role)) {
         firstNight.push(role);
       }
-      if (role.otherNightInEdition && !otherNight.includes(role)) {
+      if (role.otherNightInTown && !otherNight.includes(role)) {
         otherNight.push(role);
       }
     });
     rootState.npcs.forEach((npc) => {
-      npc.firstNightInEdition =
-        edition.firstNight && edition.firstNight.includes(npc.id)
-          ? edition.firstNight.indexOf(npc.id) + 1
-          : edition.firstNight && npc.firstNight
-            ? edition.firstNight.indexOf("dusk") + 1.1
+      npc.firstNightInTown =
+        town.firstNight && town.firstNight.includes(npc.id)
+          ? town.firstNight.indexOf(npc.id) + 1
+          : town.firstNight && npc.firstNight
+            ? town.firstNight.indexOf("dusk") + 1.1
             : npc.firstNight;
-      npc.otherNightInEdition =
-        edition.otherNight && edition.otherNight.includes(npc.id)
-          ? edition.otherNight.indexOf(npc.id) + 1
-          : edition.otherNight && npc.otherNight
-            ? edition.otherNight.indexOf("dusk") + 1.1
+      npc.otherNightInTown =
+        town.otherNight && town.otherNight.includes(npc.id)
+          ? town.otherNight.indexOf(npc.id) + 1
+          : town.otherNight && npc.otherNight
+            ? town.otherNight.indexOf("dusk") + 1.1
             : npc.otherNight;
-      if (npc.firstNightInEdition && !firstNight.includes(npc)) {
+      if (npc.firstNightInTown && !firstNight.includes(npc)) {
         firstNight.push(npc);
       }
-      if (npc.otherNightInEdition && !otherNight.includes(npc)) {
+      if (npc.otherNightInTown && !otherNight.includes(npc)) {
         otherNight.push(npc);
       }
     });
-    firstNight.sort((a, b) => a.firstNightInEdition - b.firstNightInEdition);
-    otherNight.sort((a, b) => a.otherNightInEdition - b.otherNightInEdition);
+    firstNight.sort((a, b) => a.firstNightInTown - b.firstNightInTown);
+    otherNight.sort((a, b) => a.otherNightInTown - b.otherNightInTown);
     const nightOrder = new Map();
     players.forEach((player) => {
       const first = firstNight.indexOf(player.role) + 1;

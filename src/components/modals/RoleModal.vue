@@ -17,7 +17,7 @@
       </li>
       <li>
         <h3>
-          Choose a new character for
+          Choose a new role for
           {{
             playerIndex >= 0 && players.length
               ? players[playerIndex].name
@@ -42,10 +42,10 @@
     >
       <span
         class="button"
-        :class="{ townsfolk: tab === 'editionRoles' }"
-        @click="tab = 'editionRoles'"
+        :class="{ townsfolk: tab === 'townRoles' }"
+        @click="tab = 'townRoles'"
       >
-        Edition Roles
+        Town Roles
       </span>
       <span
         class="button"
@@ -94,7 +94,7 @@ export default {
       return this.modals.role && this.availableRoles.length;
     },
     displayedRoles() {
-      if (this.tab === "editionRoles" || !this.otherTravellers.size)
+      if (this.tab === "townRoles" || !this.otherTravellers.size)
         return this.availableRoles;
       else return [...this.otherTravellers.values()];
     },
@@ -104,7 +104,7 @@ export default {
   },
   data() {
     return {
-      tab: "editionRoles",
+      tab: "townRoles",
       alignment: "Regular",
       query: "",
     };
@@ -154,8 +154,8 @@ export default {
       return 0;
     },
     queryMatches(name) {
-      // A search query matches if, after removing all non-word characters,
-      // it is a case-insensitive prefix of the character name.
+      // A search query matches if, after removing all non-word roles,
+      // it is a case-insensitive prefix of the role name.
       const simplify = (str) => str.replaceAll(/\W+/g, "").toLowerCase();
       return simplify(name || "").startsWith(simplify(this.query));
     },
@@ -182,7 +182,7 @@ export default {
   watch: {
     isDisplayed(shown) {
       if (shown) {
-        this.tab = "editionRoles";
+        this.tab = "townRoles";
         this.alignment = "Regular";
         this.query = "";
         this.$nextTick(() => this.$refs.searchInput.focus());

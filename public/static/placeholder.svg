@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#263a39"/>
+  <path d="M42 42h428v428H42z" fill="none" stroke="#d7c9a1" stroke-width="12"/>
+  <text x="256" y="235" fill="#fff" font-family="sans-serif" font-size="48" text-anchor="middle">APP ICON</text>
+  <text x="256" y="300" fill="#d7c9a1" font-family="sans-serif" font-size="44" text-anchor="middle">PLACEHOLDER</text>
+</svg>

@@ -3,7 +3,7 @@
     "id": "steward",
     "name": "Steward",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Point to the player marked *KNOW*.",
     "reminders": [
       "Know"
@@ -16,7 +16,7 @@
     "id": "knight",
     "name": "Knight",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Point to the 2 players marked *KNOW*.",
     "reminders": [
       "Know",
@@ -29,7 +29,7 @@
   {
     "id": "chef",
     "name": "Chef",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "Give a finger signal.",
     "reminders": [],
@@ -40,7 +40,7 @@
   {
     "id": "noble",
     "name": "Noble",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Point to the 3 players marked *KNOW*.",
     "reminders": [
@@ -55,7 +55,7 @@
   {
     "id": "investigator",
     "name": "Investigator",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "Show the Minion character token. Point to both the *MINION* and *WRONG* players.",
     "reminders": [
@@ -69,7 +69,7 @@
   {
     "id": "washerwoman",
     "name": "Washerwoman",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "Show the Townsfolk character token. Point to both the *TOWNSFOLK* and *WRONG* players.",
     "reminders": [
@@ -83,7 +83,7 @@
   {
     "id": "clockmaker",
     "name": "Clockmaker",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "Give a finger signal.",
     "reminders": [],
@@ -94,7 +94,7 @@
   {
     "id": "grandmother",
     "name": "Grandmother",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "firstNightReminder": "Point to the grandchild player & show their character token.",
     "otherNightReminder": "If the grandchild was killed by the Demon, the Grandmother dies too. :reminder:",
@@ -109,7 +109,7 @@
   {
     "id": "librarian",
     "name": "Librarian",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "Show the Outsider character token. Point to both the *OUTSIDER* and *WRONG* players.",
     "reminders": [
@@ -124,7 +124,7 @@
     "id": "shugenja",
     "name": "Shugenja",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Point clockwise or anticlockwise.",
     "reminders": [],
     "setup": false,
@@ -134,7 +134,7 @@
   {
     "id": "pixie",
     "name": "Pixie",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Show the Townsfolk character token marked *MAD*.",
     "reminders": [
@@ -148,7 +148,7 @@
   {
     "id": "bountyhunter",
     "name": "Bounty Hunter",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Point to the player marked *KNOW*. ",
     "otherNightReminder": "If the player marked *KNOW* died today or tonight, point to the new player marked *KNOW*.",
@@ -162,7 +162,7 @@
   {
     "id": "empath",
     "name": "Empath",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "Give a finger signal.",
     "otherNightReminder": "Give a finger signal.",
@@ -175,7 +175,7 @@
     "id": "highpriestess",
     "name": "High Priestess",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Point to a player.",
     "otherNightReminder": "Point to a player.",
     "reminders": [],
@@ -186,7 +186,7 @@
   {
     "id": "sailor",
     "name": "Sailor",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "firstNightReminder": "The Sailor chooses a living player. :reminder:",
     "otherNightReminder": "The Sailor chooses a living player. :reminder:",
@@ -200,7 +200,7 @@
   {
     "id": "balloonist",
     "name": "Balloonist",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Point to any player. :reminder:",
     "otherNightReminder": "Point to a player with a different character type to the previously shown player. :reminder:",
@@ -214,7 +214,7 @@
   {
     "id": "general",
     "name": "General",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Give a thumb signal.",
     "otherNightReminder": "Give a thumb signal.",
@@ -226,7 +226,7 @@
   {
     "id": "preacher",
     "name": "Preacher",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "The Preacher chooses a player. :reminder: If they chose a Minion: Put the Preacher to sleep. Wake the target. Show the *THIS CHARACTER SELECTED YOU* & Preacher tokens.",
     "otherNightReminder": "The Preacher chooses a player. :reminder: If they chose a Minion: Put the Preacher to sleep. Wake the target. Show the *THIS CHARACTER SELECTED YOU* & Preacher tokens.",
@@ -242,7 +242,7 @@
   {
     "id": "chambermaid",
     "name": "Chambermaid",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "firstNightReminder": "The Chambermaid chooses 2 living players. Give a finger signal.",
     "otherNightReminder": "The Chambermaid chooses 2 living players. Give a finger signal.",
@@ -255,7 +255,7 @@
     "id": "villageidiot",
     "name": "Village Idiot",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "If there are multiple Village Idiots, mark one as *DRUNK*. :reminder: Wake the Village Idiots one at a time to choose a player. Give a thumb signal.",
     "otherNightReminder": "Wake the Village Idiots one at a time to choose a player. Give a thumb signal.",
     "reminders": [
@@ -274,7 +274,7 @@
   {
     "id": "snakecharmer",
     "name": "Snake Charmer",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "The Snake Charmer chooses a player. If they chose the Demon: Show the *YOU ARE* & Demon tokens. Give a thumbs down. Swap the Snake Charmer & Demon tokens. Put the old Snake Charmer to sleep. Wake the old Demon. Show the *YOU ARE* and Snake Charmer tokens & give a thumbs up. :reminder:",
     "otherNightReminder": "The Snake Charmer chooses a player. If they chose the Demon: Show the *YOU ARE* & Demon tokens. Give a thumbs down. Swap the Snake Charmer & Demon tokens. Put the old Snake Charmer to sleep. Wake the old Demon. Show the *YOU ARE* and Snake Charmer tokens & give a thumbs up. :reminder:",
@@ -288,7 +288,7 @@
   {
     "id": "mathematician",
     "name": "Mathematician",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "Give a finger signal.",
     "otherNightReminder": "Give a finger signal.",
@@ -306,7 +306,7 @@
   {
     "id": "king",
     "name": "King",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Wake the Demon: Show the *THIS PLAYER IS* & King tokens, then point to the King.",
     "otherNightReminder": "If the dead equal or outnumber the living, show the character token of a living player.",
@@ -318,7 +318,7 @@
   {
     "id": "dreamer",
     "name": "Dreamer",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "The Dreamer points to a player. Show 1 good & 1 evil character token, 1 of which is their character.",
     "otherNightReminder": "The Dreamer points to a player. Show 1 good & 1 evil character token, 1 of which is their character.",
@@ -330,7 +330,7 @@
   {
     "id": "fortuneteller",
     "name": "Fortune Teller",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "firstNightReminder": "The Fortune Teller chooses 2 players. Nod if either is the Demon (or the *RED HERRING*).",
     "otherNightReminder": "The Fortune Teller chooses 2 players. Nod if either is the Demon (or the *RED HERRING*).",
@@ -344,7 +344,7 @@
   {
     "id": "cultleader",
     "name": "Cult Leader",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "The Cult Leader might change alignment. If so, show the *YOU ARE* info token & give a thumb signal.",
     "otherNightReminder": "The Cult Leader might change alignment. If so, show the *YOU ARE* info token & give a thumb signal.",
@@ -356,7 +356,7 @@
   {
     "id": "flowergirl",
     "name": "Flowergirl",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "otherNightReminder": "Either nod or shake your head.",
     "reminders": [
@@ -370,7 +370,7 @@
   {
     "id": "towncrier",
     "name": "Town Crier",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "otherNightReminder": "Either nod or shake your head.",
     "reminders": [
@@ -384,7 +384,7 @@
   {
     "id": "oracle",
     "name": "Oracle",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "otherNightReminder": "Give a finger signal.",
     "reminders": [],
@@ -395,7 +395,7 @@
   {
     "id": "undertaker",
     "name": "Undertaker",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "otherNightReminder": "If a player was executed today, show their character token.",
     "reminders": [
@@ -408,7 +408,7 @@
   {
     "id": "innkeeper",
     "name": "Innkeeper",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "otherNightReminder": "The Innkeeper chooses 2 players. :reminder: :reminder: :reminder:",
     "reminders": [
@@ -423,7 +423,7 @@
   {
     "id": "monk",
     "name": "Monk",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "otherNightReminder": "The Monk chooses a player. :reminder:",
     "reminders": [
@@ -436,7 +436,7 @@
   {
     "id": "gambler",
     "name": "Gambler",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "otherNightReminder": "The Gambler chooses a player & a character. :reminder:",
     "reminders": [
@@ -449,7 +449,7 @@
   {
     "id": "acrobat",
     "name": "Acrobat",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "otherNightReminder": "The Acrobat chooses a player. :reminder:",
     "reminders": [
@@ -463,7 +463,7 @@
   {
     "id": "exorcist",
     "name": "Exorcist",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "otherNightReminder": "The Exorcist chooses a player. :reminder: Put the Exorcist to sleep. If the Exorcist chose the Demon: Wake the Demon. Show the *THIS CHARACTER SELECTED YOU* & Exorcist tokens. Point to the Exorcist.",
     "reminders": [
@@ -476,7 +476,7 @@
   {
     "id": "lycanthrope",
     "name": "Lycanthrope",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "otherNightReminder": "The Lycanthrope chooses a player. :reminder:",
     "reminders": [
@@ -490,7 +490,7 @@
   {
     "id": "gossip",
     "name": "Gossip",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "otherNightReminder": "If the Gossip is due to kill a player, they die. :reminder:",
     "reminders": [
@@ -503,7 +503,7 @@
   {
     "id": "savant",
     "name": "Savant",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "reminders": [],
     "setup": false,
@@ -514,7 +514,7 @@
     "id": "alsaahir",
     "name": "Alsaahir",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "reminders": [],
     "setup": false,
     "ability": "Each day, if you publicly guess which players are Minion(s) and which are Demon(s), good wins.",
@@ -523,7 +523,7 @@
   {
     "id": "engineer",
     "name": "Engineer",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "The Engineer might choose Minions or Demons. Put the Engineer to sleep. Wake the target(s) one at a time. Show the *YOU ARE* info token & their new character token. :reminder:",
     "otherNightReminder": "The Engineer might choose Minions or Demons. Put the Engineer to sleep. Wake the target(s) one at a time. Show the *YOU ARE* info token & their new character token. :reminder:",
@@ -537,7 +537,7 @@
   {
     "id": "nightwatchman",
     "name": "Nightwatchman",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "The Nightwatchman might choose a player. Put the Nightwatchman to sleep. Wake the target. Show the *THIS PLAYER IS* & Nightwatchman tokens, then point to the Nightwatchman. :reminder:",
     "otherNightReminder": "The Nightwatchman might choose a player. Put the Nightwatchman to sleep. Wake the target. Show the *THIS PLAYER IS* & Nightwatchman tokens, then point to the Nightwatchman. :reminder:",
@@ -551,7 +551,7 @@
   {
     "id": "courtier",
     "name": "Courtier",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "firstNightReminder": "The Courtier might choose a character. :reminder: :reminder:",
     "otherNightReminder": "The Courtier might choose a character. :reminder: :reminder:",
@@ -568,7 +568,7 @@
   {
     "id": "seamstress",
     "name": "Seamstress",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "The Seamstress might choose 2 players. Nod or shake your head. :reminder:",
     "otherNightReminder": "The Seamstress might choose 2 players. Nod or shake your head. :reminder:",
@@ -582,7 +582,7 @@
   {
     "id": "philosopher",
     "name": "Philosopher",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "firstNightReminder": "The Philosopher might choose a character. If necessary, swap their character token. :reminder:",
     "otherNightReminder": "The Philosopher might choose a character. If necessary, swap their character token. :reminder:",
@@ -605,7 +605,7 @@
   {
     "id": "huntsman",
     "name": "Huntsman",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "The Huntsman might choose a player. :reminder: If they chose the Damsel: Put the Huntsman to sleep. Wake the target. Show the *YOU ARE* info token & their new character token.",
     "otherNightReminder": "The Huntsman might choose a player. :reminder: If they chose the Damsel: Put the Huntsman to sleep. Wake the target. Show the *YOU ARE* info token & their new character token.",
@@ -619,7 +619,7 @@
   {
     "id": "professor",
     "name": "Professor",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "otherNightReminder": "The Professor might choose a dead player. :reminder: :reminder:",
     "reminders": [
@@ -633,7 +633,7 @@
   {
     "id": "artist",
     "name": "Artist",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "reminders": [
       "No Ability"
@@ -645,7 +645,7 @@
   {
     "id": "slayer",
     "name": "Slayer",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "reminders": [
       "No Ability"
@@ -657,7 +657,7 @@
   {
     "id": "fisherman",
     "name": "Fisherman",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "reminders": [
       "No Ability"
@@ -670,7 +670,7 @@
     "id": "princess",
     "name": "Princess",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "If the Princess nominated the player who was executed today, wake the Demon as normal, but no one dies to the Demon's ability. :reminder:",
     "reminders": [
       "Doesn't Kill"
@@ -682,7 +682,7 @@
   {
     "id": "juggler",
     "name": "Juggler",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "otherNightReminder": "Give a finger signal.",
     "reminders": [
@@ -699,7 +699,7 @@
   {
     "id": "soldier",
     "name": "Soldier",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "reminders": [],
     "setup": false,
@@ -709,7 +709,7 @@
   {
     "id": "alchemist",
     "name": "Alchemist",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Show the *YOU ARE* info token and a Minion token.",
     "reminders": [],
@@ -729,7 +729,7 @@
   {
     "id": "cannibal",
     "name": "Cannibal",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "reminders": [
       "Poisoned",
@@ -742,7 +742,7 @@
   {
     "id": "amnesiac",
     "name": "Amnesiac",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Do whatever needs to be done to satisfy the Amnesiac's ability.",
     "otherNightReminder": "Do whatever needs to be done to satisfy the Amnesiac's ability.",
@@ -758,7 +758,7 @@
   {
     "id": "farmer",
     "name": "Farmer",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "otherNightReminder": "If the Farmer died tonight, wake a living good player. Show the *YOU ARE* info token and a Farmer token.",
     "reminders": [],
@@ -769,7 +769,7 @@
   {
     "id": "minstrel",
     "name": "Minstrel",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "reminders": [
       "Everyone Is Drunk"
@@ -781,7 +781,7 @@
   {
     "id": "ravenkeeper",
     "name": "Ravenkeeper",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "otherNightReminder": "If the Ravenkeeper died tonight, the Ravenkeeper chooses a player. Show that player's character token.",
     "reminders": [],
@@ -792,7 +792,7 @@
   {
     "id": "sage",
     "name": "Sage",
-    "edition": "snv",
+    "town": "snv",
     "team": "townsfolk",
     "otherNightReminder": "If the Demon killed the Sage, wake the Sage and point to 2 players, 1 of which is the Demon.",
     "reminders": [],
@@ -803,7 +803,7 @@
   {
     "id": "choirboy",
     "name": "Choirboy",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "otherNightReminder": "If the Demon killed the King, point to the Demon player.",
     "reminders": [],
@@ -815,7 +815,7 @@
     "id": "banshee",
     "name": "Banshee",
     "team": "townsfolk",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "If the Banshee was killed by the Demon tonight, announce that the Banshee has died. :reminder:",
     "reminders": [
       "Has Ability"
@@ -827,7 +827,7 @@
   {
     "id": "tealady",
     "name": "Tea Lady",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "reminders": [
       "Cannot Die",
@@ -840,7 +840,7 @@
   {
     "id": "mayor",
     "name": "Mayor",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "reminders": [],
     "setup": false,
@@ -850,7 +850,7 @@
   {
     "id": "fool",
     "name": "Fool",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "reminders": [
       "No Ability"
@@ -862,7 +862,7 @@
   {
     "id": "virgin",
     "name": "Virgin",
-    "edition": "tb",
+    "town": "tb",
     "team": "townsfolk",
     "reminders": [
       "No Ability"
@@ -874,7 +874,7 @@
   {
     "id": "magician",
     "name": "Magician",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "During Minion Info, point to the Magician and the Demon. During Demon Info, point to the Magician and the Minions.",
     "reminders": [],
@@ -885,7 +885,7 @@
   {
     "id": "poppygrower",
     "name": "Poppy Grower",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "firstNightReminder": "Skip Minion Info and Demon Info. Wake the Demon. Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 not-in-play good character tokens.",
     "otherNightReminder": "If the Poppy Grower died today or tonight, wake all Minions. Show the *THIS IS THE DEMON* token. Point to the Demon. Put the Minions to sleep. Wake the Demon. Show the *THESE ARE YOUR MINIONS* token. Point to the Minions.",
@@ -899,7 +899,7 @@
   {
     "id": "pacifist",
     "name": "Pacifist",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "townsfolk",
     "reminders": [],
     "setup": false,
@@ -909,7 +909,7 @@
   {
     "id": "atheist",
     "name": "Atheist",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "townsfolk",
     "reminders": [],
     "setup": true,
@@ -930,7 +930,7 @@
     "id": "hermit",
     "name": "Hermit",
     "team": "outsider",
-    "edition": "carousel",
+    "town": "carousel",
     "reminders": [
       "1",
       "2",
@@ -943,7 +943,7 @@
   {
     "id": "butler",
     "name": "Butler",
-    "edition": "tb",
+    "town": "tb",
     "team": "outsider",
     "firstNightReminder": "The Butler chooses a player. :reminder:",
     "otherNightReminder": "The Butler chooses a player. :reminder:",
@@ -957,7 +957,7 @@
   {
     "id": "goon",
     "name": "Goon",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "outsider",
     "reminders": [
       "Drunk"
@@ -970,7 +970,7 @@
     "id": "ogre",
     "name": "Ogre",
     "team": "outsider",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "The Ogre chooses a player. :reminder:",
     "reminders": [
       "Friend"
@@ -982,7 +982,7 @@
   {
     "id": "lunatic",
     "name": "Lunatic",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "outsider",
     "firstNightReminder": "If there are 7 or more players, wake the Lunatic: Show the *THESE ARE YOUR MINIONS* token. Point to any players. Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 good character tokens. Put the Lunatic to sleep. Wake the Demon. Show the *YOU ARE* info token and the Demon token. Show the *THIS PLAYER IS* info token and the Lunatic token, then point to the Lunatic.",
     "otherNightReminder": "Do whatever needs to be done to simulate the Demon acting. Put the Lunatic to sleep. Wake the Demon. Show the Lunatic token & point to them, then their target(s).",
@@ -998,7 +998,7 @@
   {
     "id": "drunk",
     "name": "Drunk",
-    "edition": "tb",
+    "town": "tb",
     "team": "outsider",
     "reminders": [],
     "remindersGlobal": [
@@ -1021,7 +1021,7 @@
   {
     "id": "tinker",
     "name": "Tinker",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "outsider",
     "otherNightReminder": "The Tinker might die. :reminder:",
     "reminders": [
@@ -1034,7 +1034,7 @@
   {
     "id": "recluse",
     "name": "Recluse",
-    "edition": "tb",
+    "town": "tb",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1044,7 +1044,7 @@
   {
     "id": "golem",
     "name": "Golem",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "reminders": [
       "May Not Nominate"
@@ -1056,7 +1056,7 @@
   {
     "id": "sweetheart",
     "name": "Sweetheart",
-    "edition": "snv",
+    "town": "snv",
     "team": "outsider",
     "otherNightReminder": "If the Sweetheart died, a player became drunk immediately. If you haven't done this yet, do so now. :reminder:",
     "reminders": [
@@ -1070,7 +1070,7 @@
     "id": "plaguedoctor",
     "name": "Plague Doctor",
     "team": "outsider",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "If the Plague Doctor died, the Storyteller gained a Minion ability. If you haven’t done this yet, do so now. :reminder:",
     "reminders": [
       "Storyteller Ability"
@@ -1082,7 +1082,7 @@
   {
     "id": "klutz",
     "name": "Klutz",
-    "edition": "snv",
+    "town": "snv",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1092,7 +1092,7 @@
   {
     "id": "moonchild",
     "name": "Moonchild",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "outsider",
     "otherNightReminder": "If the Moonchild is due to kill a good player, they die. :reminder:",
     "reminders": [
@@ -1105,7 +1105,7 @@
   {
     "id": "saint",
     "name": "Saint",
-    "edition": "tb",
+    "town": "tb",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1115,7 +1115,7 @@
   {
     "id": "barber",
     "name": "Barber",
-    "edition": "snv",
+    "town": "snv",
     "team": "outsider",
     "otherNightReminder": "If the Barber died today or tonight, show the Demon the *THIS CHARACTER SELECTED YOU* & Barber tokens. If the Demon chose 2 players, wake one at a time. Show the *YOU ARE* token & their new character token.",
     "reminders": [
@@ -1129,7 +1129,7 @@
     "id": "hatter",
     "name": "Hatter",
     "team": "outsider",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "If the Hatter died, wake the Minions & Demons. Each may choose a new character. If they do, show the *YOU ARE* token & their new character token.",
     "reminders": [
       "Tea Party Tonight"
@@ -1141,7 +1141,7 @@
   {
     "id": "mutant",
     "name": "Mutant",
-    "edition": "snv",
+    "town": "snv",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1151,7 +1151,7 @@
   {
     "id": "politician",
     "name": "Politician",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1162,7 +1162,7 @@
     "id": "zealot",
     "name": "Zealot",
     "team": "outsider",
-    "edition": "carousel",
+    "town": "carousel",
     "reminders": [],
     "setup": false,
     "ability": "If there are 5 or more players alive, you must vote for every nomination.",
@@ -1171,7 +1171,7 @@
   {
     "id": "damsel",
     "name": "Damsel",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "firstNightReminder": "During Minion Info, show the Minions the Damsel token. If you haven't done this yet, do so now. If the Damsel was chosen by the Huntsman, show the *YOU ARE* info token & their new character token.",
     "otherNightReminder": "If the Damsel was chosen by the Huntsman, show the *YOU ARE* info token & their new character token.",
@@ -1185,7 +1185,7 @@
   {
     "id": "snitch",
     "name": "Snitch",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "firstNightReminder": "Wake each Minion. Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 not-in-play character tokens.",
     "reminders": [],
@@ -1196,7 +1196,7 @@
   {
     "id": "heretic",
     "name": "Heretic",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "reminders": [],
     "setup": false,
@@ -1206,7 +1206,7 @@
   {
     "id": "puzzlemaster",
     "name": "Puzzlemaster",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "outsider",
     "reminders": [
       "Drunk",
@@ -1219,7 +1219,7 @@
   {
     "id": "mezepheles",
     "name": "Mezepheles",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "Show the secret word.",
     "otherNightReminder": "If a good player said the secret word, wake the player. Show the *YOU ARE* info token & give a thumbs-down. :reminder: :reminder:",
@@ -1234,7 +1234,7 @@
   {
     "id": "godfather",
     "name": "Godfather",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "minion",
     "firstNightReminder": "Show the character tokens of all in-play Outsiders.",
     "otherNightReminder": "If an Outsider died today, the Godfather chooses a player. :reminder:",
@@ -1249,7 +1249,7 @@
   {
     "id": "poisoner",
     "name": "Poisoner",
-    "edition": "tb",
+    "town": "tb",
     "team": "minion",
     "firstNightReminder": "The Poisoner chooses a player. :reminder:",
     "otherNightReminder": "The Poisoner chooses a player. :reminder:",
@@ -1263,7 +1263,7 @@
   {
     "id": "devilsadvocate",
     "name": "Devil's Advocate",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "minion",
     "firstNightReminder": "The Devil's Advocate chooses a living player. :reminder:",
     "otherNightReminder": "The Devil's Advocate chooses a living player. :reminder:",
@@ -1277,7 +1277,7 @@
   {
     "id": "spy",
     "name": "Spy",
-    "edition": "tb",
+    "town": "tb",
     "team": "minion",
     "firstNightReminder": "Show the Grimoire for as long as the Spy needs.",
     "otherNightReminder": "Show the Grimoire for as long as the Spy needs.",
@@ -1297,7 +1297,7 @@
     "id": "harpy",
     "name": "Harpy",
     "team": "minion",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "The Harpy chooses 2 players. :reminder: :reminder: Put the Harpy to sleep. Wake the 1st target. Show the *THIS CHARACTER SELECTED YOU* token, the Harpy token, then point to the 2nd target.",
     "otherNightReminder": "The Harpy chooses 2 players. :reminder: :reminder: Put the Harpy to sleep. Wake the 1st target. Show the *THIS CHARACTER SELECTED YOU* token, the Harpy token, then point to the 2nd target.",
     "reminders": [
@@ -1311,7 +1311,7 @@
   {
     "id": "witch",
     "name": "Witch",
-    "edition": "snv",
+    "town": "snv",
     "team": "minion",
     "firstNightReminder": "The Witch chooses a player. :reminder:",
     "otherNightReminder": "The Witch chooses a player. :reminder:",
@@ -1325,7 +1325,7 @@
   {
     "id": "cerenovus",
     "name": "Cerenovus",
-    "edition": "snv",
+    "town": "snv",
     "team": "minion",
     "firstNightReminder": "The Cerenovus chooses a player & a character. :reminder: Put the Cerenovus to sleep. Wake the target. Show the *THIS CHARACTER SELECTED YOU* token, the Cerenovus token, then the madness-character token.",
     "otherNightReminder": "The Cerenovus chooses a player & a character. :reminder: Put the Cerenovus to sleep. Wake the target. Show the *THIS CHARACTER SELECTED YOU* token, the Cerenovus token, then the madness-character token.",
@@ -1339,7 +1339,7 @@
   {
     "id": "fearmonger",
     "name": "Fearmonger",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "The Fearmonger chooses a player. :reminder: Announce that the Fearmonger has chosen a player.",
     "otherNightReminder": "The Fearmonger chooses a player. :reminder: If the target is different to last night, announce that the Fearmonger has chosen a player.",
@@ -1353,7 +1353,7 @@
   {
     "id": "pithag",
     "name": "Pit-Hag",
-    "edition": "snv",
+    "town": "snv",
     "team": "minion",
     "otherNightReminder": "The Pit-Hag chooses a player & a character. If they chose a character that is not in play: Put the Pit-Hag to sleep. Wake the target. Show the *YOU ARE* token & their new character token.",
     "reminders": [],
@@ -1364,7 +1364,7 @@
   {
     "id": "psychopath",
     "name": "Psychopath",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "reminders": [],
     "setup": false,
@@ -1374,7 +1374,7 @@
   {
     "id": "assassin",
     "name": "Assassin",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "minion",
     "otherNightReminder": "The Assassin might choose a player. :reminder: :reminder:",
     "reminders": [
@@ -1388,7 +1388,7 @@
   {
     "id": "wizard",
     "name": "Wizard",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "Do whatever needs to be done to satisfy the Wizard's ability.",
     "otherNightReminder": "Do whatever needs to be done to satisfy the Wizard's ability.",
@@ -1403,7 +1403,7 @@
   {
     "id": "widow",
     "name": "Widow",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "Show the Grimoire for as long as the Widow needs. The Widow chooses a player. :reminder: Put the Widow to sleep. Wake the player marked *KNOW* & show the Widow token. :reminder:",
     "reminders": [
@@ -1425,7 +1425,7 @@
   {
     "id": "xaan",
     "name": "Xaan",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "If X is 1, mark the Xaan with the *X* reminder token. :reminder: :reminder:",
     "otherNightReminder": "Change the Xaan reminder token to the relevant night. If it is night X, mark the Xaan with the *X* reminder token. :reminder: :reminder:",
@@ -1442,7 +1442,7 @@
   {
     "id": "marionette",
     "name": "Marionette",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "Wake the Demon. Show the *THIS PLAYER IS* & Marionette tokens. Point to the Marionette.",
     "reminders": [],
@@ -1467,7 +1467,7 @@
     "id": "wraith",
     "name": "Wraith",
     "team": "minion",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Wake the Wraith whenever other evil players wake.",
     "otherNightReminder": "Wake the Wraith whenever other evil players wake.",
     "reminders": [],
@@ -1486,7 +1486,7 @@
     "id": "summoner",
     "name": "Summoner",
     "team": "minion",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 not-in-play good character tokens.",
     "otherNightReminder": "Change the Summoner reminder token to the relevant night. :reminder: If it is night 3, the Summoner chooses a player & a Demon character. Put the Summoner to sleep. Wake the target. Show the *YOU ARE* and Demon tokens & give a thumbs-down.",
     "reminders": [
@@ -1501,7 +1501,7 @@
   {
     "id": "eviltwin",
     "name": "Evil Twin",
-    "edition": "snv",
+    "town": "snv",
     "team": "minion",
     "firstNightReminder": "Wake both twins. Allow eye contact. Show the good twin's character token to the Evil Twin & vice versa.",
     "reminders": [
@@ -1514,7 +1514,7 @@
   {
     "id": "goblin",
     "name": "Goblin",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "reminders": [
       "Claimed"
@@ -1526,7 +1526,7 @@
   {
     "id": "boomdandy",
     "name": "Boomdandy",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "reminders": [],
     "setup": false,
@@ -1543,7 +1543,7 @@
   {
     "id": "mastermind",
     "name": "Mastermind",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "minion",
     "reminders": [],
     "setup": false,
@@ -1553,7 +1553,7 @@
   {
     "id": "scarletwoman",
     "name": "Scarlet Woman",
-    "edition": "tb",
+    "town": "tb",
     "team": "minion",
     "otherNightReminder": "If the Scarlet Woman became the Demon today, show them the *YOU ARE* token, then the Demon token.",
     "reminders": [
@@ -1567,7 +1567,7 @@
     "id": "vizier",
     "name": "Vizier",
     "team": "minion",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Announce which player is the Vizier.",
     "reminders": [],
     "setup": false,
@@ -1577,7 +1577,7 @@
   {
     "id": "organgrinder",
     "name": "Organ Grinder",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "minion",
     "firstNightReminder": "The Organ Grinder either nods their head yes to be drunk, or shakes their head no to be sober. :reminder:",
     "otherNightReminder": "The Organ Grinder either nods their head yes to be drunk, or shakes their head no to be sober. :reminder:",
@@ -1599,7 +1599,7 @@
     "id": "boffin",
     "name": "Boffin",
     "team": "minion",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Wake the Boffin and the Demon. Show the *THIS CHARACTER SELECTED YOU* & Boffin tokens, then the not-in-play good character token.",
     "reminders": [],
     "setup": false,
@@ -1609,7 +1609,7 @@
   {
     "id": "baron",
     "name": "Baron",
-    "edition": "tb",
+    "town": "tb",
     "team": "minion",
     "reminders": [],
     "setup": true,
@@ -1620,7 +1620,7 @@
     "id": "yaggababble",
     "name": "Yaggababble",
     "team": "demon",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Show the Yaggababble their secret phrase.",
     "otherNightReminder": "For each time the Yaggababble said their phrase today, a player might die. :reminder:",
     "reminders": [
@@ -1635,7 +1635,7 @@
   {
     "id": "pukka",
     "name": "Pukka",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "demon",
     "firstNightReminder": "The Pukka chooses a player. :reminder:",
     "otherNightReminder": "The Pukka chooses a player. :reminder: The previously poisoned player dies then becomes healthy. :reminder:",
@@ -1651,7 +1651,7 @@
   {
     "id": "lilmonsta",
     "name": "Lil' Monsta",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "demon",
     "firstNightReminder": "Wake the Minions. They choose a player. :reminder: Put the Minions to sleep. Wake the target. Show the *YOU ARE* & Lil' Monsta tokens.",
     "otherNightReminder": "Wake the Minions. They choose a player. :reminder: Put the Minions to sleep. Wake the target. Show the *YOU ARE* & Lil' Monsta tokens. A player might die. :reminder:",
@@ -1679,7 +1679,7 @@
   {
     "id": "nodashii",
     "name": "No Dashii",
-    "edition": "snv",
+    "town": "snv",
     "team": "demon",
     "otherNightReminder": "The No Dashii chooses a player. :reminder:",
     "reminders": [
@@ -1694,7 +1694,7 @@
   {
     "id": "imp",
     "name": "Imp",
-    "edition": "tb",
+    "town": "tb",
     "team": "demon",
     "otherNightReminder": "The Imp chooses a player. :reminder: If the Imp chose themselves: Replace 1 alive Minion token with a spare Imp token. Put the old Imp to sleep. Wake the new Imp. Show the *YOU ARE* token, then show the Imp token.",
     "reminders": [
@@ -1707,7 +1707,7 @@
   {
     "id": "shabaloth",
     "name": "Shabaloth",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "demon",
     "otherNightReminder": "A previously chosen player might be resurrected. :reminder: The Shabaloth chooses 2 players. :reminder: :reminder:",
     "reminders": [
@@ -1723,7 +1723,7 @@
     "id": "ojo",
     "name": "Ojo",
     "team": "demon",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "The Ojo chooses a character. :reminder:",
     "reminders": [
       "Dead"
@@ -1736,7 +1736,7 @@
     "id": "kazali",
     "name": "Kazali",
     "team": "demon",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "The Kazali chooses which players are which Minions. Wake each target. Show the *YOU ARE* and Minion tokens & give a thumbs-down.",
     "otherNightReminder": "The Kazali chooses a player. :reminder:",
     "reminders": [
@@ -1749,7 +1749,7 @@
   {
     "id": "po",
     "name": "Po",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "demon",
     "otherNightReminder": "The Po may choose a player OR chooses 3 players if they chose no-one last night. :reminder: or :reminder: :reminder: :reminder:",
     "reminders": [
@@ -1765,7 +1765,7 @@
   {
     "id": "zombuul",
     "name": "Zombuul",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "demon",
     "otherNightReminder": "If no one died today, the Zombuul chooses a player. :reminder:",
     "reminders": [
@@ -1779,7 +1779,7 @@
   {
     "id": "vigormortis",
     "name": "Vigormortis",
-    "edition": "snv",
+    "town": "snv",
     "team": "demon",
     "otherNightReminder": "The Vigormortis chooses a player. :reminder: If that player is a Minion, poison a neighboring Townsfolk. :reminder: :reminder:",
     "reminders": [
@@ -1798,7 +1798,7 @@
   {
     "id": "vortox",
     "name": "Vortox",
-    "edition": "snv",
+    "town": "snv",
     "team": "demon",
     "otherNightReminder": "The Vortox chooses a player. :reminder:",
     "reminders": [
@@ -1811,7 +1811,7 @@
   {
     "id": "legion",
     "name": "Legion",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "demon",
     "otherNightReminder": "A player might die. :reminder:",
     "reminders": [
@@ -1831,7 +1831,7 @@
   {
     "id": "fanggu",
     "name": "Fang Gu",
-    "edition": "snv",
+    "town": "snv",
     "team": "demon",
     "otherNightReminder": "The Fang Gu chooses a player. :reminder: If they chose an Outsider (once only): Replace the Outsider token with the spare Fang Gu token. Put the Fang Gu to sleep. Wake the target. Show the *YOU ARE* and Fang Gu tokens & give a thumbs-down. :reminder:",
     "reminders": [
@@ -1846,7 +1846,7 @@
     "id": "lordoftyphon",
     "name": "Lord of Typhon",
     "team": "demon",
-    "edition": "carousel",
+    "town": "carousel",
     "firstNightReminder": "Wake the Lord of Typhon's neighbors. Show the *YOU ARE* and Minion tokens & give a thumbs-down.",
     "otherNightReminder": "The Lord of Typhon chooses a player. :reminder:",
     "reminders": [
@@ -1859,7 +1859,7 @@
   {
     "id": "lleech",
     "name": "Lleech",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "demon",
     "firstNightReminder": "The Lleech chooses a player. :reminder:",
     "otherNightReminder": "The Lleech chooses a player. :reminder:",
@@ -1874,7 +1874,7 @@
   {
     "id": "alhadikhia",
     "name": "Al-Hadikhia",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "demon",
     "otherNightReminder": "The Al-Hadikhia chooses 3 players. :reminder: :reminder: :reminder: In order, wake each target. They nod or shake their head. Put them to sleep before waking the next target.",
     "reminders": [
@@ -1889,7 +1889,7 @@
   {
     "id": "riot",
     "name": "Riot",
-    "edition": "carousel",
+    "town": "carousel",
     "otherNightReminder": "Change the Riot reminder token to the relevant day. :reminder: If it is night 3, you may wake the Minions. Show the *YOU ARE* & Riot tokens.",
     "team": "demon",
     "reminders": [
@@ -1904,7 +1904,7 @@
   {
     "id": "leviathan",
     "name": "Leviathan",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "demon",
     "firstNightReminder": "Announce that the Leviathan is in play. :reminder:",
     "otherNightReminder": "Change the Leviathan reminder token to the relevant day. :reminder: You may announce that the Leviathan is in play.",
@@ -1923,7 +1923,7 @@
   {
     "id": "thief",
     "name": "Thief",
-    "edition": "tb",
+    "town": "tb",
     "team": "traveller",
     "firstNightReminder": "The Thief chooses a player. :reminder:",
     "otherNightReminder": "The Thief chooses a player. :reminder:",
@@ -1944,7 +1944,7 @@
   {
     "id": "bureaucrat",
     "name": "Bureaucrat",
-    "edition": "tb",
+    "town": "tb",
     "team": "traveller",
     "firstNightReminder": "The Bureaucrat chooses a player. :reminder:",
     "otherNightReminder": "The Bureaucrat chooses a player. :reminder:",
@@ -1965,7 +1965,7 @@
   {
     "id": "barista",
     "name": "Barista",
-    "edition": "snv",
+    "town": "snv",
     "team": "traveller",
     "firstNightReminder": "Choose a player. Wake them, show the *THIS CHARACTER SELECTED YOU* & Barista tokens, then give a finger signal. :reminder:",
     "otherNightReminder": "Choose a player. Wake them, show the *THIS CHARACTER SELECTED YOU* & Barista tokens, then give a finger signal. :reminder:",
@@ -1982,7 +1982,7 @@
   {
     "id": "harlot",
     "name": "Harlot",
-    "edition": "snv",
+    "town": "snv",
     "team": "traveller",
     "otherNightReminder": "The Harlot chooses a living player. Put the Harlot to sleep. Wake the chosen player, show them the *THIS CHARACTER SELECTED YOU* token, then the Harlot token. If that player nods their head, wake the Harlot and show them the chosen player's character token. Both players might die. :reminder: :reminder:",
     "reminders": [
@@ -1996,7 +1996,7 @@
   {
     "id": "butcher",
     "name": "Butcher",
-    "edition": "snv",
+    "town": "snv",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2006,7 +2006,7 @@
   {
     "id": "cacklejack",
     "name": "Cacklejack",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "traveller",
     "otherNightReminder": "Before dawn, choose a player not marked *NOT ME*. Wake the target. Show the *YOU ARE* info token & their new character token.",
     "reminders": [
@@ -2019,7 +2019,7 @@
   {
     "id": "gunslinger",
     "name": "Gunslinger",
-    "edition": "tb",
+    "town": "tb",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2029,7 +2029,7 @@
   {
     "id": "matron",
     "name": "Matron",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2039,7 +2039,7 @@
   {
     "id": "gangster",
     "name": "Gangster",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2049,7 +2049,7 @@
   {
     "id": "bonecollector",
     "name": "Bone Collector",
-    "edition": "snv",
+    "town": "snv",
     "team": "traveller",
     "otherNightReminder": "The Bone Collector might choose a dead player. :reminder: If necessary, wake the chosen player to use their ability.",
     "reminders": [
@@ -2063,7 +2063,7 @@
   {
     "id": "judge",
     "name": "Judge",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "traveller",
     "reminders": [
       "No Ability"
@@ -2075,7 +2075,7 @@
   {
     "id": "apprentice",
     "name": "Apprentice",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "traveller",
     "firstNightReminder": "Show the *YOU ARE* info token, then a Townsfolk or Minion token. Swap the Apprentice & Townsfolk or Minion tokens. :reminder:",
     "reminders": [
@@ -2095,7 +2095,7 @@
   {
     "id": "beggar",
     "name": "Beggar",
-    "edition": "tb",
+    "town": "tb",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2105,7 +2105,7 @@
   {
     "id": "deviant",
     "name": "Deviant",
-    "edition": "snv",
+    "town": "snv",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2115,7 +2115,7 @@
   {
     "id": "scapegoat",
     "name": "Scapegoat",
-    "edition": "tb",
+    "town": "tb",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2125,7 +2125,7 @@
   {
     "id": "gnome",
     "name": "Gnome",
-    "edition": "carousel",
+    "town": "carousel",
     "team": "traveller",
     "reminders": [
       "Amigo"
@@ -2137,7 +2137,7 @@
   {
     "id": "bishop",
     "name": "Bishop",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "traveller",
     "reminders": [
       "Nominate Good",
@@ -2150,7 +2150,7 @@
   {
     "id": "voudon",
     "name": "Voudon",
-    "edition": "bmr",
+    "town": "bmr",
     "team": "traveller",
     "reminders": [],
     "setup": false,
@@ -2168,7 +2168,7 @@
     "setup": false,
     "name": "Angel",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Something bad might happen to whoever is most responsible for the death of a new player.",
     "flavor": "Let those who are without sin dare to raise their hand to my chosen, for I shall strike such fools down with the fury and righteousness of a thousand storms."
   },
@@ -2179,7 +2179,7 @@
     "setup": false,
     "name": "Buddhist",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "For the first 2 minutes of each day, veteran players may not talk.",
     "flavor": "You throw thorns. Falling in my silence, they become flowers."
   },
@@ -2191,7 +2191,7 @@
     "setup": true,
     "name": "Deus ex Fiasco",
     "team": "fabled",
-    "edition": "carousel",
+    "town": "carousel",
     "ability": "At least once per game, the Storyteller will make a mistake, correct it, and publicly admit to it.",
     "flavor": "It's not a bug, it's a feature. It's not an error, it's a tweak. It's not broken, it's quirky."
   },
@@ -2201,7 +2201,7 @@
     "setup": false,
     "name": "Djinn",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Use the Djinn's special rule. All players know what it is.",
     "flavor": "نحن لسنا هنا. انت لست حقيقي. كل شيء هو وهم. أسئلتك هي جبل نار في يوم صافٍ."
   },
@@ -2211,7 +2211,7 @@
     "setup": false,
     "name": "Doomsayer",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "If 4 or more players live, each living player may publicly choose (once per game) that a player of their own alignment dies.",
     "flavor": "And on the Seventh Day, there shall be a great flood and a pestilence upon the People of the Village of the Ravens! The dead shall rise and the living shall repent! O Woe! O Unholy day! Only by great sacrifice shall they prevail! So sayeth the Sages of Nostros and so sayeth I."
   },
@@ -2226,7 +2226,7 @@
     "setup": false,
     "name": "Duchess",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Each day, 3 players may choose to visit you. At night*, each visitor learns how many visitors are evil, but 1 gets false info.",
     "flavor": "We shall entertain between the hours of 6 and 7 precisely. Tea at 6:15. Scones at 6:45. Do not be late. Formal wear applies, as always."
   },
@@ -2236,7 +2236,7 @@
     "setup": false,
     "name": "Ferryman",
     "team": "fabled",
-    "edition": "carousel",
+    "town": "carousel",
     "ability": "On the final day, all dead players regain their vote token.",
     "special": [
       {
@@ -2255,7 +2255,7 @@
     "setup": false,
     "name": "Fibbin",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Once per game, 1 good player might get incorrect information.",
     "flavor": "Tee-hee-hee. Tee. Hee. Hee."
   },
@@ -2265,7 +2265,7 @@
     "setup": false,
     "name": "Fiddler",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Once per game, the Demon secretly chooses an opposing player: all players choose which of these 2 players win.",
     "special": [
       {
@@ -2284,7 +2284,7 @@
     "setup": false,
     "name": "Hell's Librarian",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "Something bad might happen to whoever talks when the Storyteller has asked for silence.",
     "flavor": "Shhhhhh. Please be quiet. It is best not to disturb the Librarian. I've heard it has a temper."
   },
@@ -2298,7 +2298,7 @@
     "setup": false,
     "name": "Revolutionary",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "2 neighboring players are known to be the same alignment. Once per game, 1 of them registers falsely.",
     "flavor": "United we feigned. Divided, we stalled."
   },
@@ -2308,7 +2308,7 @@
     "setup": true,
     "name": "Sentinel",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "There might be 1 extra or 1 fewer Outsider in play.",
     "flavor": "Name, please. Papers, please. Weapons, please."
   },
@@ -2320,7 +2320,7 @@
     "setup": false,
     "name": "Spirit of Ivory",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "There can't be more than 1 extra evil player.",
     "flavor": "The Wasteland calls. Bones rise to flesh, then fall to dust. The great spirit grows. The great spirit watches. The great spirit guides. The human listens, or the human is no more."
   },
@@ -2334,7 +2334,7 @@
     "setup": false,
     "name": "Toymaker",
     "team": "fabled",
-    "edition": "fabled",
+    "town": "fabled",
     "ability": "The Demon may choose not to attack & must do this at least once per game. Evil players get normal starting info.",
     "flavor": "It buzzes! It walks down stairs! It keeps you warm at night! It tastes like sugar! The kiddies love it! Introducing... the brand new... Warm'o-buzzy-wuzzy-walk'a'bot-thingy-contraption! Fun for all ages!"
   },
@@ -2347,7 +2347,7 @@
     "setup": true,
     "name": "Bootlegger",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "This script has homebrew characters or rules.",
     "flavor": "When I was born, I was named ‘Homebrewy McHomebrewface’, like my father before me. A respectable name, for a dignified age."
   },
@@ -2359,7 +2359,7 @@
     "setup": false,
     "name": "Big Wig",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "Each nominee chooses a player: until voting, only they may speak & they are mad the nominee is good or they might die.",
     "flavor": "Vanity asks ‘Is it popular?’ Cowardice asks ‘Is it safe?’ Conscience asks ‘Is it right?’ Who among us will ask: ‘Is it true?’"
   },
@@ -2369,7 +2369,7 @@
     "setup": true,
     "name": "Gardener",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "The Storyteller assigns all players' characters.",
     "special": [
       {
@@ -2388,7 +2388,7 @@
     "setup": false,
     "name": "God of Ug",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "One Ug hat. When wear Ug hat, must speak one sound at a time but vote twice. If fail, pass Ug hat.",
     "flavor": "Blessed are my children, for they see the beauty in simple things.",
     "special": [
@@ -2409,7 +2409,7 @@
     "setup": false,
     "name": "Hindu",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "The first 4 players to die are immediately reincarnated as Travellers of the same alignment.",
     "flavor": "चत्वारो मृत्युमध्ये पतन्ति, चत्वारो यात्री पुनरुद्गताः। चत्वारो धर्मे स्थितचित्तवृत्तेः, चत्वार एषां न पुनः क्षयः॥"
   },
@@ -2419,7 +2419,7 @@
     "setup": false,
     "name": "Knaves",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "There are 2 Storytellers: one lies & one tells the truth. Once per game, at dusk, they might switch.",
     "flavor": "Every wall is a door. Every meal is a feast."
   },
@@ -2429,7 +2429,7 @@
     "setup": true,
     "name": "Pope",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "There are duplicate good characters in play. They might also be bluffs.",
     "flavor": "...Pulcherrimae.",
     "special": [
@@ -2452,7 +2452,7 @@
     "setup": false,
     "name": "Storm Catcher",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "Name a good character. If in play, they can only die by execution, but evil players learn which player it is.",
     "flavor": "At dawn, the temple’s long shadow creeps to the fountain. At dusk, the obelisk blocks the red glare, cooling warm water under the archway. All lines converge here. A storm is coming, and this, this pebbled and lush and holy place between the apple trees, is the eye."
   },
@@ -2464,7 +2464,7 @@
     "setup": true,
     "name": "Tor",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "Players don't know their character or alignment. They learn them when they die.",
     "flavor": "With thunder as my voice and lightning as my blade, I, the eternal guardian, feast upon the fools who dare approach the forbidden gate. Behold, my sacred goal! To purge the beetle from the belly of the rocky earth, to ensnare it in a net of stars, on the hilltop where heaven meets earth."
   },
@@ -2476,7 +2476,7 @@
     "setup": false,
     "name": "Ventriloquist",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "If a player is mad as a fresh character during their nomination, they might not die if executed today.",
     "flavor": "Well, folks, gather ‘round! This here’s my pal Charlie, and he’s got a mouth on him that’d make a mule blush. But don’t worry folks, I do all the talkin’... or do I?"
   },
@@ -2490,7 +2490,7 @@
     "setup": false,
     "name": "Zenomancer",
     "team": "loric",
-    "edition": "loric",
+    "town": "loric",
     "ability": "One or more players each have a goal. When achieved, that player learns a piece of true info.",
     "flavor": "The universe is a verb not a noun, they say, and it is turtles, turtles all the way down. Turtles all the way down, my friend, turtles all the way down."
   }

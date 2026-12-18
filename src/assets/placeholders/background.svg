@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#252b2b"/>
+  <path d="M0 180h1600M0 360h1600M0 540h1600M0 720h1600" stroke="#394241" stroke-width="2"/>
+  <path d="M200 0v900M600 0v900M1000 0v900M1400 0v900" stroke="#394241" stroke-width="2"/>
+  <text x="800" y="445" fill="#fff" font-family="sans-serif" font-size="52" text-anchor="middle">BACKGROUND</text>
+  <text x="800" y="510" fill="#d7c9a1" font-family="sans-serif" font-size="42" text-anchor="middle">PLACEHOLDER</text>
+</svg>

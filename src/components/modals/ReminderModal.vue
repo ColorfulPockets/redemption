@@ -16,7 +16,7 @@
               {
                 id: reminder.role,
                 team: reminder.team,
-                edition: reminder.edition,
+                town: reminder.town,
                 image: reminder.image,
                 imageAlt: reminder.imageAlt,
               },
@@ -47,11 +47,11 @@ import { mapGetters, mapMutations, mapState } from "vuex";
  * @return {function(*): {image: string|string[]|string|*, role: *, name: *, imageAlt: string|*}}
  */
 const mapReminder =
-  ({ id, team, edition, image, imageAlt }) =>
+  ({ id, team, town, image, imageAlt }) =>
   (name) => ({
     role: id,
     team,
-    edition,
+    town,
     image,
     imageAlt,
     name,
@@ -184,8 +184,8 @@ export default {
       }
     },
     queryMatches(name) {
-      // A search query matches if, after removing all non-word characters,
-      // it is a case-insensitive prefix of the character name.
+      // A search query matches if, after removing all non-word roles,
+      // it is a case-insensitive prefix of the role name.
       const simplify = (str) => str.replaceAll(/\W+/g, "").toLowerCase();
       return simplify(name || "").startsWith(simplify(this.query));
     },
@@ -202,7 +202,7 @@ export default {
 
 <style scoped lang="scss">
 ul.reminders .reminder {
-  background: url("../../assets/reminder.webp") center center;
+  background: url("../../assets/placeholders/reminder.svg") center center;
   background-size: 100%;
   width: 14vh;
   height: 14vh;

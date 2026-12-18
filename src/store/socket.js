@@ -1,7 +1,8 @@
 class LiveSession {
   constructor(store) {
-    this._wss = "wss://clocktower.live:8001/";
-    // this._wss = "ws://localhost:8081/"; // uncomment if using local server with NODE_ENV=development
+    this._wss = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
+      window.location.hostname
+    }:8001/`;
     this._socket = null;
     this._isSpectator = true;
     this._gamestate = [];
@@ -132,8 +133,8 @@ class LiveSession {
       case "getGamestate":
         this.sendGamestate(params);
         break;
-      case "edition":
-        this._updateEdition(params);
+      case "town":
+        this._updateTown(params);
         break;
       case "npcs":
         this._updateNpcs(params);
@@ -341,7 +342,7 @@ class LiveSession {
       });
     } else {
       const { session, grimoire, npcs } = this._store.state;
-      this.sendEdition(playerId);
+      this.sendTown(playerId);
       this._sendDirect(playerId, "gs", {
         gamestate: this._gamestate,
         isNight: grimoire.isNight,
@@ -463,31 +464,31 @@ class LiveSession {
   }
 
   /**
-   * Publish an edition update. ST only
+   * Publish an town update. ST only
    * @param playerId
    */
-  sendEdition(playerId = "") {
+  sendTown(playerId = "") {
     if (this._isSpectator) return;
-    const { edition } = this._store.state;
+    const { town } = this._store.state;
     let roles;
-    if (!edition.isOfficial) {
+    if (!town.isOfficial) {
       roles = this._store.getters.customRolesStripped;
     }
-    this._sendDirect(playerId, "edition", {
-      edition: edition.isOfficial ? { id: edition.id } : edition,
+    this._sendDirect(playerId, "town", {
+      town: town.isOfficial ? { id: town.id } : town,
       ...(roles ? { roles } : {}),
     });
   }
 
   /**
-   * Update edition and roles for custom editions.
-   * @param edition
+   * Update town and roles for custom towns.
+   * @param town
    * @param roles
    * @private
    */
-  _updateEdition({ edition, roles }) {
+  _updateTown({ town, roles }) {
     if (!this._isSpectator) return;
-    this._store.commit("setEdition", edition);
+    this._store.commit("setTown", town);
     if (roles) {
       this._store.commit("setCustomRoles", roles);
       const missing = [];
@@ -502,12 +503,12 @@ class LiveSession {
       });
       if (missing.length) {
         alert(
-          `This session contains custom characters that can't be found. ` +
+          `This session contains custom roles that can't be found. ` +
             `Please load them before joining! ` +
             `Missing roles: ${missing.join(", ")}`,
         );
         this.disconnect();
-        this._store.commit("toggleModal", "edition");
+        this._store.commit("toggleModal", "town");
       }
     }
   }
@@ -876,7 +877,7 @@ class LiveSession {
     const message = {};
 
     gtag("event", "send_roles", {
-      edition: this._store.state.edition.name,
+      town: this._store.state.town.name,
       player_count: this._store.state.players.players.length,
     });
 
@@ -888,13 +889,13 @@ class LiveSession {
         ];
 
         gtag("event", "send_role", {
-          edition: this._store.state.edition.name,
+          town: this._store.state.town.name,
           player_count: this._store.state.players.players.length,
           role: player.role.id,
         });
 
         gtag("event", "send_role_" + player.role.id, {
-          edition: this._store.state.edition.name,
+          town: this._store.state.town.name,
           player_count: this._store.state.players.players.length,
         });
       }
@@ -922,7 +923,7 @@ class LiveSession {
       this._send("nomination", nomination);
 
       gtag("event", "nomination", {
-        edition: this._store.state.edition.name,
+        town: this._store.state.town.name,
       });
     }
   }
@@ -957,7 +958,7 @@ class LiveSession {
       ? "enabled"
       : "disabled";
     gtag("event", "vote_history_" + enabled, {
-      edition: this._store.state.edition.name,
+      town: this._store.state.town.name,
     });
   }
 
@@ -972,7 +973,7 @@ class LiveSession {
       ? "enabled"
       : "disabled";
     gtag("event", "self_naming_" + enabled, {
-      edition: this._store.state.edition.name,
+      town: this._store.state.town.name,
     });
   }
 
@@ -990,7 +991,7 @@ class LiveSession {
       ? "enabled"
       : "disabled";
     gtag("event", "vote_watching_" + enabled, {
-      edition: this._store.state.edition.name,
+      town: this._store.state.town.name,
     });
   }
 
@@ -1177,8 +1178,8 @@ export default (store) => {
       case "toggleNight":
         session.setIsNight();
         break;
-      case "setEdition":
-        session.sendEdition();
+      case "setTown":
+        session.sendTown();
         break;
       case "setNpcs":
         session.sendNpcs();

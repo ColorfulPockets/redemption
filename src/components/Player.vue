@@ -281,7 +281,7 @@
               {
                 id: reminder.role,
                 team: reminder.team,
-                edition: reminder.edition,
+                town: reminder.town,
                 image: reminder.image,
                 imageAlt: reminder.imageAlt,
               },
@@ -534,7 +534,7 @@ export default {
 
     &:before {
       content: " ";
-      background: url("../assets/shroud.webp") center -10px no-repeat;
+      background: url("../assets/placeholders/player-state.svg") center -10px no-repeat;
       background-size: auto 110%;
       position: absolute;
       margin-left: -50%;
@@ -579,7 +579,7 @@ export default {
   .life {
     border-radius: 50%;
     width: 100%;
-    background: url("../assets/life.webp") center center;
+    background: url("../assets/placeholders/player-state.svg") center center;
     background-size: 100%;
     border: 3px solid black;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
@@ -604,7 +604,7 @@ export default {
     }
 
     .life {
-      background-image: url("../assets/death.webp");
+      background-image: url("../assets/placeholders/player-state.svg");
 
       &:after {
         content: " ";
@@ -612,7 +612,8 @@ export default {
         left: 0;
         top: 0;
         width: 100%;
-        background: url("../assets/vote.webp") center center no-repeat;
+        background: url("../assets/placeholders/player-state.svg") center center
+          no-repeat;
         background-size: 50%;
         height: 100%;
         pointer-events: none;
@@ -1056,7 +1057,7 @@ li.move:not(.from) .player .overlay svg.move {
 
 /***** Reminder token *****/
 .circle .reminder {
-  background: url("../assets/reminder.webp") center center;
+  background: url("../assets/placeholders/reminder.svg") center center;
   background-size: 100%;
   width: 50%;
   height: 0;
@@ -1100,12 +1101,12 @@ li.move:not(.from) .player .overlay svg.move {
     background-size: 100%;
     background-position: center center;
     background-repeat: no-repeat;
-    background-image: url("../assets/plus.webp");
+    background-image: url("../assets/placeholders/ui-art.svg");
     transition: opacity 200ms;
   }
 
   &:after {
-    background-image: url("../assets/x.webp");
+    background-image: url("../assets/placeholders/ui-art.svg");
     opacity: 0;
     top: 5%;
     height: 90%;

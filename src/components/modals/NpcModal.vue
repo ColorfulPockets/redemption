@@ -1,6 +1,6 @@
 <template>
   <Modal v-if="isDisplayed" @close="toggleModal('npc')">
-    <h3>Choose a {{ type }} character to add to the game:</h3>
+    <h3>Choose a {{ type }} role to add to the game:</h3>
     <ul class="tokens">
       <li v-for="role in displayedRoles" :key="role.id" @click="setNpcs(role)">
         <Token :role="role" />
@@ -48,7 +48,7 @@ export default {
   },
   methods: {
     availableRoles(type) {
-      const characters = [];
+      const roles = [];
       this.otherNpcs.forEach((role) => {
         // don't show npcs that are already in play
         if (
@@ -56,10 +56,10 @@ export default {
             ((!type || type === "loric") && role.team === "loric")) &&
           !this.npcs.some((npc) => npc.id === role.id)
         ) {
-          characters.push(role);
+          roles.push(role);
         }
       });
-      return characters;
+      return roles;
     },
     setNpcs(role) {
       this.$store.commit("setNpcs", {

@@ -1,13 +1,13 @@
 <template>
   <ul class="info">
     <li
-      class="edition"
-      :class="['edition-' + edition.id]"
+      class="town"
+      :class="['town-' + town.id]"
       :style="{
         backgroundImage: `url(${
-          edition.logo && grimoire.isImageOptIn
-            ? edition.logo
-            : require('../assets/editions/' + edition.id + '.webp')
+          town.logo && grimoire.isImageOptIn
+            ? town.logo
+            : require('../assets/placeholders/town-art.svg')
         })`,
       }"
     ></li>
@@ -15,9 +15,9 @@
       Please add more players!
     </li>
     <li>
-      <span class="meta" v-if="!(edition.isOfficial || edition.hideTitle)">
-        {{ edition.name }}
-        {{ edition.author ? "by " + edition.author : "" }}
+      <span class="meta" v-if="!(town.isOfficial || town.hideTitle)">
+        {{ town.name }}
+        {{ town.author ? "by " + town.author : "" }}
       </span>
       <span>
         {{ players.length }} <font-awesome-icon class="players" icon="users" />
@@ -92,7 +92,7 @@ export default {
           ).length,
       };
     },
-    ...mapState(["edition", "grimoire"]),
+    ...mapState(["town", "grimoire"]),
     ...mapState("players", ["players"]),
   },
 };
@@ -111,7 +111,7 @@ export default {
   align-content: center;
   justify-content: center;
   flex-wrap: wrap;
-  background: url("../assets/demon-head.webp") center center no-repeat;
+  background: url("../assets/placeholders/ui-art.svg") center center no-repeat;
   background-size: auto 100%;
 
   @media (orientation: portrait) {
@@ -138,7 +138,7 @@ export default {
     .meta {
       text-align: center;
       flex-basis: 100%;
-      font-family: PiratesBay, sans-serif;
+      font-family: Georgia, serif;
       font-weight: normal;
     }
 
@@ -172,7 +172,7 @@ export default {
     }
   }
 
-  li.edition {
+  li.town {
     width: 220px;
     height: 200px;
     max-width: 100%;

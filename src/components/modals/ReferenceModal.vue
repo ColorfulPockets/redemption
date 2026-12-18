@@ -1,6 +1,6 @@
 <template>
   <Modal
-    class="characters"
+    class="roles"
     @close="toggleModal('reference')"
     v-if="modals.reference && roles.size"
   >
@@ -11,26 +11,26 @@
       title="Show Night Order"
     />
     <h3>
-      Character Reference
+      Role Reference
       <br />
       <font-awesome-icon icon="address-card" />
-      {{ edition.name || "Custom Script" }}
+      {{ town.name || "Custom Town" }}
     </h3>
 
     <div
       class="team bootlegger"
-      v-if="edition.bootlegger && edition.bootlegger.length"
+      v-if="town.bootlegger && town.bootlegger.length"
     >
       <aside>
         <h4>Rules</h4>
       </aside>
       <ul>
-        <li v-for="(rule, index) in edition.bootlegger" :key="index">
+        <li v-for="(rule, index) in town.bootlegger" :key="index">
           <span
             class="icon"
             :style="{
               backgroundImage: `url(${getImage(
-                { id: 'bootlegger', team: 'loric', edition: 'loric' },
+                { id: 'bootlegger', team: 'loric', town: 'loric' },
                 0,
               )})`,
             }"
@@ -163,7 +163,7 @@ export default {
       return players;
     },
     ...mapGetters(["getImage"]),
-    ...mapState(["roles", "modals", "edition", "grimoire", "jinxes"]),
+    ...mapState(["roles", "modals", "town", "grimoire", "jinxes"]),
     ...mapState("players", ["players"]),
   },
   methods: {
@@ -381,13 +381,13 @@ ul {
 
 /** trim icon size on maximized one-column sheet **/
 @media screen and (max-width: 991.98px) {
-  .characters .modal.maximized ul li .icon {
+  .roles .modal.maximized ul li .icon {
     width: 5.1vh;
   }
 }
 
 /** hide players when town square is set to "public" **/
-#townsquare.public ~ .characters .modal .player {
+#townsquare.public ~ .roles .modal .player {
   display: none;
 }
 </style>

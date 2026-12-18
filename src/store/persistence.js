@@ -1,6 +1,6 @@
 module.exports = (store) => {
   const updatePagetitle = (isPublic) =>
-    (document.title = `Blood on the Clocktower ${
+    (document.title = `Redemption of Fell Harbor ${
       isPublic ? "Town Square" : "Grimoire"
     }`);
 
@@ -17,9 +17,6 @@ module.exports = (store) => {
   if (localStorage.getItem("mockAssignments")) {
     store.commit("toggleMockAssignments", true);
   }
-  if (localStorage.getItem("unofficial")) {
-    store.commit("toggleUnofficial", true);
-  }
   if (localStorage.getItem("imageOptIn")) {
     store.commit("toggleImageOptIn", true);
   }
@@ -30,33 +27,33 @@ module.exports = (store) => {
     store.commit("toggleGrimoire", false);
     updatePagetitle(false);
   }
-  if (localStorage.roles !== undefined) {
-    store.commit("setCustomRoles", JSON.parse(localStorage.roles));
-    store.commit("setEdition", { id: "custom" });
+  if (localStorage.rofhRoles !== undefined) {
+    store.commit("setCustomRoles", JSON.parse(localStorage.rofhRoles));
+    store.commit("setTown", { id: "custom" });
   }
-  if (localStorage.edition !== undefined) {
-    // this will initialize state.roles for official editions
-    store.commit("setEdition", JSON.parse(localStorage.edition));
+  if (localStorage.rofhTown !== undefined) {
+    // this will initialize state.roles for official towns
+    store.commit("setTown", JSON.parse(localStorage.rofhTown));
   }
-  if (localStorage.bluffs !== undefined) {
-    JSON.parse(localStorage.bluffs).forEach((role, index) => {
+  if (localStorage.rofhBluffs !== undefined) {
+    JSON.parse(localStorage.rofhBluffs).forEach((role, index) => {
       store.commit("setBluff", {
         index,
         role: store.state.roles.get(role) || {},
       });
     });
   }
-  if (localStorage.npcs !== undefined) {
+  if (localStorage.rofhNpcs !== undefined) {
     store.commit("setNpcs", {
-      npcs: JSON.parse(localStorage.npcs).map(
+      npcs: JSON.parse(localStorage.rofhNpcs).map(
         (npc) => store.state.otherNpcs.get(npc.id) || npc,
       ),
     });
   }
-  if (localStorage.players) {
+  if (localStorage.rofhPlayers) {
     store.commit(
       "players/set",
-      JSON.parse(localStorage.players).map((player) => ({
+      JSON.parse(localStorage.rofhPlayers).map((player) => ({
         ...player,
         role:
           store.state.roles.get(player.role) ||
@@ -66,17 +63,19 @@ module.exports = (store) => {
     );
   }
   /**** Session related data *****/
-  if (localStorage.getItem("playerId")) {
-    store.commit("session/setPlayerId", localStorage.getItem("playerId"));
+  if (localStorage.getItem("rofhPlayerId")) {
+    store.commit("session/setPlayerId", localStorage.getItem("rofhPlayerId"));
   }
-  if (localStorage.getItem("playerSecret")) {
+  if (localStorage.getItem("rofhPlayerSecret")) {
     store.commit(
       "session/setPlayerSecret",
-      localStorage.getItem("playerSecret"),
+      localStorage.getItem("rofhPlayerSecret"),
     );
   }
-  if (localStorage.getItem("session") && !window.location.hash.substr(1)) {
-    const [spectator, sessionId] = JSON.parse(localStorage.getItem("session"));
+  if (localStorage.getItem("rofhSession") && !window.location.hash.substr(1)) {
+    const [spectator, sessionId] = JSON.parse(
+      localStorage.getItem("rofhSession"),
+    );
     store.commit("session/setSpectator", spectator);
     store.commit("session/setSessionId", sessionId);
   }
@@ -120,13 +119,6 @@ module.exports = (store) => {
           localStorage.removeItem("mockAssignments");
         }
         break;
-      case "toggleUnofficial":
-        if (state.grimoire.isArtUnofficial) {
-          localStorage.setItem("unofficial", 1);
-        } else {
-          localStorage.removeItem("unofficial");
-        }
-        break;
       case "toggleImageOptIn":
         if (state.grimoire.isImageOptIn) {
           localStorage.setItem("imageOptIn", 1);
@@ -141,13 +133,13 @@ module.exports = (store) => {
           localStorage.removeItem("zoom");
         }
         break;
-      case "setEdition":
-        localStorage.setItem("edition", JSON.stringify(payload));
-        if (state.edition.isOfficial) {
-          localStorage.removeItem("roles");
+      case "setTown":
+        localStorage.setItem("rofhTown", JSON.stringify(payload));
+        if (state.town.isOfficial) {
+          localStorage.removeItem("rofhRoles");
         }
         localStorage.setItem(
-          "npcs",
+          "rofhNpcs",
           JSON.stringify(
             state.npcs.map((npc) => (npc.isCustom ? npc : { id: npc.id })),
           ),
@@ -155,11 +147,11 @@ module.exports = (store) => {
         break;
       case "setCustomRoles":
         if (!payload.length) {
-          localStorage.removeItem("roles");
+          localStorage.removeItem("rofhRoles");
         } else {
-          localStorage.setItem("roles", JSON.stringify(payload));
+          localStorage.setItem("rofhRoles", JSON.stringify(payload));
           localStorage.setItem(
-            "npcs",
+            "rofhNpcs",
             JSON.stringify(
               state.npcs.map((npc) => (npc.isCustom ? npc : { id: npc.id })),
             ),
@@ -168,13 +160,13 @@ module.exports = (store) => {
         break;
       case "setBluff":
         localStorage.setItem(
-          "bluffs",
+          "rofhBluffs",
           JSON.stringify(state.bluffs.map(({ id }) => id)),
         );
         break;
       case "setNpcs":
         localStorage.setItem(
-          "npcs",
+          "rofhNpcs",
           JSON.stringify(
             state.npcs.map((npc) => (npc.isCustom ? npc : { id: npc.id })),
           ),
@@ -189,7 +181,7 @@ module.exports = (store) => {
       case "players/move":
         if (state.players.players.length) {
           localStorage.setItem(
-            "players",
+            "rofhPlayers",
             JSON.stringify(
               state.players.players.map((player) => ({
                 ...player,
@@ -199,31 +191,31 @@ module.exports = (store) => {
             ),
           );
         } else {
-          localStorage.removeItem("players");
+          localStorage.removeItem("rofhPlayers");
         }
         break;
       case "session/setSessionId":
         if (payload) {
           localStorage.setItem(
-            "session",
+            "rofhSession",
             JSON.stringify([state.session.isSpectator, payload]),
           );
         } else {
-          localStorage.removeItem("session");
+          localStorage.removeItem("rofhSession");
         }
         break;
       case "session/setPlayerId":
         if (payload) {
-          localStorage.setItem("playerId", payload);
+          localStorage.setItem("rofhPlayerId", payload);
         } else {
-          localStorage.removeItem("playerId");
+          localStorage.removeItem("rofhPlayerId");
         }
         break;
       case "session/setPlayerSecret":
         if (payload) {
-          localStorage.setItem("playerSecret", payload);
+          localStorage.setItem("rofhPlayerSecret", payload);
         } else {
-          localStorage.removeItem("playerSecret");
+          localStorage.removeItem("rofhPlayerSecret");
         }
         break;
     }

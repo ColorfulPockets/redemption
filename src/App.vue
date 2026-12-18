@@ -11,8 +11,8 @@
     :style="{
       backgroundImage: grimoire.background
         ? `url('${grimoire.background}')`
-        : edition.background && grimoire.isImageOptIn
-          ? `url('${edition.background}')`
+        : town.background && grimoire.isImageOptIn
+          ? `url('${town.background}')`
           : '',
     }"
   >
@@ -31,7 +31,7 @@
     </transition>
     <TownSquare></TownSquare>
     <Menu ref="menu"></Menu>
-    <EditionModal />
+    <TownModal />
     <NpcModal />
     <RolesModal />
     <ReferenceModal />
@@ -50,7 +50,7 @@ import TownSquare from "./components/TownSquare";
 import TownInfo from "./components/TownInfo";
 import Menu from "./components/Menu";
 import RolesModal from "./components/modals/RolesModal";
-import EditionModal from "./components/modals/EditionModal";
+import TownModal from "./components/modals/TownModal";
 import Intro from "./components/Intro";
 import ReferenceModal from "./components/modals/ReferenceModal";
 import Vote from "./components/Vote";
@@ -72,12 +72,12 @@ export default {
     TownInfo,
     TownSquare,
     Menu,
-    EditionModal,
+    TownModal,
     RolesModal,
     Gradients,
   },
   computed: {
-    ...mapState(["edition", "grimoire", "session"]),
+    ...mapState(["town", "grimoire", "session"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -109,7 +109,7 @@ export default {
           break;
         case "e":
           if (this.session.isSpectator) return;
-          this.$store.commit("toggleModal", "edition");
+          this.$store.commit("toggleModal", "town");
           break;
         case "c":
           if (this.session.isSpectator) return;
@@ -159,29 +159,11 @@ export default {
 <style lang="scss">
 @import "vars";
 
-@font-face {
-  font-family: "Papyrus";
-  src: url("assets/fonts/papyrus.eot"); /* IE9*/
-  src:
-    url("assets/fonts/papyrus.eot?#iefix") format("embedded-opentype"),
-    /* IE6-IE8 */ url("assets/fonts/papyrus.woff2") format("woff2"),
-    /* chrome firefox */ url("assets/fonts/papyrus.woff") format("woff"),
-    /* chrome firefox */ url("assets/fonts/papyrus.ttf") format("truetype"),
-    /* chrome firefox opera Safari, Android, iOS 4.2+*/
-      url("assets/fonts/papyrus.svg#PapyrusW01") format("svg"); /* iOS 4.1- */
-}
-
-@font-face {
-  font-family: PiratesBay;
-  src: url("assets/fonts/piratesbay.ttf");
-  font-display: swap;
-}
-
 html,
 body {
   font-size: 1.2em;
   line-height: 1.4;
-  background: url("assets/background.webp") center center;
+  background: url("assets/placeholders/background.svg") center center;
   background-size: cover;
   color: white;
   height: 100%;
@@ -215,7 +197,7 @@ h4,
 h5 {
   margin: 0;
   text-align: center;
-  font-family: PiratesBay, sans-serif;
+  font-family: Georgia, serif;
   letter-spacing: 1px;
   font-weight: normal;
 }
@@ -382,7 +364,13 @@ video#background {
     width: 100%;
     padding-right: 2000px;
     height: 100%;
-    background: url("assets/clouds.webp") repeat;
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0,
+      transparent 18px,
+      rgba(255, 255, 255, 0.025) 19px,
+      transparent 20px
+    );
     background-size: 2000px auto;
     animation: move-background 120s linear infinite;
     opacity: 0.3;

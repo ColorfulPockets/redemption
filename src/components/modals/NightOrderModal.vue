@@ -11,13 +11,13 @@
       @click="toggleModal('reference')"
       icon="address-card"
       class="toggle"
-      title="Show Character Reference"
+      title="Show Role Reference"
     />
     <h3>
       Night Order
       <br />
       <font-awesome-icon icon="cloud-moon" />
-      {{ edition.name || "Custom Script" }}
+      {{ town.name || "Custom Town" }}
     </h3>
     <div class="night">
       <ul class="first">
@@ -134,11 +134,11 @@ export default {
     rolesFirstNight: function () {
       const rolesFirstNight = [];
       // add dusk and dawn to first night order sheet
-      const duskIndex = this.edition.firstNight
-        ? this.edition.firstNight.indexOf("dusk") + 1
+      const duskIndex = this.town.firstNight
+        ? this.town.firstNight.indexOf("dusk") + 1
         : this.getFirstNightOrder("dusk");
-      const dawnIndex = this.edition.firstNight
-        ? this.edition.firstNight.indexOf("dawn") + 1
+      const dawnIndex = this.town.firstNight
+        ? this.town.firstNight.indexOf("dawn") + 1
         : this.getFirstNightOrder("dawn");
       if (duskIndex > 0) {
         rolesFirstNight.push({
@@ -160,11 +160,11 @@ export default {
       }
       // add minion / demon infos to night order sheet
       if (this.players.length > 6) {
-        const minionIndex = this.edition.firstNight
-          ? this.edition.firstNight.indexOf("minioninfo") + 1
+        const minionIndex = this.town.firstNight
+          ? this.town.firstNight.indexOf("minioninfo") + 1
           : this.getFirstNightOrder("minioninfo");
-        const demonIndex = this.edition.firstNight
-          ? this.edition.firstNight.indexOf("demoninfo") + 1
+        const demonIndex = this.town.firstNight
+          ? this.town.firstNight.indexOf("demoninfo") + 1
           : this.getFirstNightOrder("demoninfo");
         if (minionIndex > 0) {
           rolesFirstNight.push({
@@ -185,14 +185,14 @@ export default {
             team: "demon",
             players: this.players.filter((p) => p.role.team === "demon"),
             firstNightReminder:
-              "If there are 7 or more players, wake the Demon: Show the *THESE ARE YOUR MINIONS* token. Point to all Minions. Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 not-in-play good character tokens.",
+              "If there are 7 or more players, wake the Demon: Show the *THESE ARE YOUR MINIONS* token. Point to all Minions. Show the *THESE ROLES ARE NOT IN PLAY* token. Show 3 not-in-play good role tokens.",
           });
         }
       }
       const adjustedRoles = new Map(this.roles);
       adjustedRoles.forEach((role) => {
-        if (this.edition.firstNight) {
-          const newFirstNight = this.edition.firstNight.indexOf(role.id) + 1;
+        if (this.town.firstNight) {
+          const newFirstNight = this.town.firstNight.indexOf(role.id) + 1;
           role = Object.assign({}, role, { firstNight: newFirstNight });
         }
         const players = this.players.filter((p) => p.role.id === role.id);
@@ -203,8 +203,8 @@ export default {
       this.otherTravellers.forEach((role) => {
         const players = this.players.filter((p) => p.role.id === role.id);
         if (role.firstNight && players.length) {
-          const newFirstNight = this.edition.firstNight
-            ? this.edition.firstNight.indexOf("dusk") + 1.2
+          const newFirstNight = this.town.firstNight
+            ? this.town.firstNight.indexOf("dusk") + 1.2
             : role.firstNight;
           rolesFirstNight.push(
             Object.assign({ players }, role, { firstNight: newFirstNight }),
@@ -215,14 +215,13 @@ export default {
         .filter(
           (npc) =>
             npc.firstNight ||
-            (this.edition.firstNight &&
-              this.edition.firstNight.includes(npc.id)),
+            (this.town.firstNight && this.town.firstNight.includes(npc.id)),
         )
         .forEach((npc) => {
-          const newFirstNight = this.edition.firstNight
-            ? this.edition.firstNight.includes(npc.id)
-              ? this.edition.firstNight.indexOf(npc.id) + 1
-              : this.edition.firstNight.indexOf("dusk") + 1.1
+          const newFirstNight = this.town.firstNight
+            ? this.town.firstNight.includes(npc.id)
+              ? this.town.firstNight.indexOf(npc.id) + 1
+              : this.town.firstNight.indexOf("dusk") + 1.1
             : npc.firstNight;
           rolesFirstNight.push(
             Object.assign({ players: [] }, npc, { firstNight: newFirstNight }),
@@ -234,11 +233,11 @@ export default {
     rolesOtherNight: function () {
       const rolesOtherNight = [];
       // add dusk and dawn to other night order sheet
-      const duskIndex = this.edition.otherNight
-        ? this.edition.otherNight.indexOf("dusk") + 1
+      const duskIndex = this.town.otherNight
+        ? this.town.otherNight.indexOf("dusk") + 1
         : this.getOtherNightOrder("dusk");
-      const dawnIndex = this.edition.otherNight
-        ? this.edition.otherNight.indexOf("dawn") + 1
+      const dawnIndex = this.town.otherNight
+        ? this.town.otherNight.indexOf("dawn") + 1
         : this.getOtherNightOrder("dawn");
       if (duskIndex > 0) {
         rolesOtherNight.push({
@@ -260,8 +259,8 @@ export default {
       }
       const adjustedRoles = new Map(this.roles);
       adjustedRoles.forEach((role) => {
-        if (this.edition.otherNight) {
-          const newOtherNight = this.edition.otherNight.indexOf(role.id) + 1;
+        if (this.town.otherNight) {
+          const newOtherNight = this.town.otherNight.indexOf(role.id) + 1;
           role = Object.assign({}, role, { otherNight: newOtherNight });
         }
         const players = this.players.filter((p) => p.role.id === role.id);
@@ -272,8 +271,8 @@ export default {
       this.otherTravellers.forEach((role) => {
         const players = this.players.filter((p) => p.role.id === role.id);
         if (role.otherNight && players.length) {
-          const newOtherNight = this.edition.otherNight
-            ? this.edition.otherNight.indexOf("dusk") + 1.2
+          const newOtherNight = this.town.otherNight
+            ? this.town.otherNight.indexOf("dusk") + 1.2
             : role.otherNight;
           rolesOtherNight.push(
             Object.assign({ players }, role, { otherNight: newOtherNight }),
@@ -284,14 +283,13 @@ export default {
         .filter(
           (npc) =>
             npc.otherNight ||
-            (this.edition.otherNight &&
-              this.edition.otherNight.includes(npc.id)),
+            (this.town.otherNight && this.town.otherNight.includes(npc.id)),
         )
         .forEach((npc) => {
-          const newOtherNight = this.edition.otherNight
-            ? this.edition.otherNight.includes(npc.id)
-              ? this.edition.otherNight.indexOf(npc.id) + 1
-              : this.edition.otherNight.indexOf("dusk") + 1.1
+          const newOtherNight = this.town.otherNight
+            ? this.town.otherNight.includes(npc.id)
+              ? this.town.otherNight.indexOf(npc.id) + 1
+              : this.town.otherNight.indexOf("dusk") + 1.1
             : npc.otherNight;
           rolesOtherNight.push(
             Object.assign({ players: [] }, npc, { otherNight: newOtherNight }),
@@ -305,7 +303,7 @@ export default {
       "roles",
       "otherTravellers",
       "modals",
-      "edition",
+      "town",
       "grimoire",
       "session",
       "npcs",
@@ -320,7 +318,7 @@ export default {
         role.id === "minioninfo" ||
         role.id === "demoninfo"
       ) {
-        return require(`../../assets/${role.id}.webp`);
+        return require("../../assets/placeholders/role-icon.svg");
       }
       return this.getImage(role, 0);
     },
@@ -508,7 +506,7 @@ ul {
         border: 1px solid black;
         border-radius: 50%;
         top: -2px;
-        background: url("../../assets/reminder.webp") no-repeat 50%;
+        background: url("../../assets/placeholders/reminder.svg") no-repeat 50%;
         background-size: 100%;
       }
     }

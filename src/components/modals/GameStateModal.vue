@@ -39,8 +39,8 @@ export default {
             delete cleanedRole.isCustom;
             delete cleanedRole.selected;
             delete cleanedRole.imageAlt;
-            delete cleanedRole.firstNightInEdition;
-            delete cleanedRole.otherNightInEdition;
+            delete cleanedRole.firstNightInTown;
+            delete cleanedRole.otherNightInTown;
             if (cleanedRole.jinxes) {
               cleanedRole.jinxes = [...cleanedRole.jinxes].map(
                 ([id, reason]) => ({ id, reason }),
@@ -55,12 +55,8 @@ export default {
 
       return JSON.stringify({
         bluffs: this.bluffs.map(({ id }) => id),
-        edition: this.edition.isOfficial
-          ? { id: this.edition.id }
-          : this.edition,
-        roles: this.edition.isOfficial
-          ? ""
-          : cleanRoles([...this.roles.values()]),
+        town: this.town.isOfficial ? { id: this.town.id } : this.town,
+        roles: this.town.isOfficial ? "" : cleanRoles([...this.roles.values()]),
         npcs: cleanRoles(this.npcs),
         players: this.players.players.map((player) => ({
           ...player,
@@ -71,7 +67,7 @@ export default {
     ...mapState([
       "modals",
       "players",
-      "edition",
+      "town",
       "roles",
       "session",
       "npcs",
@@ -91,12 +87,12 @@ export default {
       if (this.session.isSpectator) return;
       try {
         const data = JSON.parse(this.input || this.gamestate);
-        const { bluffs, edition, roles, npcs, players } = data;
+        const { bluffs, town, roles, npcs, players } = data;
         if (roles) {
           this.$store.commit("setCustomRoles", roles);
         }
-        if (edition) {
-          this.$store.commit("setEdition", edition);
+        if (town) {
+          this.$store.commit("setTown", town);
         }
         if (bluffs.length) {
           bluffs.forEach((role, index) => {

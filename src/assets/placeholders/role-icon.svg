@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <rect width="160" height="160" rx="80" fill="#333"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#ddd" stroke-width="3"/>
+  <text x="80" y="72" fill="#fff" font-family="sans-serif" font-size="17" text-anchor="middle">ROLE ART</text>
+  <text x="80" y="96" fill="#ddd" font-family="sans-serif" font-size="15" text-anchor="middle">PLACEHOLDER</text>
+</svg>

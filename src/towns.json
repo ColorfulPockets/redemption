@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fh",
+    "name": "Fell Harbor",
+    "description": "TOWN DESCRIPTION PLACEHOLDER",
+    "roles": [],
+    "firstNight": [],
+    "otherNight": [],
+    "isOfficial": true
+  },
+  {
+    "id": "dv",
+    "name": "Dread Vale",
+    "description": "TOWN DESCRIPTION PLACEHOLDER",
+    "roles": [],
+    "firstNight": [],
+    "otherNight": [],
+    "isOfficial": true
+  }
+]

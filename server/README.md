@@ -17,9 +17,9 @@ cd server/
 NODE_ENV=development node index.js
 ```
 
-This will open the backend server on `localhost:8001` and you
-need to adjust your `/src/store/socket.js` file to connect to
-the localhost backend.
+This will open the backend server on port `8001`. The frontend connects to
+port `8001` on its current host automatically, so serve it from `localhost` or
+`127.0.0.1` while using the local backend.
 
 ### Live setup
 

@@ -4,7 +4,7 @@ import persistence from "./persistence";
 import socket from "./socket";
 import players from "./modules/players";
 import session from "./modules/session";
-import editionJSON from "../editions.json";
+import townJSON from "../towns.json";
 import rolesJSON from "../roles.json";
 import nightJSON from "../nightsheet.json";
 import jinxesJSON from "../jinxes.json";
@@ -14,9 +14,9 @@ Vue.use(Vuex);
 // helper functions
 const clean = (id) => id.toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
 
-const getRolesByEdition = (edition = editionJSON[0]) => {
+const getRolesByTown = (town = townJSON[0]) => {
   return new Map(
-    edition.roles
+    town.roles
       .map((id) => rolesJSONbyId.get(id))
       .sort((a, b) => b.team.localeCompare(a.team))
       .map((role) => [role.id, role]),
@@ -24,12 +24,7 @@ const getRolesByEdition = (edition = editionJSON[0]) => {
 };
 
 const getNpcs = () => {
-  return new Map(
-    rolesFormatted
-      .filter((r) => r.team === "fabled" || r.team === "loric")
-      .sort((a, b) => b.team.localeCompare(a.team))
-      .map((role) => [role.id, role]),
-  );
+  return new Map();
 };
 
 const firstNightOrder = nightJSON.firstNight;
@@ -50,12 +45,8 @@ const rolesFormatted = rolesJSON.map((role) => {
   return role;
 });
 
-const getTravellersNotInEdition = (edition = editionJSON[0]) => {
-  return new Map(
-    rolesFormatted
-      .filter((r) => r.team === "traveller" && !edition.roles.includes(r.id))
-      .map((role) => [role.id, role]),
-  );
+const getTravellersNotInTown = () => {
+  return new Map();
 };
 
 const set =
@@ -75,9 +66,7 @@ const toggle =
   };
 
 // global data maps
-const editionJSONbyId = new Map(
-  editionJSON.map((edition) => [edition.id, edition]),
-);
+const townJSONbyId = new Map(townJSON.map((town) => [town.id, town]));
 const rolesJSONbyId = new Map(rolesFormatted.map((role) => [role.id, role]));
 
 // jinxes
@@ -100,7 +89,7 @@ const customRole = {
   name: "",
   image: "",
   ability: "",
-  edition: "custom",
+  town: "custom",
   firstNight: 0,
   firstNightReminder: "",
   otherNight: 0,
@@ -125,7 +114,6 @@ export default new Vuex.Store({
       isMenuOpen: false,
       isStatic: false,
       isMuted: false,
-      isArtUnofficial: false,
       isImageOptIn: false,
       isMockAssignmentsAllowed: false,
       zoom: 0,
@@ -135,7 +123,7 @@ export default new Vuex.Store({
       nightEnd: null,
     },
     modals: {
-      edition: false,
+      town: false,
       npc: false,
       gameState: false,
       messages: false,
@@ -146,11 +134,11 @@ export default new Vuex.Store({
       roles: false,
       voteHistory: false,
     },
-    edition: editionJSONbyId.get("tb"),
-    roles: getRolesByEdition(),
+    town: townJSONbyId.get("fh"),
+    roles: getRolesByTown(),
     npcs: [],
     bluffs: [{}, {}, {}],
-    otherTravellers: getTravellersNotInEdition(),
+    otherTravellers: getTravellersNotInTown(),
     otherNpcs: getNpcs(),
     jinxes,
   },
@@ -198,38 +186,13 @@ export default new Vuex.Store({
           }
           return role.image;
         }
-
-        const useUnofficialArt =
-          ["good", "evil"].includes(role.imageAlt) || grimoire.isArtUnofficial;
-        const alignment = ["fabled", "loric"].includes(role.team)
-          ? ""
-          : ["townsfolk", "outsider"].includes(role.team)
-            ? alignmentIndex === 0
-              ? "_g"
-              : "_e"
-            : ["minion", "demon"].includes(role.team)
-              ? alignmentIndex === 0
-                ? "_e"
-                : "_g"
-              : alignmentIndex === 1
-                ? "_g"
-                : alignmentIndex === 2
-                  ? "_e"
-                  : "";
-        return require(
-          "../assets/icons/" +
-            (useUnofficialArt
-              ? "unofficial/" +
-                (alignmentIndex > 0 ? "Alternate/" : "") +
-                (role.imageAlt || role.id) +
-                (role.team === "traveller" ? alignment : "")
-              : "official/" +
-                (role.imageAlt ? "generic" : role.edition) +
-                "/" +
-                (role.imageAlt || role.id) +
-                alignment) +
-            ".webp",
-        );
+        if (role.town === "fh") {
+          return require("../assets/icons/fh/placeholder.svg");
+        }
+        if (role.town === "dv") {
+          return require("../assets/icons/dv/placeholder.svg");
+        }
+        return require("../assets/placeholders/role-icon.svg");
       },
     clean: () => (id) => clean(id),
     rolesJSONbyId: () => rolesJSONbyId,
@@ -242,7 +205,7 @@ export default new Vuex.Store({
     toggleNightOrder: toggle("isNightOrder"),
     toggleStatic: toggle("isStatic"),
     toggleMockAssignments: toggle("isMockAssignmentsAllowed"),
-    toggleNight({ grimoire, players, edition, session }, val) {
+    toggleNight({ grimoire, players, town, session }, val) {
       // Reset the hasResponded var for the next night.
       players.players.map((player) => {
         player.hasResponded = {};
@@ -273,7 +236,7 @@ export default new Vuex.Store({
             duration: duration,
             playerCount: players.players.length,
             nightNumber: grimoire.nightNumber,
-            edition: edition.name,
+            town: town.name,
           });
         }
       } else if (grimoire.nightStart !== null) {
@@ -285,12 +248,11 @@ export default new Vuex.Store({
           duration: duration,
           playerCount: players.players.length,
           nightNumber: grimoire.nightNumber,
-          edition: edition.name,
+          town: town.name,
         });
       }
     },
     toggleGrimoire: toggle("isPublic"),
-    toggleUnofficial: toggle("isArtUnofficial"),
     toggleImageOptIn: toggle("isImageOptIn"),
     toggleModal({ modals }, name) {
       if (name) {
@@ -437,27 +399,27 @@ export default new Vuex.Store({
         state.npcs = [];
       }
     },
-    setEdition(state, edition) {
+    setTown(state, town) {
       state.grimoire.nightNumber = 0;
       state.grimoire.nightStart = null;
       state.grimoire.nightEnd = null;
 
-      if (editionJSONbyId.has(edition.id)) {
-        state.edition = editionJSONbyId.get(edition.id);
-        state.roles = getRolesByEdition(state.edition);
-        state.otherTravellers = getTravellersNotInEdition(state.edition);
+      if (townJSONbyId.has(town.id)) {
+        state.town = townJSONbyId.get(town.id);
+        state.roles = getRolesByTown(state.town);
+        state.otherTravellers = getTravellersNotInTown(state.town);
       } else {
-        state.edition = edition;
+        state.town = town;
       }
 
       if (
-        edition.bootlegger &&
+        town.bootlegger &&
         !state.npcs.some((npc) => npc.id === "bootlegger")
       ) {
         state.npcs.push(state.otherNpcs.get("bootlegger"));
       }
 
-      state.modals.edition = false;
+      state.modals.town = false;
     },
   },
   plugins: [persistence, socket],

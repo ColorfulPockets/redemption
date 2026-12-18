@@ -306,7 +306,7 @@ export default {
   align-items: center;
   align-content: center;
   justify-content: center;
-  background: url("../assets/demon-head.webp") center center no-repeat;
+  background: url("../assets/placeholders/vote-art.svg") center center no-repeat;
   background-size: auto 75%;
   text-align: center;
   text-shadow:
@@ -395,11 +395,11 @@ export default {
     filter: drop-shadow(0px 0px 3px #000);
   }
   .nominator:before {
-    background-image: url("../assets/clock-small.webp");
+    background-image: url("../assets/placeholders/vote-art.svg");
     animation: arrow-ccw 1s ease-out;
   }
   .nominee:before {
-    background-image: url("../assets/clock-big.webp");
+    background-image: url("../assets/placeholders/vote-art.svg");
     animation: arrow-cw 1s ease-out;
   }
 }

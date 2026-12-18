@@ -1,33 +1,23 @@
 <template>
   <div class="intro">
-    <img src="static/apple-icon.png" alt="" class="logo" />
+    <img
+      src="../assets/placeholders/app-icon.svg"
+      alt="App icon placeholder"
+      class="logo"
+    />
     <div>
-      Welcome to the (unofficial)
-      <b>Virtual Town Square and Grimoire</b> for Blood on the Clocktower!
-      Please add more players through the
+      Welcome to <b>Redemption of Fell Harbor</b>. Please add more players
+      through the
       <span class="button" @click="toggleMenu">
         <font-awesome-icon icon="cog" /> Menu
       </span>
       on the top right or by pressing <b>[A]</b>. You can also join a game
       session by pressing <b>[J]</b>.<br />
       <div class="footer">
-        This project is free and open source and can be found on
-        <a href="https://github.com/nicholas-eden/townsquare" target="_blank"
-          >GitHub</a
-        >. It is not affiliated with The Pandemonium Institute. "Blood on the
-        Clocktower" is a trademark of Steven Medway and The Pandemonium
-        Institute.
+        Artwork marked PLACEHOLDER is temporary and should be replaced with
+        Redemption of Fell Harbor assets.
       </div>
     </div>
-    <img src="../assets/community-created-content.webp" alt="" class="ccc" />
-    <a
-      class="redirect"
-      v-if="language === 'zh-CN'"
-      href="https://clocktower.gstonegames.com"
-    >
-      <img src="../assets/gstone.webp" class="gstone" alt="" />
-      你想使用中文版魔典吗？
-    </a>
   </div>
 </template>
 
@@ -35,11 +25,6 @@
 import { mapMutations } from "vuex";
 
 export default {
-  data() {
-    return {
-      language: window.navigator.userLanguage || window.navigator.language,
-    };
-  },
   methods: mapMutations(["toggleMenu"]),
 };
 </script>
@@ -90,15 +75,6 @@ export default {
     border-radius: 50%;
     box-shadow: 0 0 10px black;
     border: 3px solid black;
-  }
-
-  img.ccc {
-    position: absolute;
-    top: 100%;
-    width: 25vh;
-    margin-top: 2vh;
-    max-width: 192px;
-    filter: drop-shadow(0 0 10px black);
   }
 
   .footer {

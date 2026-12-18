@@ -37,7 +37,7 @@
             v-if="!session.isSpectator"
             @click="tab = 'players'"
           />
-          <font-awesome-icon icon="theater-masks" @click="tab = 'characters'" />
+          <font-awesome-icon icon="address-card" @click="tab = 'roles'" />
           <font-awesome-icon icon="question" @click="tab = 'help'" />
         </li>
 
@@ -86,17 +86,7 @@
             Background Image
             <em><font-awesome-icon icon="image" /></em>
           </li>
-          <li @click="toggleUnofficial">
-            <small>Use Unofficial Art</small>
-            <em
-              ><font-awesome-icon
-                :icon="[
-                  'fas',
-                  grimoire.isArtUnofficial ? 'check-square' : 'square',
-                ]"
-            /></em>
-          </li>
-          <li v-if="!edition.isOfficial" @click="imageOptIn">
+          <li v-if="!town.isOfficial" @click="imageOptIn">
             <small>Show Custom Images</small>
             <em
               ><font-awesome-icon
@@ -144,10 +134,10 @@
               <em><font-awesome-icon icon="copy" /></em>
             </li>
             <li
-              v-if="!session.isSpectator && showSendCharacters"
+              v-if="!session.isSpectator && showSendRoles"
               @click="distributeRoles"
             >
-              Send Characters
+              Send Roles
               <em><font-awesome-icon icon="seedling" /></em>
             </li>
             <li
@@ -211,11 +201,11 @@
           </li>
         </template>
 
-        <template v-if="tab === 'characters'">
-          <!-- Characters -->
-          <li class="headline">Characters</li>
-          <li v-if="!session.isSpectator" @click="toggleModal('edition')">
-            Select Edition
+        <template v-if="tab === 'roles'">
+          <!-- Roles -->
+          <li class="headline">Roles</li>
+          <li v-if="!session.isSpectator" @click="toggleModal('town')">
+            Select Town
             <em>[E]</em>
           </li>
           <li
@@ -260,34 +250,6 @@
                 ]"
             /></em>
           </li>
-          <li>
-            <small>
-              <a href="https://discord.gg/botc" target="_blank">
-                Join Unofficial Discord
-              </a>
-            </small>
-            <em>
-              <a href="https://discord.gg/botc" target="_blank">
-                <font-awesome-icon :icon="['fab', 'discord']" />
-              </a>
-            </em>
-          </li>
-          <li>
-            <a
-              href="https://github.com/nicholas-eden/townsquare"
-              target="_blank"
-            >
-              Source Code
-            </a>
-            <em>
-              <a
-                href="https://github.com/nicholas-eden/townsquare"
-                target="_blank"
-              >
-                <font-awesome-icon :icon="['fab', 'github']" />
-              </a>
-            </em>
-          </li>
         </template>
       </ul>
     </div>
@@ -299,13 +261,13 @@ import { mapMutations, mapState } from "vuex";
 
 export default {
   computed: {
-    showSendCharacters: function () {
+    showSendRoles: function () {
       return (
         this.npcs.some((npc) => npc.id === "gardener") &&
         !this.npcs.some((npc) => npc.id === "tor")
       );
     },
-    ...mapState(["grimoire", "session", "edition", "npcs"]),
+    ...mapState(["grimoire", "session", "town", "npcs"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -341,7 +303,7 @@ export default {
     distributeRoles() {
       if (this.session.isSpectator) return;
       const popup =
-        "Do you want to distribute assigned characters to all SEATED players?";
+        "Do you want to distribute assigned roles to all SEATED players?";
       if (confirm(popup)) {
         this.$store.commit("session/distributeRoles", true);
         setTimeout(
@@ -468,7 +430,6 @@ export default {
     ...mapMutations([
       "toggleGrimoire",
       "toggleMenu",
-      "toggleUnofficial",
       "toggleImageOptIn",
       "toggleMuted",
       "toggleNightOrder",
@@ -621,7 +582,7 @@ export default {
         &.grimoire .fa-book-open,
         &.players .fa-users,
         &.settings .fa-tools,
-        &.characters .fa-theater-masks,
+        &.roles .fa-theater-masks,
         &.session .fa-broadcast-tower,
         &.help .fa-question {
           background: linear-gradient(
@@ -646,7 +607,7 @@ export default {
     }
 
     .headline {
-      font-family: PiratesBay, sans-serif;
+      font-family: Georgia, serif;
       letter-spacing: 1px;
       padding: 0 10px;
       text-align: center;

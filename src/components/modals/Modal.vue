@@ -75,7 +75,7 @@ export default {
 
   .vote-history &,
   .night-reference &,
-  .characters & {
+  .roles & {
     overflow-y: auto;
   }
 
@@ -84,7 +84,7 @@ export default {
   }
 
   .roles &,
-  .characters & {
+  .roles & {
     max-height: 100%;
     max-width: 60%;
 
@@ -161,7 +161,7 @@ export default {
   align-content: center;
   justify-content: center;
   .roles &,
-  .characters & {
+  .roles & {
     max-width: 100%;
     padding: 10px;
   }

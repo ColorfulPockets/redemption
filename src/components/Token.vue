@@ -35,7 +35,7 @@
         </textPath>
       </text>
     </svg>
-    <div class="edition" :class="[`edition-${role.edition}`, role.team]"></div>
+    <div class="town" :class="[`town-${role.town}`, role.team]"></div>
     <div class="ability" v-if="role.ability">
       {{ role.ability }}
     </div>
@@ -85,7 +85,7 @@ export default {
 .token {
   border-radius: 50%;
   width: 100%;
-  background: url("../assets/token.webp") center center;
+  background: url("../assets/placeholders/token-frame.svg") center center;
   background-size: 100%;
   text-align: center;
   border: 3px solid black;
@@ -128,43 +128,43 @@ export default {
     pointer-events: none;
 
     &.leaf-left {
-      background-image: url("../assets/leaf-left.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-orange {
-      background-image: url("../assets/leaf-orange.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-right {
-      background-image: url("../assets/leaf-right.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top1 {
-      background-image: url("../assets/leaf-top1.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top2 {
-      background-image: url("../assets/leaf-top2.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top3 {
-      background-image: url("../assets/leaf-top3.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top4 {
-      background-image: url("../assets/leaf-top4.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top5 {
-      background-image: url("../assets/leaf-top5.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top6 {
-      background-image: url("../assets/leaf-top6.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
 
     &.leaf-top7 {
-      background-image: url("../assets/leaf-top7.webp");
+      background-image: url("../assets/placeholders/token-detail.svg");
     }
   }
 
@@ -177,7 +177,7 @@ export default {
       stroke: white;
       stroke-width: 2px;
       paint-order: stroke;
-      font-family: "Papyrus", serif;
+      font-family: Georgia, serif;
       font-weight: bold;
       text-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
       letter-spacing: 1px;
@@ -195,7 +195,7 @@ export default {
     }
   }
 
-  .edition {
+  .town {
     position: absolute;
     right: 0;
     bottom: 5px;

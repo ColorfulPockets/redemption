@@ -31,7 +31,7 @@ const wss = new WebSocket.Server({
   verifyClient: (info) =>
     info.origin &&
     !!info.origin.match(
-      /^https?:\/\/([^.]+\.github\.io|localhost|clocktower\.live)/i,
+      /^https?:\/\/([^.]+\.github\.io|localhost|127\.0\.0\.1)/i,
     ),
 });
 

@@ -31,7 +31,7 @@
       :class="{ closed: !isBluffsOpen }"
     >
       <h3>
-        <span v-if="session.isSpectator">Other Characters</span>
+        <span v-if="session.isSpectator">Other Roles</span>
         <span v-else>Demon Bluffs</span>
         <font-awesome-icon icon="times-circle" @click.stop="toggleBluffs" />
         <font-awesome-icon icon="plus-circle" @click.stop="toggleBluffs" />
@@ -526,7 +526,7 @@ export default {
   content: " ";
   opacity: 0;
   transition: opacity 250ms;
-  background-image: url("../assets/x.webp");
+  background-image: url("../assets/placeholders/ui-art.svg");
   z-index: 2;
 }
 
@@ -581,7 +581,7 @@ export default {
       border: 1px solid white;
       border-radius: 50%;
       top: -2px;
-      background: url("../assets/reminder.webp") no-repeat 50%;
+      background: url("../assets/placeholders/reminder.svg") no-repeat 50%;
       background-size: 100%;
     }
 
