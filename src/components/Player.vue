@@ -36,7 +36,7 @@
             player.id !== session.playerId,
           'vote-lock': voteLocked,
         },
-        player.role.team,
+        player.role.type,
         'alignment-' + player.alignmentIndex,
       ]"
     >
@@ -52,8 +52,10 @@
         "
       >
         <em>{{ nightOrder.get(player).first }}</em>
-        <span class="description" v-if="player.role.firstNightReminder">
-          <span v-html="formatNightReminder(player.role.firstNightReminder)" />
+        <span class="description" v-if="player.role.firstNightInstructions">
+          <span
+            v-html="formatNightReminder(player.role.firstNightInstructions)"
+          />
         </span>
       </div>
       <div
@@ -65,20 +67,29 @@
         "
       >
         <em>{{ nightOrder.get(player).other }}</em>
-        <span class="description" v-if="player.role.otherNightReminder">
-          <span v-html="formatNightReminder(player.role.otherNightReminder)" />
+        <span class="description" v-if="player.role.otherNightInstructions">
+          <span
+            v-html="formatNightReminder(player.role.otherNightInstructions)"
+          />
         </span>
       </div>
 
       <Token
         :role="player.role"
         :alignmentIndex="
-          player.role.team === 'traveller' && grimoire.isPublic
+          player.role.type === 'traveller' && grimoire.isPublic
             ? 0
             : player.alignmentIndex
         "
         @set-role="$emit('trigger', ['openRoleModal'])"
       />
+      <span
+        v-if="player.isDrunk && !session.isSpectator"
+        class="drunk-marker"
+        title="Secretly a Drunk"
+      >
+        DRUNK
+      </span>
 
       <!-- Claimed seat icon -->
       <font-awesome-icon
@@ -280,7 +291,7 @@
             backgroundImage: `url(${getImage(
               {
                 id: reminder.role,
-                team: reminder.team,
+                type: reminder.type,
                 town: reminder.town,
                 image: reminder.image,
                 imageAlt: reminder.imageAlt,
@@ -365,7 +376,7 @@ export default {
     changeAlignment() {
       let newAlignment = this.player.alignmentIndex + 1;
       if (
-        (this.player.role.team !== "traveller" && newAlignment > 1) ||
+        (this.player.role.type !== "traveller" && newAlignment > 1) ||
         newAlignment > 2
       )
         newAlignment = 0;
@@ -658,6 +669,21 @@ export default {
   backface-visibility: hidden;
 }
 
+.player .drunk-marker {
+  position: absolute;
+  top: -4%;
+  right: -4%;
+  z-index: 20;
+  padding: 2px 4px;
+  border: 1px solid #111;
+  border-radius: 2px;
+  background: #f3d16b;
+  color: #111;
+  font-size: 55%;
+  font-weight: bold;
+  pointer-events: none;
+}
+
 #townsquare.public .circle .token {
   transform: perspective(400px) rotateY(-180deg);
 }
@@ -706,7 +732,7 @@ export default {
 
     &:hover *,
     &.fa-hand-paper * {
-      fill: url(#demon);
+      fill: url(#beasts);
     }
 
     &.hand.fa-hand-paper {
@@ -843,7 +869,7 @@ li.move:not(.from) .player .overlay svg.move {
 }
 
 @include glowAnimation("good", $townsfolk);
-@include glowAnimation("evil", $demon);
+@include glowAnimation("evil", $beasts);
 @include glowAnimation("traveller", $traveller);
 
 @mixin glow($team, $alignment, $name) {
@@ -854,12 +880,12 @@ li.move:not(.from) .player .overlay svg.move {
 
 @include glow("townsfolk", "0", "good");
 @include glow("townsfolk", "1", "evil");
-@include glow("outsider", "0", "good");
-@include glow("outsider", "1", "evil");
-@include glow("minion", "0", "evil");
-@include glow("minion", "1", "good");
-@include glow("demon", "0", "evil");
-@include glow("demon", "1", "good");
+@include glow("strangers", "0", "good");
+@include glow("strangers", "1", "evil");
+@include glow("corrupted", "0", "evil");
+@include glow("corrupted", "1", "good");
+@include glow("beasts", "0", "evil");
+@include glow("beasts", "1", "good");
 @include glow("traveller", "0", "traveller");
 @include glow("traveller", "1", "traveller");
 @include glow("traveller", "2", "traveller");
@@ -927,7 +953,7 @@ li.move:not(.from) .player .overlay svg.move {
 // highlight animation
 @keyframes redToWhite {
   from {
-    color: $demon;
+    color: $beasts;
   }
   to {
     color: white;

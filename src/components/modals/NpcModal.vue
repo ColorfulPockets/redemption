@@ -12,14 +12,7 @@
         :class="{ townsfolk: type === 'fabled' }"
         @click="type = 'fabled'"
       >
-        Fabled
-      </span>
-      <span
-        class="button"
-        :class="{ townsfolk: type === 'loric' }"
-        @click="type = 'loric'"
-      >
-        Loric
+        Modifier
       </span>
     </div>
   </Modal>
@@ -52,8 +45,8 @@ export default {
       this.otherNpcs.forEach((role) => {
         // don't show npcs that are already in play
         if (
-          (((!type || type === "fabled") && role.team === "fabled") ||
-            ((!type || type === "loric") && role.team === "loric")) &&
+          (!type || type === "fabled") &&
+          role.type === "fabled" &&
           !this.npcs.some((npc) => npc.id === role.id)
         ) {
           roles.push(role);

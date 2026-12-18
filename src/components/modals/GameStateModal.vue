@@ -15,7 +15,7 @@
       <div class="button townsfolk" @click="copy">
         <font-awesome-icon icon="copy" /> Copy JSON
       </div>
-      <div class="button demon" @click="load" v-if="!session.isSpectator">
+      <div class="button beasts" @click="load" v-if="!session.isSpectator">
         <font-awesome-icon icon="cog" /> Load State
       </div>
     </div>
@@ -39,8 +39,8 @@ export default {
             delete cleanedRole.isCustom;
             delete cleanedRole.selected;
             delete cleanedRole.imageAlt;
-            delete cleanedRole.firstNightInTown;
-            delete cleanedRole.otherNightInTown;
+            delete cleanedRole.firstNight;
+            delete cleanedRole.otherNight;
             if (cleanedRole.jinxes) {
               cleanedRole.jinxes = [...cleanedRole.jinxes].map(
                 ([id, reason]) => ({ id, reason }),
@@ -55,8 +55,9 @@ export default {
 
       return JSON.stringify({
         bluffs: this.bluffs.map(({ id }) => id),
-        town: this.town.isOfficial ? { id: this.town.id } : this.town,
-        roles: this.town.isOfficial ? "" : cleanRoles([...this.roles.values()]),
+        town: this.town.id === "custom" ? this.town : { id: this.town.id },
+        roles:
+          this.town.id === "custom" ? cleanRoles([...this.roles.values()]) : "",
         npcs: cleanRoles(this.npcs),
         players: this.players.players.map((player) => ({
           ...player,

@@ -25,7 +25,7 @@
         <li
           v-for="role in rolesFirstNight"
           :key="role.name"
-          :class="[role.team]"
+          :class="[role.type]"
         >
           <span class="name">
             {{ role.name }}
@@ -64,8 +64,8 @@
           ></span>
           <span
             class="reminder"
-            v-if="role.firstNightReminder"
-            v-html="formatNightReminder(role.firstNightReminder)"
+            v-if="role.firstNightInstructions"
+            v-html="formatNightReminder(role.firstNightInstructions)"
           />
         </li>
       </ul>
@@ -74,7 +74,7 @@
         <li
           v-for="role in rolesOtherNight"
           :key="role.name"
-          :class="[role.team]"
+          :class="[role.type]"
         >
           <span
             class="icon"
@@ -113,8 +113,8 @@
           </span>
           <span
             class="reminder"
-            v-if="role.otherNightReminder"
-            v-html="formatNightReminder(role.otherNightReminder)"
+            v-if="role.otherNightInstructions"
+            v-html="formatNightReminder(role.otherNightInstructions)"
           />
         </li>
       </ul>
@@ -131,174 +131,13 @@ export default {
     Modal,
   },
   computed: {
-    rolesFirstNight: function () {
-      const rolesFirstNight = [];
-      // add dusk and dawn to first night order sheet
-      const duskIndex = this.town.firstNight
-        ? this.town.firstNight.indexOf("dusk") + 1
-        : this.getFirstNightOrder("dusk");
-      const dawnIndex = this.town.firstNight
-        ? this.town.firstNight.indexOf("dawn") + 1
-        : this.getFirstNightOrder("dawn");
-      if (duskIndex > 0) {
-        rolesFirstNight.push({
-          id: "dusk",
-          name: "Dusk",
-          firstNight: duskIndex,
-          firstNightReminder: "Start the Night Phase.",
-          players: [],
-        });
-      }
-      if (dawnIndex > 0) {
-        rolesFirstNight.push({
-          id: "dawn",
-          name: "Dawn",
-          firstNight: dawnIndex,
-          firstNightReminder: "Wait a few seconds. End the Night Phase.",
-          players: [],
-        });
-      }
-      // add minion / demon infos to night order sheet
-      if (this.players.length > 6) {
-        const minionIndex = this.town.firstNight
-          ? this.town.firstNight.indexOf("minioninfo") + 1
-          : this.getFirstNightOrder("minioninfo");
-        const demonIndex = this.town.firstNight
-          ? this.town.firstNight.indexOf("demoninfo") + 1
-          : this.getFirstNightOrder("demoninfo");
-        if (minionIndex > 0) {
-          rolesFirstNight.push({
-            id: "minioninfo",
-            name: "Minion info",
-            firstNight: minionIndex,
-            team: "minion",
-            players: this.players.filter((p) => p.role.team === "minion"),
-            firstNightReminder:
-              "If there are 7 or more players, wake all Minions: Show the *THIS IS THE DEMON* token. Point to the Demon. Show the *THESE ARE YOUR MINIONS* token. Point to the other Minions.",
-          });
-        }
-        if (demonIndex > 0) {
-          rolesFirstNight.push({
-            id: "demoninfo",
-            name: "Demon info & bluffs",
-            firstNight: demonIndex,
-            team: "demon",
-            players: this.players.filter((p) => p.role.team === "demon"),
-            firstNightReminder:
-              "If there are 7 or more players, wake the Demon: Show the *THESE ARE YOUR MINIONS* token. Point to all Minions. Show the *THESE ROLES ARE NOT IN PLAY* token. Show 3 not-in-play good role tokens.",
-          });
-        }
-      }
-      const adjustedRoles = new Map(this.roles);
-      adjustedRoles.forEach((role) => {
-        if (this.town.firstNight) {
-          const newFirstNight = this.town.firstNight.indexOf(role.id) + 1;
-          role = Object.assign({}, role, { firstNight: newFirstNight });
-        }
-        const players = this.players.filter((p) => p.role.id === role.id);
-        if (role.firstNight && (role.team !== "traveller" || players.length)) {
-          rolesFirstNight.push(Object.assign({ players }, role));
-        }
-      });
-      this.otherTravellers.forEach((role) => {
-        const players = this.players.filter((p) => p.role.id === role.id);
-        if (role.firstNight && players.length) {
-          const newFirstNight = this.town.firstNight
-            ? this.town.firstNight.indexOf("dusk") + 1.2
-            : role.firstNight;
-          rolesFirstNight.push(
-            Object.assign({ players }, role, { firstNight: newFirstNight }),
-          );
-        }
-      });
-      this.npcs
-        .filter(
-          (npc) =>
-            npc.firstNight ||
-            (this.town.firstNight && this.town.firstNight.includes(npc.id)),
-        )
-        .forEach((npc) => {
-          const newFirstNight = this.town.firstNight
-            ? this.town.firstNight.includes(npc.id)
-              ? this.town.firstNight.indexOf(npc.id) + 1
-              : this.town.firstNight.indexOf("dusk") + 1.1
-            : npc.firstNight;
-          rolesFirstNight.push(
-            Object.assign({ players: [] }, npc, { firstNight: newFirstNight }),
-          );
-        });
-      rolesFirstNight.sort((a, b) => a.firstNight - b.firstNight);
-      return rolesFirstNight;
+    rolesFirstNight() {
+      return this.rolesWithInstructions("firstNightInstructions", "firstNight");
     },
-    rolesOtherNight: function () {
-      const rolesOtherNight = [];
-      // add dusk and dawn to other night order sheet
-      const duskIndex = this.town.otherNight
-        ? this.town.otherNight.indexOf("dusk") + 1
-        : this.getOtherNightOrder("dusk");
-      const dawnIndex = this.town.otherNight
-        ? this.town.otherNight.indexOf("dawn") + 1
-        : this.getOtherNightOrder("dawn");
-      if (duskIndex > 0) {
-        rolesOtherNight.push({
-          id: "dusk",
-          name: "Dusk",
-          otherNight: duskIndex,
-          otherNightReminder: "Start the Night Phase.",
-          players: [],
-        });
-      }
-      if (dawnIndex > 0) {
-        rolesOtherNight.push({
-          id: "dawn",
-          name: "Dawn",
-          otherNight: dawnIndex,
-          otherNightReminder: "Wait for a few seconds. End the Night Phase.",
-          players: [],
-        });
-      }
-      const adjustedRoles = new Map(this.roles);
-      adjustedRoles.forEach((role) => {
-        if (this.town.otherNight) {
-          const newOtherNight = this.town.otherNight.indexOf(role.id) + 1;
-          role = Object.assign({}, role, { otherNight: newOtherNight });
-        }
-        const players = this.players.filter((p) => p.role.id === role.id);
-        if (role.otherNight && (role.team !== "traveller" || players.length)) {
-          rolesOtherNight.push(Object.assign({ players }, role));
-        }
-      });
-      this.otherTravellers.forEach((role) => {
-        const players = this.players.filter((p) => p.role.id === role.id);
-        if (role.otherNight && players.length) {
-          const newOtherNight = this.town.otherNight
-            ? this.town.otherNight.indexOf("dusk") + 1.2
-            : role.otherNight;
-          rolesOtherNight.push(
-            Object.assign({ players }, role, { otherNight: newOtherNight }),
-          );
-        }
-      });
-      this.npcs
-        .filter(
-          (npc) =>
-            npc.otherNight ||
-            (this.town.otherNight && this.town.otherNight.includes(npc.id)),
-        )
-        .forEach((npc) => {
-          const newOtherNight = this.town.otherNight
-            ? this.town.otherNight.includes(npc.id)
-              ? this.town.otherNight.indexOf(npc.id) + 1
-              : this.town.otherNight.indexOf("dusk") + 1.1
-            : npc.otherNight;
-          rolesOtherNight.push(
-            Object.assign({ players: [] }, npc, { otherNight: newOtherNight }),
-          );
-        });
-      rolesOtherNight.sort((a, b) => a.otherNight - b.otherNight);
-      return rolesOtherNight;
+    rolesOtherNight() {
+      return this.rolesWithInstructions("otherNightInstructions", "otherNight");
     },
-    ...mapGetters(["getImage", "getFirstNightOrder", "getOtherNightOrder"]),
+    ...mapGetters(["getImage"]),
     ...mapState([
       "roles",
       "otherTravellers",
@@ -311,15 +150,19 @@ export default {
     ...mapState("players", ["players"]),
   },
   methods: {
+    rolesWithInstructions(instructionsField, orderField) {
+      const activeVisitors = [...this.otherTravellers.values()].filter((role) =>
+        this.players.some((player) => player.role.id === role.id),
+      );
+      return [...this.roles.values(), ...activeVisitors, ...this.npcs]
+        .filter((role) => role[instructionsField])
+        .map((role) => ({
+          ...role,
+          players: this.players.filter((player) => player.role.id === role.id),
+        }))
+        .sort((first, second) => first[orderField] - second[orderField]);
+    },
     getNightOrderImage(role) {
-      if (
-        role.id === "dusk" ||
-        role.id === "dawn" ||
-        role.id === "minioninfo" ||
-        role.id === "demoninfo"
-      ) {
-        return require("../../assets/placeholders/role-icon.svg");
-      }
       return this.getImage(role, 0);
     },
     formatNightReminder(text) {
@@ -401,14 +244,6 @@ h4 {
     }
   }
 }
-.loric {
-  .name {
-    background: linear-gradient(90deg, $loric, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $loric, transparent 35%);
-    }
-  }
-}
 .townsfolk {
   .name {
     background: linear-gradient(90deg, $townsfolk, transparent 35%);
@@ -417,27 +252,27 @@ h4 {
     }
   }
 }
-.outsider {
+.strangers {
   .name {
-    background: linear-gradient(90deg, $outsider, transparent 35%);
+    background: linear-gradient(90deg, $strangers, transparent 35%);
     .night .other & {
-      background: linear-gradient(-90deg, $outsider, transparent 35%);
+      background: linear-gradient(-90deg, $strangers, transparent 35%);
     }
   }
 }
-.minion {
+.corrupted {
   .name {
-    background: linear-gradient(90deg, $minion, transparent 35%);
+    background: linear-gradient(90deg, $corrupted, transparent 35%);
     .night .other & {
-      background: linear-gradient(-90deg, $minion, transparent 35%);
+      background: linear-gradient(-90deg, $corrupted, transparent 35%);
     }
   }
 }
-.demon {
+.beasts {
   .name {
-    background: linear-gradient(90deg, $demon, transparent 35%);
+    background: linear-gradient(90deg, $beasts, transparent 35%);
     .night .other & {
-      background: linear-gradient(-90deg, $demon, transparent 35%);
+      background: linear-gradient(-90deg, $beasts, transparent 35%);
     }
   }
 }

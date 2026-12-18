@@ -165,7 +165,7 @@ tbody {
     color: $townsfolk;
   }
   td:nth-child(3) {
-    color: $demon;
+    color: $beasts;
   }
   td:nth-child(5) {
     text-align: center;

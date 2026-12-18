@@ -331,7 +331,7 @@ class LiveSession {
       hasTwoVotes: player.hasTwoVotes,
       handRaised: player.handRaised,
       pronouns: player.pronouns,
-      ...(player.role && player.role.team === "traveller"
+      ...(player.role && player.role.type === "traveller"
         ? { roleId: player.role.id }
         : {}),
     }));
@@ -425,7 +425,7 @@ class LiveSession {
             value: role,
           });
         }
-      } else if (!roleId && player.role.team === "traveller") {
+      } else if (!roleId && player.role.type === "traveller") {
         this._store.commit("players/update", {
           player,
           property: "role",
@@ -471,11 +471,11 @@ class LiveSession {
     if (this._isSpectator) return;
     const { town } = this._store.state;
     let roles;
-    if (!town.isOfficial) {
+    if (town.id === "custom") {
       roles = this._store.getters.customRolesStripped;
     }
     this._sendDirect(playerId, "town", {
-      town: town.isOfficial ? { id: town.id } : town,
+      town: town.id === "custom" ? town : { id: town.id },
       ...(roles ? { roles } : {}),
     });
   }
@@ -547,12 +547,13 @@ class LiveSession {
       this._isSpectator ||
       property === "reminders" ||
       property === "hasResponded" ||
-      property === "alignmentIndex"
+      property === "alignmentIndex" ||
+      property === "isDrunk"
     )
       return;
     const index = this._store.state.players.players.indexOf(player);
     if (property === "role") {
-      if (value.team && value.team === "traveller") {
+      if (value.type && value.type === "traveller") {
         // update local gamestate to remember this player as a traveller
         this._gamestate[index].roleId = value.id;
         this._send("player", {
@@ -583,7 +584,7 @@ class LiveSession {
     if (!player) return;
     // special case where a player stops being a traveller
     if (property === "role") {
-      if (!value && player.role.team === "traveller") {
+      if (!value && player.role.type === "traveller") {
         // reset to an unknown role
         this._store.commit("players/update", {
           player,
@@ -598,7 +599,7 @@ class LiveSession {
           {};
         if (
           this._store.state.session.playerId === player.id &&
-          role.team !== "traveller"
+          role.type !== "traveller"
         ) {
           this._store.dispatch("players/clearRoles");
           if (!this._store.state.grimoire.isMuted) {

@@ -9,14 +9,17 @@
     ></span>
     <span
       class="leaf-left"
-      v-if="role.firstNight || role.firstNightReminder"
+      v-if="role.firstNight || role.firstNightInstructions"
     ></span>
     <span
       class="leaf-right"
-      v-if="role.otherNight || role.otherNightReminder"
+      v-if="role.otherNight || role.otherNightInstructions"
     ></span>
     <span v-if="reminderLeaves" :class="['leaf-top' + reminderLeaves]"></span>
-    <span class="leaf-orange" v-if="role.setup"></span>
+    <span
+      class="leaf-orange"
+      v-if="(role.timing || []).includes('Setup')"
+    ></span>
     <svg viewBox="0 0 150 150" class="name">
       <path
         d="M 13 75 C 13 160, 138 160, 138 75"
@@ -35,7 +38,7 @@
         </textPath>
       </text>
     </svg>
-    <div class="town" :class="[`town-${role.town}`, role.team]"></div>
+    <div class="town" :class="[`town-${role.town}`, role.type]"></div>
     <div class="ability" v-if="role.ability">
       {{ role.ability }}
     </div>

@@ -134,16 +134,8 @@ export default {
       if (metaIndex > -1) {
         meta = roles.splice(metaIndex, 1).pop();
       }
-      if (meta.firstNight) {
-        meta.firstNight = meta.firstNight.map((id) =>
-          this.$store.getters.clean(id),
-        );
-      }
-      if (meta.otherNight) {
-        meta.otherNight = meta.otherNight.map((id) =>
-          this.$store.getters.clean(id),
-        );
-      }
+      delete meta.firstNight;
+      delete meta.otherNight;
       this.$store.commit("setNpcs", []);
       this.$store.commit("setCustomRoles", roles);
       this.$store.commit("setTown", Object.assign({}, meta, { id: "custom" }));

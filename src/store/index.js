@@ -6,7 +6,6 @@ import players from "./modules/players";
 import session from "./modules/session";
 import townJSON from "../towns.json";
 import rolesJSON from "../roles.json";
-import nightJSON from "../nightsheet.json";
 import jinxesJSON from "../jinxes.json";
 
 Vue.use(Vuex);
@@ -18,35 +17,37 @@ const getRolesByTown = (town = townJSON[0]) => {
   return new Map(
     town.roles
       .map((id) => rolesJSONbyId.get(id))
-      .sort((a, b) => b.team.localeCompare(a.team))
+      .filter(
+        (role) => role && !["fabled", "legacy", "haunt"].includes(role.type),
+      )
       .map((role) => [role.id, role]),
   );
 };
 
 const getNpcs = () => {
-  return new Map();
+  return new Map(
+    rolesFormatted
+      .filter((role) => role.type === "fabled")
+      .map((role) => [role.id, role]),
+  );
 };
 
-const firstNightOrder = nightJSON.firstNight;
-const getFirstNightOrder = (id) => {
-  // -1 will be raised to 0, others will be 1 or greater.
-  return firstNightOrder.indexOf(clean(id)) + 1;
-};
+let firstNightIndex = 0;
+let otherNightIndex = 0;
+const rolesFormatted = rolesJSON.map((role) => ({
+  ...role,
+  firstNight: role.firstNightInstructions ? ++firstNightIndex : 0,
+  otherNight: role.otherNightInstructions ? ++otherNightIndex : 0,
+}));
 
-const otherNightOrder = nightJSON.otherNight;
-const getOtherNightOrder = (id) => {
-  // -1 will be raised to 0, others will be 1 or greater.
-  return otherNightOrder.indexOf(clean(id)) + 1;
-};
-
-const rolesFormatted = rolesJSON.map((role) => {
-  role.firstNight = getFirstNightOrder(role.id);
-  role.otherNight = getOtherNightOrder(role.id);
-  return role;
-});
-
-const getTravellersNotInTown = () => {
-  return new Map();
+const getVisitorsNotInTown = (town = townJSON[0]) => {
+  return new Map(
+    rolesFormatted
+      .filter(
+        (role) => role.type === "traveller" && !town.roles.includes(role.id),
+      )
+      .map((role) => [role.id, role]),
+  );
 };
 
 const set =
@@ -67,7 +68,11 @@ const toggle =
 
 // global data maps
 const townJSONbyId = new Map(townJSON.map((town) => [town.id, town]));
-const rolesJSONbyId = new Map(rolesFormatted.map((role) => [role.id, role]));
+const rolesJSONbyId = new Map(
+  rolesFormatted
+    .filter((role) => !["legacy", "haunt"].includes(role.type))
+    .map((role) => [role.id, role]),
+);
 
 // jinxes
 let jinxes = {};
@@ -90,14 +95,13 @@ const customRole = {
   image: "",
   ability: "",
   town: "custom",
-  firstNight: 0,
-  firstNightReminder: "",
-  otherNight: 0,
-  otherNightReminder: "",
+  timing: [],
+  firstNightInstructions: "",
+  otherNightInstructions: "",
   reminders: [],
   remindersGlobal: [],
-  setup: false,
-  team: "townsfolk",
+  flavor: "",
+  type: "townsfolk",
   isCustom: true,
 };
 
@@ -138,7 +142,7 @@ export default new Vuex.Store({
     roles: getRolesByTown(),
     npcs: [],
     bluffs: [{}, {}, {}],
-    otherTravellers: getTravellersNotInTown(),
+    otherTravellers: getVisitorsNotInTown(),
     otherNpcs: getNpcs(),
     jinxes,
   },
@@ -175,8 +179,6 @@ export default new Vuex.Store({
       );
       return customRoles;
     },
-    getFirstNightOrder: () => (id) => getFirstNightOrder(id),
-    getOtherNightOrder: () => (id) => getOtherNightOrder(id),
     getImage:
       ({ grimoire }) =>
       (role, alignmentIndex) => {
@@ -285,35 +287,32 @@ export default new Vuex.Store({
             return role;
           }
         })
-        // clean up role.id and role.team
+        // clean up role.id and role.type
         .map((role) => {
           role.id = clean(role.id);
-          if (role.team === "traveler") {
-            role.team = "traveller";
+          if (role.type === "traveler") {
+            role.type = "traveller";
           }
           return role;
         })
-        // map existing roles to base definition or pre-populate custom roles to ensure all properties
-        .map(
-          (role) =>
-            rolesJSONbyId.get(role.id) ||
-            state.roles.get(role.id) ||
-            Object.assign({}, customRole, role),
-        )
-        // default empty icons and placeholders, clean up firstNight / otherNight
+        // map existing roles to base definitions or pre-populate custom roles
         .map((role) => {
-          if (rolesJSONbyId.get(role.id)) return role;
-          role.imageAlt = // map team to generic icon
+          const existingRole =
+            rolesJSONbyId.get(role.id) || state.roles.get(role.id);
+          return existingRole
+            ? { ...existingRole }
+            : Object.assign({}, customRole, role);
+        })
+        // default empty icons and derive night order from role instructions
+        .map((role) => {
+          role.imageAlt = // map type to generic icon
             {
               townsfolk: "townsfolk",
-              outsider: "outsider",
-              minion: "minion",
-              demon: "demon",
+              strangers: "strangers",
+              corrupted: "corrupted",
+              beasts: "beasts",
               fabled: "fabled",
-              loric: "loric",
-            }[role.team] || "traveller";
-          role.firstNight = Math.abs(role.firstNight);
-          role.otherNight = Math.abs(role.otherNight);
+            }[role.type] || "traveller";
           if (role.jinxes && role.jinxes.length) {
             role.jinxes = new Map(
               role.jinxes.map(({ id, reason }) => [clean(id), reason]),
@@ -321,29 +320,39 @@ export default new Vuex.Store({
           }
           return role;
         })
-        // filter out roles that don't match an existing role and also don't have name/ability/team
-        .filter((role) => role.name && role.ability && role.team)
-        // sort by team
-        .sort((a, b) => b.team.localeCompare(a.team));
+        // keep unsupported future types in JSON, but not in site state
+        .filter(
+          (role) =>
+            role.name &&
+            role.ability &&
+            role.type &&
+            !["legacy", "haunt"].includes(role.type),
+        );
+      let firstNightIndex = 0;
+      let otherNightIndex = 0;
+      processedRoles.forEach((role) => {
+        role.firstNight = role.firstNightInstructions ? ++firstNightIndex : 0;
+        role.otherNight = role.otherNightInstructions ? ++otherNightIndex : 0;
+      });
       // convert to Map without NPCs and set roles
       state.roles = new Map(
         processedRoles
-          .filter((role) => role.team !== "fabled" && role.team !== "loric")
+          .filter((role) => role.type !== "fabled")
           .map((role) => [role.id, role]),
       );
       // update NPCS to include custom NPCs from this script
       state.otherNpcs = new Map([
         ...processedRoles
-          .filter((r) => r.team === "fabled" || r.team === "loric")
+          .filter((role) => role.type === "fabled")
           .map((r) => [r.id, r]),
         ...state.otherNpcs,
       ]);
-      // update extraTravellers map to only show travellers not in this script
+      // update extra visitor map to only show visitors not in this script
       state.otherTravellers = new Map(
         rolesFormatted
           .filter(
             (r) =>
-              r.team === "traveller" &&
+              r.type === "traveller" &&
               !processedRoles.some((i) => i.id === r.id),
           )
           .map((role) => [role.id, role]),
@@ -371,12 +380,6 @@ export default new Vuex.Store({
         !state.npcs.some((npc) => npc.id === "djinn")
       ) {
         state.npcs.push(state.otherNpcs.get("djinn"));
-      }
-      if (
-        processedRoles.some((role) => role.isCustom) &&
-        !state.npcs.some((npc) => npc.id === "bootlegger")
-      ) {
-        state.npcs.push(state.otherNpcs.get("bootlegger"));
       }
     },
     setBluff(state, { index, role } = {}) {
@@ -407,16 +410,9 @@ export default new Vuex.Store({
       if (townJSONbyId.has(town.id)) {
         state.town = townJSONbyId.get(town.id);
         state.roles = getRolesByTown(state.town);
-        state.otherTravellers = getTravellersNotInTown(state.town);
+        state.otherTravellers = getVisitorsNotInTown(state.town);
       } else {
         state.town = town;
-      }
-
-      if (
-        town.bootlegger &&
-        !state.npcs.some((npc) => npc.id === "bootlegger")
-      ) {
-        state.npcs.push(state.otherNpcs.get("bootlegger"));
       }
 
       state.modals.town = false;

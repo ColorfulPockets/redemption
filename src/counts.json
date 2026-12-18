@@ -1,13 +1,90 @@
 [
-  {"townsfolk": 3, "outsider": 0, "minion": 1, "demon": 1},
-  {"townsfolk": 3, "outsider": 1, "minion": 1, "demon": 1},
-  {"townsfolk": 5, "outsider": 0, "minion": 1, "demon": 1},
-  {"townsfolk": 5, "outsider": 1, "minion": 1, "demon": 1},
-  {"townsfolk": 5, "outsider": 2, "minion": 1, "demon": 1},
-  {"townsfolk": 7, "outsider": 0, "minion": 2, "demon": 1},
-  {"townsfolk": 7, "outsider": 1, "minion": 2, "demon": 1},
-  {"townsfolk": 7, "outsider": 2, "minion": 2, "demon": 1},
-  {"townsfolk": 9, "outsider": 0, "minion": 3, "demon": 1},
-  {"townsfolk": 9, "outsider": 1, "minion": 3, "demon": 1},
-  {"townsfolk": 9, "outsider": 2, "minion": 3, "demon": 1}
+  {
+    "townsfolk": 3,
+    "drunks": 0,
+    "strangers": 0,
+    "corrupted": 0,
+    "beasts": 1,
+    "strangersOrDrunks": 1
+  },
+  {
+    "townsfolk": 3,
+    "drunks": 1,
+    "strangers": 1,
+    "corrupted": 0,
+    "beasts": 1,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 4,
+    "drunks": 0,
+    "strangers": 0,
+    "corrupted": 1,
+    "beasts": 1,
+    "strangersOrDrunks": 1
+  },
+  {
+    "townsfolk": 4,
+    "drunks": 1,
+    "strangers": 1,
+    "corrupted": 1,
+    "beasts": 1,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 4,
+    "drunks": 1,
+    "strangers": 2,
+    "corrupted": 1,
+    "beasts": 1,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 6,
+    "drunks": 0,
+    "strangers": 0,
+    "corrupted": 2,
+    "beasts": 1,
+    "strangersOrDrunks": 1
+  },
+  {
+    "townsfolk": 6,
+    "drunks": 1,
+    "strangers": 1,
+    "corrupted": 2,
+    "beasts": 1,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 6,
+    "drunks": 1,
+    "strangers": 2,
+    "corrupted": 2,
+    "beasts": 1,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 9,
+    "drunks": 0,
+    "strangers": 0,
+    "corrupted": 1,
+    "beasts": 2,
+    "strangersOrDrunks": 1
+  },
+  {
+    "townsfolk": 9,
+    "drunks": 1,
+    "strangers": 1,
+    "corrupted": 1,
+    "beasts": 2,
+    "strangersOrDrunks": 0
+  },
+  {
+    "townsfolk": 9,
+    "drunks": 1,
+    "strangers": 2,
+    "corrupted": 1,
+    "beasts": 2,
+    "strangersOrDrunks": 0
+  }
 ]

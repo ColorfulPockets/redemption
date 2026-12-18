@@ -86,7 +86,7 @@
             Background Image
             <em><font-awesome-icon icon="image" /></em>
           </li>
-          <li v-if="!town.isOfficial" @click="imageOptIn">
+          <li v-if="town.id === 'custom'" @click="imageOptIn">
             <small>Show Custom Images</small>
             <em
               ><font-awesome-icon
@@ -485,7 +485,7 @@ export default {
   }
 
   span.session {
-    color: $demon;
+    color: $beasts;
     &.spectator {
       color: $townsfolk;
     }
@@ -617,7 +617,7 @@ export default {
         $townsfolk 0%,
         rgba(0, 0, 0, 0.5) 20%,
         rgba(0, 0, 0, 0.5) 80%,
-        $demon 100%
+        $beasts 100%
       );
 
       @media (orientation: portrait) {

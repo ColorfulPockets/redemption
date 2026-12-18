@@ -5,27 +5,34 @@
     @close="toggleModal('roles')"
   >
     <h3>Select the roles for {{ nonTravellers }} players:</h3>
-    <ul class="tokens" v-for="(teamRoles, team) in roleSelection" :key="team">
-      <li class="count" :class="[team]">
-        {{ teamRoles.reduce((a, { selected }) => a + selected, 0) }} /
-        {{ game[nonTravellers - 5][team] }}
+    <ul class="tokens" v-for="(typeRoles, type) in roleSelection" :key="type">
+      <li
+        class="count"
+        :class="[roleCategoryClass(type)]"
+        :title="roleCategoryLabel(type)"
+      >
+        {{ typeRoles.reduce((a, { selected }) => a + selected, 0) }} /
+        {{ selectionCounts[type] || 0 }}
       </li>
       <li
-        v-for="role in teamRoles"
+        v-for="role in typeRoles"
         :class="[
           {
             selected: role.selected,
             disabled: isDisabled(role),
           },
-          role.team,
+          role.type,
         ]"
         :key="role.id"
-        @click="role.selected = role.selected ? 0 : 1"
+        @click="toggleRoleSelection(role)"
       >
         <Token :role="role" />
+        <span class="drunk-candidate" v-if="role.assignmentType === 'drunks'">
+          DRUNK
+        </span>
         <font-awesome-icon
           icon="exclamation-triangle"
-          v-if="role.setup || isDisabled(role)"
+          v-if="(role.timing || []).includes('Setup') || isDisabled(role)"
         />
         <div class="buttons" v-if="allowMultiple">
           <font-awesome-icon
@@ -46,7 +53,7 @@
       <div class="button-group">
         <div
           class="button"
-          v-if="isGardenerOrTorActive || grimoire.isMockAssignmentsAllowed"
+          v-if="grimoire.isMockAssignmentsAllowed"
           @click="assignRoles"
           :class="{
             disabled:
@@ -55,18 +62,11 @@
               isIllegalTokenSelected,
           }"
         >
-          <font-awesome-icon
-            :icon="isGardenerOrTorActive ? 'theater-masks' : 'search'"
-          />
-          {{
-            isGardenerOrTorActive
-              ? "Assign " + selectedRoles + " roles randomly"
-              : "Mock assignment"
-          }}
+          <font-awesome-icon icon="search" />
+          Mock assignment
         </div>
         <div
           class="button"
-          v-if="!isGardenerOrTorActive"
           @click="assignAndSendRoles"
           :class="{
             disabled:
@@ -108,6 +108,13 @@ import Token from "./../Token";
 import { mapGetters, mapMutations, mapState } from "vuex";
 
 const randomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const ASSIGNMENT_TYPES = {
+  townsfolk: "townsfolk",
+  drunks: "townsfolk",
+  strangers: "strangers",
+  corrupted: "corrupted",
+  beasts: "beasts",
+};
 
 export default {
   components: {
@@ -117,6 +124,7 @@ export default {
   data: function () {
     return {
       roleSelection: {},
+      selectionCounts: {},
       game: gameJSON,
       allowMultiple: false,
     };
@@ -127,13 +135,12 @@ export default {
         .map((roles) => roles.reduce((a, { selected }) => a + selected, 0))
         .reduce((a, b) => a + b, 0);
     },
-    hasSelectedSetupRoles: function () {
+    hasSelectedSetupRoles() {
       return Object.values(this.roleSelection).some((roles) =>
-        roles.some((role) => role.selected && role.setup),
+        roles.some(
+          (role) => role.selected && (role.timing || []).includes("Setup"),
+        ),
       );
-    },
-    isGardenerOrTorActive: function () {
-      return this.npcs.some((npc) => npc.id === "gardener" || npc.id === "tor");
     },
     isIllegalTokenSelected: function () {
       return Object.values(this.roleSelection).some((roles) =>
@@ -147,28 +154,65 @@ export default {
   methods: {
     selectRandomRoles() {
       this.roleSelection = {};
-      this.roles.forEach((role) => {
-        if (!this.roleSelection[role.team]) {
-          this.$set(this.roleSelection, role.team, []);
-        }
-        this.roleSelection[role.team].push(role);
-        this.$set(role, "selected", 0);
-      });
-      delete this.roleSelection["traveller"];
       const playerCount = Math.max(5, this.nonTravellers);
-      const composition = this.game[playerCount - 5];
-      Object.keys(composition).forEach((team) => {
-        for (let x = 0; x < composition[team]; x++) {
-          if (this.roleSelection[team]) {
-            const available = this.roleSelection[team].filter(
-              (role) => !role.selected,
+      const composition = { ...this.game[playerCount - 5] };
+      if (composition.strangersOrDrunks) {
+        const flexibleType = Math.random() < 0.5 ? "drunks" : "strangers";
+        composition[flexibleType] += composition.strangersOrDrunks;
+        delete composition.strangersOrDrunks;
+      }
+      this.selectionCounts = composition;
+
+      Object.entries(ASSIGNMENT_TYPES).forEach(([assignmentType, roleType]) => {
+        const candidates = [...this.roles.values()]
+          .filter((role) => role.type === roleType)
+          .map((role) => ({
+            ...role,
+            assignmentType,
+            selected: 0,
+          }));
+        this.$set(this.roleSelection, assignmentType, candidates);
+      });
+
+      Object.keys(composition).forEach((type) => {
+        for (let x = 0; x < composition[type]; x++) {
+          if (this.roleSelection[type]) {
+            const available = this.roleSelection[type].filter(
+              (role) =>
+                !role.selected &&
+                (this.allowMultiple || !this.isRoleSelected(role.id)),
             );
             if (available.length) {
-              randomElement(available).selected = 1;
+              const role = randomElement(available);
+              role.selected = 1;
             }
           }
         }
       });
+    },
+    isRoleSelected(roleId) {
+      return Object.values(this.roleSelection).some((roles) =>
+        roles.some((role) => role.id === roleId && role.selected),
+      );
+    },
+    toggleRoleSelection(role) {
+      if (role.selected) {
+        role.selected = 0;
+      } else if (this.allowMultiple || !this.isRoleSelected(role.id)) {
+        role.selected = 1;
+      }
+    },
+    roleCategoryClass(type) {
+      return type === "drunks" ? "townsfolk" : ASSIGNMENT_TYPES[type];
+    },
+    roleCategoryLabel(type) {
+      return {
+        townsfolk: "Townsfolk",
+        drunks: "Drunks",
+        strangers: "Strangers",
+        corrupted: "Corrupted",
+        beasts: "Beasts",
+      }[type];
     },
     assignRoles() {
       if (
@@ -179,11 +223,11 @@ export default {
         return;
       }
       // generate list of selected roles and randomize it
-      const roles = Object.values(this.roleSelection)
+      const assignments = Object.values(this.roleSelection)
         .map((roles) =>
-          roles
-            // duplicate roles selected more than once and filter unselected
-            .reduce((a, r) => [...a, ...Array(r.selected).fill(r)], []),
+          roles.reduce((selected, role) => {
+            return [...selected, ...Array(role.selected).fill(role)];
+          }, []),
         )
         // flatten into a single array
         .reduce((a, b) => [...a, ...b], [])
@@ -191,12 +235,21 @@ export default {
         .sort((a, b) => a[0] - b[0])
         .map((a) => a[1]);
       this.players.forEach((player) => {
-        if (player.role.team !== "traveller" && roles.length) {
-          const value = roles.pop();
+        if (player.role.type !== "traveller" && assignments.length) {
+          const assignment = assignments.pop();
+          const value = { ...assignment };
+          const isDrunk = value.assignmentType === "drunks";
+          delete value.assignmentType;
+          delete value.selected;
           this.$store.commit("players/update", {
             player,
             property: "role",
             value,
+          });
+          this.$store.commit("players/update", {
+            player,
+            property: "isDrunk",
+            value: isDrunk,
           });
         }
       });
@@ -288,20 +341,20 @@ ul.tokens {
         0 0 10px $townsfolk,
         0 0 10px #004cff;
     }
-    &.outsider:not(.disabled) {
+    &.strangers:not(.disabled) {
       box-shadow:
-        0 0 10px $outsider,
-        0 0 10px $outsider;
+        0 0 10px $strangers,
+        0 0 10px $strangers;
     }
-    &.minion:not(.disabled) {
+    &.corrupted:not(.disabled) {
       box-shadow:
-        0 0 10px $minion,
-        0 0 10px $minion;
+        0 0 10px $corrupted,
+        0 0 10px $corrupted;
     }
-    &.demon:not(.disabled) {
+    &.beasts:not(.disabled) {
       box-shadow:
-        0 0 10px $demon,
-        0 0 10px $demon;
+        0 0 10px $beasts,
+        0 0 10px $beasts;
     }
     &.traveller:not(.disabled) {
       box-shadow:
@@ -366,19 +419,36 @@ ul.tokens {
     &.townsfolk {
       color: $townsfolk;
     }
-    &.outsider {
-      color: $outsider;
+    &.strangers {
+      color: $strangers;
     }
-    &.minion {
-      color: $minion;
+    &.corrupted {
+      color: $corrupted;
     }
-    &.demon {
-      color: $demon;
+    &.beasts {
+      color: $beasts;
     }
   }
 }
 
 .roles .modal {
+  .drunk-candidate {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    z-index: 5;
+    padding: 1px 4px;
+    transform: translateX(-50%);
+    border: 1px solid #111;
+    border-radius: 2px;
+    background: #f3d16b;
+    color: #111;
+    font-size: 55%;
+    font-weight: bold;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
   .multiple {
     display: block;
     text-align: center;

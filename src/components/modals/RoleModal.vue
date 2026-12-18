@@ -8,7 +8,7 @@
             class="button alignment"
             :class="{
               townsfolk: alignment === 'Good',
-              demon: alignment === 'Evil',
+              beasts: alignment === 'Evil',
             }"
             @click="toggleAlignment"
             >{{ alignment }}</span
@@ -29,7 +29,7 @@
     <ul class="tokens">
       <li
         v-for="role in displayedRoles"
-        :class="[role.team, { match: queryMatches(role.name) }]"
+        :class="[role.type, { match: queryMatches(role.name) }]"
         :key="role.id"
         @click="setRole(role, getAlignmentIndex(role))"
       >
@@ -52,7 +52,7 @@
         :class="{ townsfolk: tab === 'otherTravellers' }"
         @click="tab = 'otherTravellers'"
       >
-        Other Travellers
+        Other Visitors
       </span>
     </div>
     <input
@@ -118,7 +118,7 @@ export default {
           role,
         });
       } else {
-        if (this.session.isSpectator && role.team === "traveller") return;
+        if (this.session.isSpectator && role.type === "traveller") return;
         // assign to player
         const player = this.$store.state.players.players[this.playerIndex];
         this.$store.commit("players/update", {
@@ -141,14 +141,14 @@ export default {
     },
     getAlignmentIndex(role) {
       if (this.alignment === "Evil") {
-        if (role.team === "traveller") return 2;
-        else if (role.team !== "minion" && role.team !== "demon") return 1;
+        if (role.type === "traveller") return 2;
+        else if (role.type !== "corrupted" && role.type !== "beasts") return 1;
       }
       if (
         this.alignment === "Good" &&
-        (role.team === "traveller" ||
-          role.team === "minion" ||
-          role.team === "demon")
+        (role.type === "traveller" ||
+          role.type === "corrupted" ||
+          role.type === "beasts")
       )
         return 1;
       return 0;
@@ -225,20 +225,20 @@ ul.tokens li {
       0 0 10px $townsfolk,
       0 0 10px #004cff;
   }
-  &.outsider {
+  &.strangers {
     box-shadow:
-      0 0 10px $outsider,
-      0 0 10px $outsider;
+      0 0 10px $strangers,
+      0 0 10px $strangers;
   }
-  &.minion {
+  &.corrupted {
     box-shadow:
-      0 0 10px $minion,
-      0 0 10px $minion;
+      0 0 10px $corrupted,
+      0 0 10px $corrupted;
   }
-  &.demon {
+  &.beasts {
     box-shadow:
-      0 0 10px $demon,
-      0 0 10px $demon;
+      0 0 10px $beasts,
+      0 0 10px $beasts;
   }
   &.traveller {
     box-shadow:

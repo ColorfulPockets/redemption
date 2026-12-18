@@ -4,6 +4,7 @@ const NEWPLAYER = {
   connected: false,
   role: {},
   alignmentIndex: 0,
+  isDrunk: false,
   reminders: [],
   isVoteless: false,
   hasTwoVotes: false,
@@ -23,78 +24,22 @@ const getters = {
   },
   nonTravellers({ players }) {
     const nonTravellers = players.filter(
-      (player) => player.role.team !== "traveller",
+      (player) => player.role.type !== "traveller",
     );
     return Math.min(nonTravellers.length, 15);
   },
   // calculate a Map of player => night order
   nightOrder({ players }, getters, rootState) {
-    const town = rootState.town;
-    const otherTravellers = rootState.otherTravellers;
-    const firstNight = [];
-    const otherNight = [];
-    players.forEach(({ role }) => {
-      role.firstNightInTown = town.firstNight
-        ? otherTravellers.has(role.id)
-          ? role.firstNight
-            ? town.firstNight.indexOf("dusk") + 1.2
-            : 0
-          : town.firstNight.indexOf(role.id) + 1
-        : town.otherNight &&
-            !rootState.roles.has(role.id) &&
-            !otherTravellers.has(role.id)
-          ? 0
-          : role.firstNight;
-      role.otherNightInTown = town.otherNight
-        ? otherTravellers.has(role.id)
-          ? role.otherNight
-            ? town.otherNight.indexOf("dusk") + 1.2
-            : 0
-          : town.otherNight.indexOf(role.id) + 1
-        : town.firstNight &&
-            !rootState.roles.has(role.id) &&
-            !otherTravellers.has(role.id)
-          ? 0
-          : role.otherNight;
-      if (role.firstNightInTown && !firstNight.includes(role)) {
-        firstNight.push(role);
-      }
-      if (role.otherNightInTown && !otherNight.includes(role)) {
-        otherNight.push(role);
-      }
-    });
-    rootState.npcs.forEach((npc) => {
-      npc.firstNightInTown =
-        town.firstNight && town.firstNight.includes(npc.id)
-          ? town.firstNight.indexOf(npc.id) + 1
-          : town.firstNight && npc.firstNight
-            ? town.firstNight.indexOf("dusk") + 1.1
-            : npc.firstNight;
-      npc.otherNightInTown =
-        town.otherNight && town.otherNight.includes(npc.id)
-          ? town.otherNight.indexOf(npc.id) + 1
-          : town.otherNight && npc.otherNight
-            ? town.otherNight.indexOf("dusk") + 1.1
-            : npc.otherNight;
-      if (npc.firstNightInTown && !firstNight.includes(npc)) {
-        firstNight.push(npc);
-      }
-      if (npc.otherNightInTown && !otherNight.includes(npc)) {
-        otherNight.push(npc);
-      }
-    });
-    firstNight.sort((a, b) => a.firstNightInTown - b.firstNightInTown);
-    otherNight.sort((a, b) => a.otherNightInTown - b.otherNightInTown);
     const nightOrder = new Map();
-    players.forEach((player) => {
-      const first = firstNight.indexOf(player.role) + 1;
-      const other = otherNight.indexOf(player.role) + 1;
-      nightOrder.set(player, { first, other });
-    });
+    const addRole = (entity, role) => {
+      nightOrder.set(entity, {
+        first: role.firstNightInstructions ? role.firstNight || 0 : 0,
+        other: role.otherNightInstructions ? role.otherNight || 0 : 0,
+      });
+    };
+    players.forEach((player) => addRole(player, player.role));
     rootState.npcs.forEach((role) => {
-      const first = firstNight.indexOf(role) + 1;
-      const other = otherNight.indexOf(role) + 1;
-      nightOrder.set(role, { first, other });
+      addRole(role, role);
     });
     return nightOrder;
   },
@@ -112,9 +57,10 @@ const actions = {
     let players;
     if (rootState.session.isSpectator) {
       players = state.players.map((player) => {
-        if (player.role.team !== "traveller") {
+        if (player.role.type !== "traveller") {
           player.role = {};
           player.alignmentIndex = 0;
+          player.isDrunk = false;
         }
         player.reminders = [];
         return player;
@@ -152,7 +98,10 @@ const mutations = {
     const index = state.players.indexOf(player);
     if (index >= 0) {
       state.players[index][property] = value;
-      if (property === "role" && value) state.players[index].alignmentIndex = 0;
+      if (property === "role" && value) {
+        state.players[index].alignmentIndex = 0;
+        state.players[index].isDrunk = false;
+      }
     }
   },
   add(state, name) {

@@ -15,7 +15,7 @@
             backgroundImage: `url(${getImage(
               {
                 id: reminder.role,
-                team: reminder.team,
+                type: reminder.type,
                 town: reminder.town,
                 image: reminder.image,
                 imageAlt: reminder.imageAlt,

@@ -135,7 +135,7 @@ module.exports = (store) => {
         break;
       case "setTown":
         localStorage.setItem("rofhTown", JSON.stringify(payload));
-        if (state.town.isOfficial) {
+        if (state.town.id !== "custom") {
           localStorage.removeItem("rofhRoles");
         }
         localStorage.setItem(

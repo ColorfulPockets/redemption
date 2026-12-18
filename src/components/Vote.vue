@@ -23,7 +23,7 @@
         in favor
       </template>
       <template v-else> The vote is secret </template>
-      <em v-if="nominee.role.team !== 'traveller'">
+      <em v-if="nominee.role.type !== 'traveller'">
         (majority is {{ Math.ceil(alive / 2) }})
       </em>
       <em v-else>(majority is {{ Math.ceil(players.length / 2) }})</em>
@@ -78,9 +78,9 @@
             </div>
             <div class="button" @click="stop">Reset</div>
           </template>
-          <div class="button demon" @click="finish">Close</div>
+          <div class="button beasts" @click="finish">Close</div>
         </div>
-        <div class="button-group mark" v-if="nominee.role.team !== 'traveller'">
+        <div class="button-group mark" v-if="nominee.role.type !== 'traveller'">
           <div
             class="button"
             :class="{
@@ -106,14 +106,14 @@
             Hand DOWN
           </div>
           <div
-            class="button demon"
+            class="button beasts"
             @click="vote(1)"
             :class="{ disabled: currentVote === 1 }"
           >
             Hand UP
           </div>
           <div
-            class="button demon"
+            class="button beasts"
             @click="vote(2)"
             :class="{ disabled: currentVote === 2 }"
             v-if="player.hasTwoVotes"
@@ -188,7 +188,7 @@ export default {
     canVote: function () {
       if (!this.player) return false;
       if (!this.player.connected) return false;
-      if (this.player.isVoteless && this.nominee.role.team !== "traveller")
+      if (this.player.isVoteless && this.nominee.role.type !== "traveller")
         return false;
       const session = this.session;
       const players = this.players.length;
@@ -327,7 +327,7 @@ export default {
   }
 
   em {
-    color: $demon;
+    color: $beasts;
     font-style: normal;
     font-weight: bold;
     &.blue {
@@ -342,7 +342,7 @@ export default {
   .buttons svg {
     cursor: pointer;
     &:hover path {
-      fill: url(#demon);
+      fill: url(#beasts);
       stroke-width: 30px;
       stroke: white;
     }
@@ -440,7 +440,7 @@ export default {
     filter: blur(0);
   }
   90% {
-    color: $demon;
+    color: $beasts;
     opacity: 1;
   }
   100% {

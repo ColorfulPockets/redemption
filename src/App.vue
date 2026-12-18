@@ -186,7 +186,7 @@ body {
 a {
   color: $townsfolk;
   &:hover {
-    color: $demon;
+    color: $beasts;
   }
 }
 
@@ -317,7 +317,7 @@ ul {
       color: #008cf7;
     }
   }
-  &.demon {
+  &.beasts {
     background:
       radial-gradient(
           at 0 -15%,

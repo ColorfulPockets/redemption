@@ -18,42 +18,15 @@
     </h3>
 
     <div
-      class="team bootlegger"
-      v-if="town.bootlegger && town.bootlegger.length"
+      v-for="(typeRoles, type) in rolesGrouped"
+      :key="type"
+      :class="['type', type]"
     >
       <aside>
-        <h4>Rules</h4>
+        <h4>{{ roleTypeName(type) }}</h4>
       </aside>
       <ul>
-        <li v-for="(rule, index) in town.bootlegger" :key="index">
-          <span
-            class="icon"
-            :style="{
-              backgroundImage: `url(${getImage(
-                { id: 'bootlegger', team: 'loric', town: 'loric' },
-                0,
-              )})`,
-            }"
-          ></span>
-          <div class="role">
-            <span class="ability">{{ rule }}</span>
-          </div>
-        </li>
-        <li></li>
-        <li></li>
-      </ul>
-    </div>
-
-    <div
-      v-for="(teamRoles, team) in rolesGrouped"
-      :key="team"
-      :class="['team', team]"
-    >
-      <aside>
-        <h4>{{ team }}</h4>
-      </aside>
-      <ul>
-        <li v-for="role in teamRoles" :class="[team]" :key="role.id">
+        <li v-for="role in typeRoles" :class="[type]" :key="role.id">
           <span
             class="icon"
             v-if="role.id"
@@ -69,12 +42,12 @@
             <span class="ability">{{ role.ability }}</span>
           </div>
         </li>
-        <li :class="[team]"></li>
-        <li :class="[team]"></li>
+        <li :class="[type]"></li>
+        <li :class="[type]"></li>
       </ul>
     </div>
 
-    <div class="team jinxed" v-if="jinxed.length">
+    <div class="type jinxed" v-if="jinxed.length">
       <aside>
         <h4>Jinxed</h4>
       </aside>
@@ -142,18 +115,17 @@ export default {
     rolesGrouped: function () {
       const rolesGrouped = {};
       this.roles.forEach((role) => {
-        if (!rolesGrouped[role.team]) {
-          rolesGrouped[role.team] = [];
+        if (!rolesGrouped[role.type]) {
+          rolesGrouped[role.type] = [];
         }
-        rolesGrouped[role.team].push(role);
+        rolesGrouped[role.type].push(role);
       });
-      delete rolesGrouped["traveller"];
       return rolesGrouped;
     },
     playersByRole: function () {
       const players = {};
       this.players.forEach(({ name, role }) => {
-        if (role && role.id && role.team !== "traveller") {
+        if (role && role.id) {
           if (!players[role.id]) {
             players[role.id] = [];
           }
@@ -167,6 +139,18 @@ export default {
     ...mapState("players", ["players"]),
   },
   methods: {
+    roleTypeName(type) {
+      return (
+        {
+          townsfolk: "Townsfolk",
+          strangers: "Stranger",
+          corrupted: "Corrupted",
+          beasts: "Beast",
+          traveller: "Visitor",
+          fabled: "Modifier",
+        }[type] || type
+      );
+    },
     ...mapMutations(["toggleModal"]),
   },
 };
@@ -201,28 +185,28 @@ h3 {
     background: linear-gradient(-90deg, $townsfolk, transparent);
   }
 }
-.outsider {
+.strangers {
   .name {
-    color: $outsider;
+    color: $strangers;
   }
   aside {
-    background: linear-gradient(-90deg, $outsider, transparent);
+    background: linear-gradient(-90deg, $strangers, transparent);
   }
 }
-.minion {
+.corrupted {
   .name {
-    color: $minion;
+    color: $corrupted;
   }
   aside {
-    background: linear-gradient(-90deg, $minion, transparent);
+    background: linear-gradient(-90deg, $corrupted, transparent);
   }
 }
-.demon {
+.beasts {
   .name {
-    color: $demon;
+    color: $beasts;
   }
   aside {
-    background: linear-gradient(-90deg, $demon, transparent);
+    background: linear-gradient(-90deg, $beasts, transparent);
   }
 }
 
@@ -235,13 +219,7 @@ h3 {
   }
 }
 
-.bootlegger {
-  aside {
-    background: linear-gradient(-90deg, $loric, transparent);
-  }
-}
-
-.team {
+.type {
   display: flex;
   align-items: stretch;
   width: 100%;

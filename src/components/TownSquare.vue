@@ -32,7 +32,7 @@
     >
       <h3>
         <span v-if="session.isSpectator">Other Roles</span>
-        <span v-else>Demon Bluffs</span>
+        <span v-else>Beast Bluffs</span>
         <font-awesome-icon icon="times-circle" @click.stop="toggleBluffs" />
         <font-awesome-icon icon="plus-circle" @click.stop="toggleBluffs" />
       </h3>
@@ -72,8 +72,8 @@
             "
           >
             <em>{{ nightOrder.get(role).first }}</em>
-            <span class="description" v-if="role.firstNightReminder">
-              <span v-html="formatNightReminder(role.firstNightReminder)" />
+            <span class="description" v-if="role.firstNightInstructions">
+              <span v-html="formatNightReminder(role.firstNightInstructions)" />
             </span>
           </div>
           <div
@@ -85,8 +85,8 @@
             "
           >
             <em>{{ nightOrder.get(role).other }}</em>
-            <span class="description" v-if="role.otherNightReminder">
-              <span v-html="formatNightReminder(role.otherNightReminder)" />
+            <span class="description" v-if="role.otherNightInstructions">
+              <span v-html="formatNightReminder(role.otherNightInstructions)" />
             </span>
           </div>
           <Token :role="role"></Token>
@@ -168,7 +168,7 @@ export default {
       if (
         this.session.isSpectator &&
         player &&
-        player.role.team === "traveller"
+        player.role.type === "traveller"
       )
         return;
       this.selectedPlayer = playerIndex;
@@ -419,7 +419,7 @@ export default {
   }
 }
 
-/***** Demon bluffs / NPCs *******/
+/***** Beast bluffs / NPCs *******/
 #townsquare > .bluffs,
 #townsquare > .npcs {
   position: absolute;
@@ -472,7 +472,7 @@ export default {
         display: none;
       }
       &:hover path {
-        fill: url(#demon);
+        fill: url(#beasts);
         stroke-width: 30px;
         stroke: white;
       }
@@ -625,14 +625,14 @@ export default {
 
   &.other .description {
     left: 120%;
-    background: linear-gradient(to right, $demon 0%, rgba(0, 0, 0, 0.5) 20%);
+    background: linear-gradient(to right, $beasts 0%, rgba(0, 0, 0, 0.5) 20%);
     &:before {
       content: "Other Nights";
     }
     &:after {
       right: 100%;
       margin-right: 3px;
-      border-right-color: $demon;
+      border-right-color: $beasts;
     }
   }
 
@@ -661,7 +661,7 @@ export default {
 
   &.other em {
     right: -10%;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, $demon 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, $beasts 100%);
   }
 
   em:hover + .description {

@@ -11,11 +11,9 @@
         })`,
       }"
     ></li>
-    <li v-if="players.length - teams.traveller < 5">
-      Please add more players!
-    </li>
+    <li v-if="players.length - teams.visitors < 5">Please add more players!</li>
     <li>
-      <span class="meta" v-if="!(town.isOfficial || town.hideTitle)">
+      <span class="meta" v-if="!town.hideTitle">
         {{ town.name }}
         {{ town.author ? "by " + town.author : "" }}
       </span>
@@ -30,37 +28,41 @@
         {{ teams.votes }} <font-awesome-icon class="votes" icon="vote-yea" />
       </span>
     </li>
-    <li v-if="players.length - teams.traveller >= 5">
+    <li v-if="players.length - teams.visitors >= 5">
       <span>
         {{ teams.townsfolk }}
         <font-awesome-icon class="townsfolk" icon="user-friends" />
       </span>
       <span>
-        {{ teams.outsider }}
+        {{ teams.strangers }}
         <font-awesome-icon
-          class="outsider"
-          :icon="teams.outsider > 1 ? 'user-friends' : 'user'"
+          class="strangers"
+          :icon="teams.strangers > 1 ? 'user-friends' : 'user'"
+        />
+      </span>
+      <span v-if="teams.strangersOrDrunks" title="One Stranger or Drunk">
+        {{ teams.strangersOrDrunks }}
+        <font-awesome-icon class="strangers" icon="question" />
+      </span>
+      <span>
+        {{ teams.corrupted }}
+        <font-awesome-icon
+          class="corrupted"
+          :icon="teams.corrupted > 1 ? 'user-friends' : 'user'"
         />
       </span>
       <span>
-        {{ teams.minion }}
+        {{ teams.beasts }}
         <font-awesome-icon
-          class="minion"
-          :icon="teams.minion > 1 ? 'user-friends' : 'user'"
+          class="beasts"
+          :icon="teams.beasts > 1 ? 'user-friends' : 'user'"
         />
       </span>
-      <span>
-        {{ teams.demon }}
-        <font-awesome-icon
-          class="demon"
-          :icon="teams.demon > 1 ? 'user-friends' : 'user'"
-        />
-      </span>
-      <span v-if="teams.traveller">
-        {{ teams.traveller }}
+      <span v-if="teams.visitors">
+        {{ teams.visitors }}
         <font-awesome-icon
           class="traveller"
-          :icon="teams.traveller > 1 ? 'user-friends' : 'user'"
+          :icon="teams.visitors > 1 ? 'user-friends' : 'user'"
         />
       </span>
       <span v-if="grimoire.isNight">
@@ -79,11 +81,16 @@ export default {
   computed: {
     teams: function () {
       const { players } = this.$store.state.players;
-      const nonTravellers = this.$store.getters["players/nonTravellers"];
+      const nonVisitors = this.$store.getters["players/nonTravellers"];
       const alive = players.filter((player) => player.isDead !== true).length;
+      const composition = gameJSON[nonVisitors - 5] || {};
       return {
-        ...gameJSON[nonTravellers - 5],
-        traveller: players.length - nonTravellers,
+        townsfolk: (composition.townsfolk || 0) + (composition.drunks || 0),
+        strangers: composition.strangers || 0,
+        strangersOrDrunks: composition.strangersOrDrunks || 0,
+        corrupted: composition.corrupted || 0,
+        beasts: composition.beasts || 0,
+        visitors: players.length - nonVisitors,
         alive,
         votes:
           alive +
@@ -158,14 +165,14 @@ export default {
     .townsfolk {
       color: $townsfolk;
     }
-    .outsider {
-      color: $outsider;
+    .strangers {
+      color: $strangers;
     }
-    .minion {
-      color: $minion;
+    .corrupted {
+      color: $corrupted;
     }
-    .demon {
-      color: $demon;
+    .beasts {
+      color: $beasts;
     }
     .traveller {
       color: $traveller;
