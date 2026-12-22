@@ -119,7 +119,7 @@
           </li>
           <li class="headline" v-else>Live Session</li>
           <template v-if="!session.sessionId">
-            <li @click="hostSession">Host (Storyteller)<em>[H]</em></li>
+            <li @click="hostSession">Host (Keeper)<em>[H]</em></li>
             <li @click="joinSession">Join (Player)<em>[J]</em></li>
           </template>
           <template v-else>
@@ -607,7 +607,7 @@ export default {
     }
 
     .headline {
-      font-family: Georgia, serif;
+      font-family: "DIN Condensed", "Arial Narrow", sans-serif;
       letter-spacing: 1px;
       padding: 0 10px;
       text-align: center;

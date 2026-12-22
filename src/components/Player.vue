@@ -83,14 +83,6 @@
         "
         @set-role="$emit('trigger', ['openRoleModal'])"
       />
-      <span
-        v-if="player.isDrunk && !session.isSpectator"
-        class="drunk-marker"
-        title="Secretly a Drunk"
-      >
-        DRUNK
-      </span>
-
       <!-- Claimed seat icon -->
       <font-awesome-icon
         icon="chair"
@@ -281,30 +273,23 @@
       <div
         class="reminder"
         :key="reminder.role + ' ' + reminder.name"
-        v-for="reminder in player.reminders"
+        v-for="reminder in displayedReminders"
         :class="[{ custom: reminder.imageAlt === 'custom' }, reminder.role]"
         @click="removeReminder(reminder)"
       >
-        <span
-          class="icon"
-          :style="{
-            backgroundImage: `url(${getImage(
-              {
-                id: reminder.role,
-                type: reminder.type,
-                town: reminder.town,
-                image: reminder.image,
-                imageAlt: reminder.imageAlt,
-              },
-              0,
-            )})`,
-          }"
-        ></span>
-        <span class="text">{{ reminder.name }}</span>
+        <ReminderArtwork :reminder="reminder" />
+        <span class="remove-reminder" aria-label="Remove reminder">
+          <font-awesome-icon icon="trash-alt" />
+        </span>
       </div>
     </template>
-    <div class="reminder add" @click="$emit('trigger', ['openReminderModal'])">
-      <span class="icon"></span>
+    <div
+      class="reminder add"
+      role="button"
+      aria-label="Add reminder"
+      @click="$emit('trigger', ['openReminderModal'])"
+    >
+      <span class="add-symbol" aria-hidden="true">+</span>
     </div>
     <div class="reminderHoverTarget"></div>
   </li>
@@ -312,11 +297,13 @@
 
 <script>
 import Token from "./Token";
+import ReminderArtwork from "./ReminderArtwork";
 import { mapGetters, mapState } from "vuex";
 
 export default {
   components: {
     Token,
+    ReminderArtwork,
   },
   props: {
     player: {
@@ -332,6 +319,23 @@ export default {
     ...mapState(["grimoire", "session"]),
     ...mapGetters({ nightOrder: "players/nightOrder" }),
     ...mapGetters(["getImage"]),
+    displayedReminders() {
+      const reminders = this.player.reminders || [];
+      if (
+        this.player.isDrunk &&
+        !this.session.isSpectator &&
+        !reminders.some(
+          (reminder) =>
+            reminder.type === "generic" && reminder.role === "drunk",
+        )
+      ) {
+        return [
+          ...reminders,
+          { role: "drunk", type: "generic", name: "Drunk", legacyDrunk: true },
+        ];
+      }
+      return reminders;
+    },
     index: function () {
       return this.players.indexOf(this.player);
     },
@@ -422,8 +426,16 @@ export default {
     },
     removeReminder(reminder) {
       const reminders = [...this.player.reminders];
-      reminders.splice(this.player.reminders.indexOf(reminder), 1);
+      const index = this.player.reminders.indexOf(reminder);
+      if (index >= 0) reminders.splice(index, 1);
       this.updatePlayer("reminders", reminders, true);
+      if (
+        this.player.isDrunk &&
+        reminder.role === "drunk" &&
+        reminder.type === "generic"
+      ) {
+        this.updatePlayer("isDrunk", false, true);
+      }
     },
     updatePlayer(property, value, closeMenu = false) {
       if (
@@ -667,21 +679,6 @@ export default {
   transition: transform 200ms ease-in-out;
   transform: perspective(400px) rotateY(0deg);
   backface-visibility: hidden;
-}
-
-.player .drunk-marker {
-  position: absolute;
-  top: -4%;
-  right: -4%;
-  z-index: 20;
-  padding: 2px 4px;
-  border: 1px solid #111;
-  border-radius: 2px;
-  background: #f3d16b;
-  color: #111;
-  font-size: 55%;
-  font-weight: bold;
-  pointer-events: none;
 }
 
 #townsquare.public .circle .token {
@@ -1083,8 +1080,7 @@ li.move:not(.from) .player .overlay svg.move {
 
 /***** Reminder token *****/
 .circle .reminder {
-  background: url("../assets/placeholders/reminder.svg") center center;
-  background-size: 100%;
+  position: relative;
   width: 50%;
   height: 0;
   padding-bottom: 50%;
@@ -1099,82 +1095,40 @@ li.move:not(.from) .player .overlay svg.move {
   transition: all 200ms;
   cursor: pointer;
 
-  .text {
-    line-height: 90%;
-    color: black;
-    font-size: 50%;
-    font-weight: bold;
-    text-align: center;
-    margin-top: 50%;
-    height: 100%;
-    width: 100%;
+  .remove-reminder {
     position: absolute;
-    top: 15%;
-    text-shadow:
-      0 1px 1px #f6dfbd,
-      0 -1px 1px #f6dfbd,
-      1px 0 1px #f6dfbd,
-      -1px 0 1px #f6dfbd;
-  }
-
-  .icon,
-  &:after {
-    content: " ";
-    position: absolute;
-    top: 0;
-    width: 90%;
-    height: 80%;
-    background-size: 100%;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-image: url("../assets/placeholders/ui-art.svg");
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ff3030;
+    font-size: 150%;
     transition: opacity 200ms;
-  }
-
-  &:after {
-    background-image: url("../assets/placeholders/ui-art.svg");
     opacity: 0;
-    top: 5%;
-    height: 90%;
   }
 
   &.add {
     opacity: 0;
     top: 30px;
+    background: url("../assets/generated-redemption/parchment.jpg") center /
+      cover;
+    color: black;
 
-    &:after {
-      display: none;
-    }
-
-    .icon {
-      top: 5%;
-      height: 90%;
-    }
-  }
-
-  &.custom {
-    .icon {
-      display: none;
-    }
-
-    .text {
-      font-size: 70%;
-      word-break: break-word;
-      margin-top: 0;
+    .add-symbol {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
-      align-content: center;
       justify-content: center;
-      border-radius: 50%;
-      top: 0;
+      font:
+        bold 2em/1 "Times New Roman",
+        serif;
     }
   }
 
-  &:hover:before {
-    opacity: 0;
-  }
-
-  &:hover:after {
+  &:hover .remove-reminder {
     opacity: 1;
   }
 }
@@ -1194,10 +1148,6 @@ li.move:not(.from) .player .overlay svg.move {
 .circle li:hover .reminder.add {
   opacity: 1;
   top: 0;
-}
-
-.circle li:hover .reminder.add:before {
-  opacity: 1;
 }
 
 #townsquare.public .reminder {

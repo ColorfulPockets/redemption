@@ -1,11 +1,8 @@
 <template>
   <Modal
     class="night-reference"
-    :class="{
-      storyteller: !session.isSpectator,
-    }"
-    @close="toggleModal('nightOrder')"
     v-if="modals.nightOrder && roles.size"
+    @close="toggleModal('nightOrder')"
   >
     <font-awesome-icon
       @click="toggleModal('reference')"
@@ -13,134 +10,160 @@
       class="toggle"
       title="Show Role Reference"
     />
-    <h3>
-      Night Order
-      <br />
-      <font-awesome-icon icon="cloud-moon" />
-      {{ town.name || "Custom Town" }}
-    </h3>
-    <div class="night">
-      <ul class="first">
-        <li class="headline">First Night</li>
-        <li
-          v-for="role in rolesFirstNight"
-          :key="role.name"
-          :class="[role.type]"
+    <div class="night-sheet">
+      <div class="night-layout">
+        <section
+          v-for="night in nightColumns"
+          :key="night.key"
+          :class="['night-column', night.key]"
         >
-          <span class="name">
-            {{ role.name }}
-            <span class="player" v-if="role.players.length">
-              <br />
-              <small
-                v-for="(player, index) in role.players"
-                :class="{ dead: player.isDead }"
-                :key="index"
+          <h3 class="section-bar">{{ night.title }}</h3>
+          <div v-for="group in night.groups" :key="group.label">
+            <h4>{{ group.label }}</h4>
+            <ul>
+              <li
+                v-for="(role, index) in group.roles"
+                :key="role.id + '-' + index"
+                class="night-entry"
               >
-                <template v-if="!session.isSpectator">
-                  <div class="option" @click="setResponded(player, role.id)">
-                    {{ player.name }}
-                    <font-awesome-icon
-                      :icon="[
-                        'fas',
-                        !!player.hasResponded[role.id]
-                          ? 'check-square'
-                          : 'square',
-                      ]"
-                    />
+                <span
+                  class="night-icon"
+                  :style="{ backgroundImage: `url(${getImage(role, 0)})` }"
+                ></span>
+                <div class="entry-text">
+                  <span>{{ role.name }}</span>
+                  <div
+                    class="entry-player"
+                    v-for="(player, playerIndex) in role.players"
+                    :key="playerIndex"
+                    v-show="!grimoire.isPublic"
+                    :class="{ dead: player.isDead }"
+                  >
+                    <button
+                      v-if="!session.isSpectator"
+                      type="button"
+                      @click="setResponded(player, role.id)"
+                    >
+                      {{ player.name }}
+                      <font-awesome-icon
+                        :icon="
+                          player.hasResponded && player.hasResponded[role.id]
+                            ? 'check-square'
+                            : 'square'
+                        "
+                      />
+                    </button>
+                    <span v-else>{{ player.name }}</span>
                   </div>
-                </template>
-                <template v-if="session.isSpectator">{{
-                  player.name + (role.players.length > index + 1 ? "," : "")
-                }}</template>
-              </small>
-            </span>
-          </span>
-          <span
-            class="icon"
-            v-if="role.id"
-            :style="{
-              backgroundImage: `url(${getNightOrderImage(role)})`,
-            }"
-          ></span>
-          <span
-            class="reminder"
-            v-if="role.firstNightInstructions"
-            v-html="formatNightReminder(role.firstNightInstructions)"
-          />
-        </li>
-      </ul>
-      <ul class="other">
-        <li class="headline">Other Nights</li>
-        <li
-          v-for="role in rolesOtherNight"
-          :key="role.name"
-          :class="[role.type]"
-        >
-          <span
-            class="icon"
-            v-if="role.id"
-            :style="{
-              backgroundImage: `url(${getNightOrderImage(role)})`,
-            }"
-          ></span>
-          <span class="name">
-            {{ role.name }}
-            <span class="player" v-if="role.players.length">
-              <br />
-              <small
-                v-for="(player, index) in role.players"
-                :class="{ dead: player.isDead }"
-                :key="index"
-              >
-                <template v-if="!session.isSpectator">
-                  <div class="option" @click="setResponded(player, role.id)">
-                    <font-awesome-icon
-                      :icon="[
-                        'fas',
-                        !!player.hasResponded[role.id]
-                          ? 'check-square'
-                          : 'square',
-                      ]"
-                    />
-                    {{ player.name }}
-                  </div>
-                </template>
-                <template v-if="session.isSpectator">{{
-                  player.name + (role.players.length > index + 1 ? "," : "")
-                }}</template>
-              </small>
-            </span>
-          </span>
-          <span
-            class="reminder"
-            v-if="role.otherNightInstructions"
-            v-html="formatNightReminder(role.otherNightInstructions)"
-          />
-        </li>
-      </ul>
+                </div>
+                <span
+                  class="reminder"
+                  v-if="role[night.instructions]"
+                  v-html="formatNightReminder(role[night.instructions])"
+                ></span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="fates" v-if="fates.length">
+          <h3 class="section-bar">Fates</h3>
+          <div class="fate-content">
+            <div class="fate-headings">
+              <h4>Good</h4>
+              <h4>Evil</h4>
+            </div>
+            <div class="fate-row" v-for="fate in fates" :key="fate.id">
+              <div class="fate-ability good">
+                {{ fate.ability.split(" / ")[0] }}
+              </div>
+              <div class="fate-symbol">
+                <span class="split-icon">
+                  <span
+                    class="split-left"
+                    :style="{
+                      backgroundImage: `url(${getImage(
+                        { ...fate, type: 'beasts' },
+                        0,
+                      )})`,
+                    }"
+                  ></span>
+                  <span
+                    class="split-right"
+                    :style="{
+                      backgroundImage: `url(${getImage(
+                        { ...fate, type: 'townsfolk' },
+                        0,
+                      )})`,
+                    }"
+                  ></span>
+                </span>
+                <strong>{{ fate.name }}</strong>
+              </div>
+              <div class="fate-ability evil">
+                {{ fate.ability.split(" / ").slice(1).join(" / ") }}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="modifiers" v-if="modifiers.length">
+        <h3 class="section-bar">Modifiers</h3>
+        <div class="modifier-list">
+          <p v-for="modifier in modifiers" :key="modifier.id">
+            <strong>{{ modifier.name }}:</strong> {{ modifier.ability }}
+          </p>
+        </div>
+      </section>
     </div>
   </Modal>
 </template>
 
 <script>
 import Modal from "./Modal";
+import nightReference from "../../night_order_reference.json";
 import { mapGetters, mapMutations, mapState } from "vuex";
 
 export default {
-  components: {
-    Modal,
-  },
+  components: { Modal },
   computed: {
-    rolesFirstNight() {
-      return this.rolesWithInstructions("firstNightInstructions", "firstNight");
+    nightColumns() {
+      const reference = nightReference[this.town.id];
+      return [
+        {
+          key: "first",
+          title: "First Night",
+          instructions: "firstNightInstructions",
+        },
+        {
+          key: "other",
+          title: "Other Nights",
+          instructions: "otherNightInstructions",
+        },
+      ].map((column) => {
+        const groups = reference ? reference[column.key] : [];
+        return { ...column, groups: this.withPlayersAndExtras(groups, column) };
+      });
     },
-    rolesOtherNight() {
-      return this.rolesWithInstructions("otherNightInstructions", "otherNight");
+    fates() {
+      return (nightReference[this.town.id] || {}).fates || [];
+    },
+    modifiers() {
+      const result = new Map();
+      (this.town.roles || []).forEach((id) => {
+        const role = this.otherNpcs.get(id);
+        if (role && role.type === "modifier") result.set(role.id, role);
+      });
+      this.npcs.forEach((role) => {
+        if (role.type === "modifier") result.set(role.id, role);
+      });
+      return [...result.values()];
     },
     ...mapGetters(["getImage"]),
     ...mapState([
       "roles",
       "otherTravellers",
+      "otherNpcs",
       "modals",
       "town",
       "grimoire",
@@ -150,20 +173,43 @@ export default {
     ...mapState("players", ["players"]),
   },
   methods: {
-    rolesWithInstructions(instructionsField, orderField) {
-      const activeVisitors = [...this.otherTravellers.values()].filter((role) =>
-        this.players.some((player) => player.role.id === role.id),
+    withPlayersAndExtras(groups, column) {
+      const seen = new Set();
+      const decorate = (role) => ({
+        ...role,
+        players: this.players.filter(
+          (player) => player.role && player.role.id === role.id,
+        ),
+      });
+      const result = groups.map((group) => ({
+        label: group.label,
+        roles: group.roles.map((role) => {
+          seen.add(role.id);
+          const current =
+            this.roles.get(role.id) ||
+            this.npcs.find((npc) => npc.id === role.id);
+          return decorate({ ...role, ...current });
+        }),
+      }));
+      const visitors = [...this.otherTravellers.values()].filter((role) =>
+        this.players.some(
+          (player) => player.role && player.role.id === role.id,
+        ),
       );
-      return [...this.roles.values(), ...activeVisitors, ...this.npcs]
-        .filter((role) => role[instructionsField])
-        .map((role) => ({
-          ...role,
-          players: this.players.filter((player) => player.role.id === role.id),
-        }))
-        .sort((first, second) => first[orderField] - second[orderField]);
-    },
-    getNightOrderImage(role) {
-      return this.getImage(role, 0);
+      const customRoles = nightReference[this.town.id]
+        ? [...this.roles.values()].filter((role) => role.isCustom)
+        : [...this.roles.values()];
+      const extra = [...customRoles, ...visitors, ...this.npcs]
+        .filter((role) => !seen.has(role.id) && role[column.instructions])
+        .sort(
+          (a, b) =>
+            (a[column.key === "first" ? "firstNight" : "otherNight"] || 0) -
+            (b[column.key === "first" ? "firstNight" : "otherNight"] || 0),
+        )
+        .map(decorate);
+      if (extra.length)
+        result.push({ label: "Additional roles", roles: extra });
+      return result;
     },
     formatNightReminder(text) {
       return text
@@ -174,7 +220,7 @@ export default {
       const hasResponded = { ...player.hasResponded };
       hasResponded[roleId] = !hasResponded[roleId];
       this.$store.commit("players/update", {
-        player: player,
+        player,
         property: "hasResponded",
         value: hasResponded,
       });
@@ -185,229 +231,273 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import "../../vars.scss";
-
+.night-reference ::v-deep .modal {
+  width: 95vw;
+  max-width: 1400px;
+  max-height: 95%;
+  overflow: auto;
+  padding: 40px 20px 20px;
+}
+.night-reference ::v-deep .modal.maximized {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
 .toggle {
   position: absolute;
   left: 20px;
   top: 15px;
+  z-index: 1;
   cursor: pointer;
   &:hover {
     color: red;
   }
 }
-
-@media (orientation: portrait) {
-  .toggle {
-    width: 20px;
-    height: 15px;
-  }
+.night-sheet {
+  color: #241b16;
+  background: url("../../assets/generated-redemption/parchment.jpg") center top /
+    cover;
+  font-family: "Times New Roman", serif;
+  padding: 12px 8px;
 }
-
-h3 {
-  margin: 0 40px;
-  svg {
-    vertical-align: middle;
-  }
-  line-height: 90%;
+.night-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(340px, 2.4fr) minmax(
+      150px,
+      1fr
+    );
+  gap: 0;
+  align-items: start;
 }
-
-h4 {
-  text-transform: capitalize;
+.night-column {
+  min-width: 0;
+  z-index: 1;
+}
+.night-column.other {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: right;
+}
+.fates {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.section-bar {
+  color: #f7edda;
+  background: linear-gradient(to right, #3b3b3b 55%, transparent);
+  font:
+    bold 1.1em/1.3 "DIN Condensed",
+    "Arial Narrow",
+    sans-serif;
+  text-align: left;
+  padding: 3px 8px;
+  margin: 0 0 6px;
+}
+.other .section-bar {
+  background: linear-gradient(to left, #3b3b3b 55%, transparent);
+  text-align: right;
+}
+.fates > .section-bar {
+  text-align: center;
+  background: linear-gradient(
+    to right,
+    transparent,
+    #3b3b3b 30%,
+    #3b3b3b 70%,
+    transparent
+  );
+}
+.night-column h4 {
+  font:
+    bold 0.9em "Times New Roman",
+    serif;
+  text-align: inherit;
+  margin: 8px 4px 2px;
+}
+.night-sheet ul {
+  display: block;
+  padding: 0;
+}
+.night-entry {
   display: flex;
   align-items: center;
+  min-height: 34px;
+  font-size: 0.9em;
+  text-align: left;
+}
+.other .night-entry {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.night-icon {
+  flex: 0 0 38px;
+  height: 38px;
+  background: center / 165% no-repeat;
+}
+.entry-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry-player {
+  font-size: 0.8em;
+}
+.entry-player.dead {
+  text-decoration: line-through;
+}
+.entry-player button {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.reminder {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(500px, 90vw);
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  border-radius: 8px;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+}
+.night-entry:hover .reminder,
+.night-entry:focus-within .reminder {
+  opacity: 1;
+}
+.reminder :deep(.reminder-token) {
+  display: inline-block;
+  width: 20px;
   height: 20px;
-  &:before,
-  &:after {
-    content: " ";
-    width: 100%;
-    height: 1px;
-    border-radius: 2px;
-  }
-  &:before {
-    margin-right: 15px;
-  }
-  &:after {
-    margin-left: 15px;
-  }
+  border-radius: 50%;
+  background: url("../../assets/placeholders/reminder.svg") center / contain
+    no-repeat;
+  vertical-align: middle;
 }
-
-.storyteller small {
+.fate-content {
+  padding: 35px 5px 35px;
+  isolation: isolate;
+}
+.fate-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12% 0;
+  background:
+    linear-gradient(to right, transparent, #fef7b2 35%, #fef7b2) left / 50% 100%
+      no-repeat,
+    linear-gradient(to right, #000, #000 65%, transparent) right / 50% 100%
+      no-repeat;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 35px,
+    #000 calc(100% - 35px),
+    transparent
+  );
+}
+.fate-headings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.fate-headings h4 {
+  text-align: center;
+  font:
+    bold 1.2em "Times New Roman",
+    serif;
+  margin: 0 0 10px;
+}
+.fate-headings h4:last-child {
+  color: #fef7b2;
+}
+.fate-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  min-height: 95px;
+  gap: 4px;
+}
+.fate-ability {
+  font-size: 0.85em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.fate-ability.good {
+  color: #000;
+}
+.fate-ability.evil {
+  color: #fef7b2;
+}
+.fate-symbol {
+  min-width: 0;
+  font-size: 0.8em;
+}
+.fate-symbol strong {
   display: block;
+  background: linear-gradient(to right, #000 50%, #fef7b2 50%);
+  background-clip: text;
+  color: transparent;
+  overflow-wrap: anywhere;
 }
-
-.fabled {
-  .name {
-    background: linear-gradient(90deg, $fabled, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $fabled, transparent 35%);
-    }
-  }
+.split-icon {
+  display: block;
+  position: relative;
+  width: 55px;
+  height: 55px;
+  margin: auto;
 }
-.townsfolk {
-  .name {
-    background: linear-gradient(90deg, $townsfolk, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $townsfolk, transparent 35%);
-    }
-  }
+.split-icon span {
+  position: absolute;
+  inset: 0;
+  background: center / 155% no-repeat;
 }
-.strangers {
-  .name {
-    background: linear-gradient(90deg, $strangers, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $strangers, transparent 35%);
-    }
-  }
+.split-left {
+  clip-path: inset(0 50% 0 0);
 }
-.corrupted {
-  .name {
-    background: linear-gradient(90deg, $corrupted, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $corrupted, transparent 35%);
-    }
-  }
+.split-right {
+  clip-path: inset(0 0 0 50%);
 }
-.beasts {
-  .name {
-    background: linear-gradient(90deg, $beasts, transparent 35%);
-    .night .other & {
-      background: linear-gradient(-90deg, $beasts, transparent 35%);
-    }
-  }
+.modifiers {
+  margin-top: 18px;
 }
-ul {
-  li {
-    display: flex;
-    width: 100%;
-    margin-bottom: 3px;
-    .icon {
-      width: 5vh;
-      background-size: 100%;
-      background-position: 50%;
-      background-repeat: no-repeat;
-      flex-grow: 0;
-      flex-shrink: 0;
-      text-align: center;
-      margin: -7px 2px -10px;
-      &:after {
-        content: " ";
-        display: block;
-        padding-top: 66%;
-      }
-    }
-    .name {
-      flex-grow: 0;
-      flex-shrink: 0;
-      width: 15%;
-      text-align: right;
-      font-size: 110%;
-      padding: 5px;
-      border-left: 1px solid rgba(255, 255, 255, 0.4);
-      border-right: 1px solid rgba(255, 255, 255, 0.4);
-      small {
-        color: #888;
-        margin-right: 5px;
-        &.dead {
-          text-decoration: line-through;
-        }
-      }
-      @media (orientation: portrait) {
-        font-size: 16px;
-        line-height: 16px;
-      }
-    }
-    .reminder {
-      position: fixed;
-      padding: 5px 10px;
-      left: 50%;
-      bottom: 0;
-      width: 500px;
-      z-index: 25;
-      background: rgba(0, 0, 0, 0.75);
-      border-radius: 10px;
-      border: 3px solid black;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
-      text-align: left;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 200ms ease-in-out;
-      margin-left: -250px;
-      :deep(.reminder-token) {
-        display: inline-block;
-        vertical-align: middle;
-        height: 20px;
-        width: 20px;
-        border: 1px solid black;
-        border-radius: 50%;
-        top: -2px;
-        background: url("../../assets/placeholders/reminder.svg") no-repeat 50%;
-        background-size: 100%;
-      }
-    }
-    &:hover .reminder {
-      opacity: 1;
-    }
-  }
-  &.legend {
-    font-weight: bold;
-    height: 20px;
-    margin-top: 10px;
-    li span {
-      background: none;
-      height: auto;
-      font-family: inherit;
-      font-size: inherit;
-    }
-    .icon:after {
-      padding-top: 0;
-    }
-  }
+.modifier-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
 }
-
-.night {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  > *:first-child {
-    margin-right: 2vh;
-  }
-  > * {
-    flex-grow: 0;
-    flex-wrap: nowrap;
-    flex-direction: column;
-  }
-  .headline {
-    display: block;
-    font-weight: bold;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-    padding: 5px 10px;
-    border-radius: 0;
-    text-align: center;
-
-    @media (orientation: portrait) {
-      font-size: 16px;
-      line-height: 16px;
-    }
-  }
-  .name {
-    flex-grow: 1;
-  }
-  .first {
-    .name {
-      border-left: 0;
-    }
-  }
-  .other {
-    li .name {
-      text-align: left;
-      border-right: 0;
-    }
-  }
+.modifier-list p {
+  white-space: pre-line;
+  margin: 4px 0;
+  font-size: 0.9em;
 }
-
-/** hide players when town square is set to "public" **/
-#townsquare.public ~ .night-reference .modal .player {
-  display: none;
+@media (max-width: 800px) {
+  .night-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .night-column.other,
+  .fates {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .night-column.other {
+    order: 2;
+  }
+  .fates {
+    order: 1;
+  }
+  .fate-content::before {
+    inset: 0;
+  }
+  .modifier-list {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

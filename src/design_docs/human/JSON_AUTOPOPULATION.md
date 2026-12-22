@@ -11,9 +11,9 @@ The Name column gives the role's name.
 
 First Night Instructions and Other Night Instructions give the "firstNightReminder" and "otherNightReminder" fields of the json.  Rename those fields to say "Instructions" instead of "Reminder".
 
-The Type column corresponds to what is currently called "team" in roles.json.  Please rename it to "type".  And the possible types are: Townsfolk, Stranger, Corrupted, Beast, Legacy,  Haunt, Visitor, Modifier.
+The Type column corresponds to what is currently called "team" in roles.json.  Please rename it to "type".  And the possible types are: Townsfolk, Stranger, Corrupted, Beast, Visitor, Modifier, Fate.
 
-Some of these correspond to definitions currently used on the site: "Townsfolk" is "townsfolk", "Stranger" is "outsider",  "Corrupted" is "minion", "Beast" is "demon", "Visitor" is "traveller", and "Modifier" is "fabled".  We should remove "loric" entirely.  "Legacy" and "Haunt" are new, and I'll be telling how to handle them later; for now, just include them in the json, but don't use them anywhere on the site yet.
+Some of these correspond to definitions currently used on the site: "Townsfolk" is "townsfolk", "Stranger" is "outsider",  "Corrupted" is "minion", "Beast" is "demon", "Visitor" is "traveller", and "Modifier" is "modifier".  "Fate" entries are included in the town sheet as special Fate cards.
 
 The Reminders column gives the list of reminders for the role, separated by commas.
 

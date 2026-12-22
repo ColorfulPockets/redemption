@@ -59,7 +59,8 @@ export default {
 }
 
 .modal {
-  background: rgba(0, 0, 0, 0.8);
+  background: #b9b6ac;
+  color: #171717;
   padding: 10px 20px;
   border-radius: 10px;
   box-shadow: 2px 2px 20px 1px #000;
@@ -81,6 +82,16 @@ export default {
 
   .role & {
     max-height: 100%;
+    width: 80vw;
+
+    @media (orientation: portrait) {
+      width: 90vw;
+    }
+
+    &.maximized {
+      width: 100%;
+      max-width: 100%;
+    }
   }
 
   .roles &,
@@ -150,7 +161,7 @@ export default {
 }
 
 .maximized {
-  background: rgba(0, 0, 0, 0.95);
+  background: #b9b6ac;
   padding: 0;
   border-radius: 0;
   height: 100%;

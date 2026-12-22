@@ -1,6 +1,6 @@
 <template>
   <Modal
-    class="roles"
+    class="role-reference"
     @close="toggleModal('reference')"
     v-if="modals.reference && roles.size"
   >
@@ -10,71 +10,83 @@
       class="toggle"
       title="Show Night Order"
     />
-    <h3>
-      Role Reference
-      <br />
-      <font-awesome-icon icon="address-card" />
-      {{ town.name || "Custom Town" }}
-    </h3>
+    <div class="sheet">
+      <header
+        class="sheet-header"
+        :class="{ 'has-modifiers': modifiers.length }"
+      >
+        <h3>{{ town.name || "Custom Town" }}</h3>
+        <details class="modifiers" v-if="modifiers.length">
+          <summary>
+            <strong>Modifiers:</strong>
+            {{ modifiers.map((modifier) => modifier.name).join(", ") }}
+          </summary>
+          <p v-for="modifier in modifiers" :key="modifier.id">
+            <strong>{{ modifier.name }}:</strong> {{ modifier.ability }}
+          </p>
+        </details>
+      </header>
 
-    <div
-      v-for="(typeRoles, type) in rolesGrouped"
-      :key="type"
-      :class="['type', type]"
-    >
-      <aside>
-        <h4>{{ roleTypeName(type) }}</h4>
-      </aside>
-      <ul>
-        <li v-for="role in typeRoles" :class="[type]" :key="role.id">
-          <span
-            class="icon"
-            v-if="role.id"
-            :style="{
-              backgroundImage: `url(${getImage(role, 0)})`,
-            }"
-          ></span>
-          <div class="role">
-            <span class="player" v-if="Object.keys(playersByRole).length">{{
-              playersByRole[role.id] ? playersByRole[role.id].join(", ") : ""
-            }}</span>
-            <span class="name">{{ role.name }}</span>
-            <span class="ability">{{ role.ability }}</span>
-          </div>
-        </li>
-        <li :class="[type]"></li>
-        <li :class="[type]"></li>
-      </ul>
-    </div>
+      <section
+        v-for="group in roleSections"
+        :key="group.type"
+        :class="['type', group.type]"
+      >
+        <aside>
+          <h4>{{ roleTypeName(group.type) }}</h4>
+        </aside>
+        <div class="columns">
+          <ul v-for="(column, columnIndex) in group.columns" :key="columnIndex">
+            <li v-for="role in column" :key="role.id">
+              <span
+                class="icon"
+                v-if="role.id"
+                :style="{ backgroundImage: `url(${getImage(role, 0)})` }"
+              ></span>
+              <div class="role">
+                <span
+                  class="player"
+                  v-if="!grimoire.isPublic && playersByRole[role.id]"
+                  >{{ playersByRole[role.id].join(", ") }}</span
+                >
+                <span class="name">{{ role.name }}</span>
+                <span class="ability"
+                  ><template v-for="(part, index) in abilityParts(role.ability)"
+                    ><strong v-if="part.bold" :key="index">{{
+                      part.text
+                    }}</strong
+                    ><template v-else>{{ part.text }}</template></template
+                  ></span
+                >
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <div class="type jinxed" v-if="jinxed.length">
-      <aside>
-        <h4>Jinxed</h4>
-      </aside>
-      <ul>
-        <li v-for="(jinx, index) in jinxed" :key="index">
-          <span
-            class="icon"
-            :style="{
-              backgroundImage: `url(${getImage(jinx.first, 0)})`,
-            }"
-          ></span>
-          <span
-            class="icon"
-            :style="{
-              backgroundImage: `url(${getImage(jinx.second, 0)})`,
-            }"
-          ></span>
-          <div class="role">
-            <span class="name"
-              >{{ jinx.first.name }} & {{ jinx.second.name }}</span
-            >
-            <span class="ability">{{ jinx.reason }}</span>
-          </div>
-        </li>
-        <li></li>
-        <li></li>
-      </ul>
+      <section class="type jinxed" v-if="jinxed.length">
+        <aside>
+          <h4>Jinxed</h4>
+        </aside>
+        <ul class="jinx-list">
+          <li v-for="(jinx, index) in jinxed" :key="index">
+            <span
+              class="icon"
+              :style="{ backgroundImage: `url(${getImage(jinx.first, 0)})` }"
+            ></span>
+            <span
+              class="icon"
+              :style="{ backgroundImage: `url(${getImage(jinx.second, 0)})` }"
+            ></span>
+            <div class="role">
+              <span class="name"
+                >{{ jinx.first.name }} & {{ jinx.second.name }}</span
+              >
+              <span class="ability">{{ jinx.reason }}</span>
+            </div>
+          </li>
+        </ul>
+      </section>
     </div>
   </Modal>
 </template>
@@ -82,6 +94,19 @@
 <script>
 import Modal from "./Modal";
 import { mapGetters, mapMutations, mapState } from "vuex";
+import timingOrder from "../../assets/generated-redemption/role-sheet-ordering.json";
+
+const timingRanks = new Map(
+  timingOrder.map((timing, index) => [timing, index]),
+);
+
+function roleTimingRank(role) {
+  const timings = Array.isArray(role.timing) ? role.timing : [];
+  return timings.reduce((rank, timing) => {
+    const position = timingRanks.get(String(timing).trim().toLowerCase());
+    return position === undefined ? rank : Math.min(rank, position);
+  }, timingOrder.length);
+}
 
 export default {
   components: {
@@ -122,6 +147,37 @@ export default {
       });
       return rolesGrouped;
     },
+    roleSections() {
+      const standard = ["townsfolk", "strangers", "corrupted", "beasts"];
+      const types = Object.keys(this.rolesGrouped).filter(
+        (type) => type !== "modifier",
+      );
+      return [
+        ...standard.filter((type) => types.includes(type)),
+        ...types.filter((type) => !standard.includes(type)),
+      ].map((type) => {
+        const roles = [...this.rolesGrouped[type]].sort((a, b) => {
+          const timingDifference = roleTimingRank(a) - roleTimingRank(b);
+          if (timingDifference) return timingDifference;
+          const first = (a.name || "").toLowerCase();
+          const second = (b.name || "").toLowerCase();
+          return first < second ? -1 : first > second ? 1 : 0;
+        });
+        const middle = Math.ceil(roles.length / 2);
+        return { type, columns: [roles.slice(0, middle), roles.slice(middle)] };
+      });
+    },
+    modifiers() {
+      const modifiers = new Map();
+      (this.town.roles || []).forEach((id) => {
+        const role = this.otherNpcs.get(id);
+        if (role && role.type === "modifier") modifiers.set(role.id, role);
+      });
+      [...this.npcs, ...(this.rolesGrouped.modifier || [])].forEach((role) => {
+        if (role.type === "modifier") modifiers.set(role.id, role);
+      });
+      return [...modifiers.values()];
+    },
     playersByRole: function () {
       const players = {};
       this.players.forEach(({ name, role }) => {
@@ -135,19 +191,35 @@ export default {
       return players;
     },
     ...mapGetters(["getImage"]),
-    ...mapState(["roles", "modals", "town", "grimoire", "jinxes"]),
+    ...mapState([
+      "roles",
+      "modals",
+      "town",
+      "grimoire",
+      "jinxes",
+      "npcs",
+      "otherNpcs",
+    ]),
     ...mapState("players", ["players"]),
   },
   methods: {
+    abilityParts(ability) {
+      const phrases =
+        /(Each Night|Night 2\+|Night 1|Once per game|Setup|Day 2\+|Night End)/gi;
+      return (ability || "").split(phrases).map((text, index) => ({
+        text,
+        bold: index % 2 === 1,
+      }));
+    },
     roleTypeName(type) {
       return (
         {
           townsfolk: "Townsfolk",
-          strangers: "Stranger",
+          strangers: "Strangers",
           corrupted: "Corrupted",
-          beasts: "Beast",
+          beasts: "Beasts",
           traveller: "Visitor",
-          fabled: "Modifier",
+          modifier: "Modifier",
         }[type] || type
       );
     },
@@ -157,215 +229,214 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import "../../vars.scss";
+.role-reference ::v-deep .modal {
+  width: 90vw;
+  max-width: 1100px;
+  max-height: 95%;
+  overflow: auto;
+  padding: 40px 20px 20px;
+}
+
+.role-reference ::v-deep .modal.maximized {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
 
 .toggle {
   position: absolute;
   left: 20px;
   top: 15px;
+  z-index: 1;
   cursor: pointer;
   &:hover {
     color: red;
   }
 }
 
-h3 {
-  margin: 0 40px;
-  svg {
-    vertical-align: middle;
-  }
-  line-height: 90%;
+.sheet {
+  color: #241b16;
+  background: url("../../assets/generated-redemption/parchment.jpg") center top /
+    cover;
+  font-family: "Times New Roman", serif;
+  box-shadow: 0 0 5px #777;
 }
 
-.townsfolk {
-  .name {
-    color: $townsfolk;
-  }
-  aside {
-    background: linear-gradient(-90deg, $townsfolk, transparent);
-  }
-}
-.strangers {
-  .name {
-    color: $strangers;
-  }
-  aside {
-    background: linear-gradient(-90deg, $strangers, transparent);
-  }
-}
-.corrupted {
-  .name {
-    color: $corrupted;
-  }
-  aside {
-    background: linear-gradient(-90deg, $corrupted, transparent);
-  }
-}
-.beasts {
-  .name {
-    color: $beasts;
-  }
-  aside {
-    background: linear-gradient(-90deg, $beasts, transparent);
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 5px double #000;
+  border-bottom: 5px double #000;
+  text-align: center;
+  padding: 3px 8px;
+  h3 {
+    font:
+      bold 2em/1.1 "Academy Engraved LET",
+      "Times New Roman",
+      serif;
+    min-width: 0;
+    text-align: center;
+    padding: 0;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 }
 
-.jinxed {
-  .name {
-    color: $fabled;
+.sheet-header.has-modifiers {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.modifiers {
+  text-align: left;
+  font-size: 0.8em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  summary {
+    cursor: pointer;
   }
-  aside {
-    background: linear-gradient(-90deg, $fabled, transparent);
+  p {
+    white-space: pre-line;
+    margin: 0.35em 0;
   }
 }
 
 .type {
   display: flex;
   align-items: stretch;
-  width: 100%;
-  &:not(:last-child):after {
-    content: " ";
-    display: block;
-    width: 25%;
-    height: 1px;
-    background: linear-gradient(90deg, #ffffffaa, transparent);
-    position: absolute;
-    left: 0;
-    bottom: 0;
-  }
+  border-bottom: 5px double #000;
+
   aside {
-    width: 30px;
+    flex: 0 0 32px;
     display: flex;
-    flex-grow: 0;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    align-content: center;
-    overflow: hidden;
-    text-shadow: 0 0 4px black;
+    background: #3b3b3b;
+    color: #f7edda;
+    border-right: 1px solid #17110d;
+    box-shadow: inset -6px 0 6px -6px #1b120d;
   }
 
   h4 {
-    text-transform: uppercase;
+    align-self: center;
+    margin: 0;
     text-align: center;
-    transform: rotate(90deg);
-    transform-origin: center;
-    font-size: 80%;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-transform: uppercase;
+    font:
+      bold 0.9em "DIN Condensed",
+      "Arial Narrow",
+      sans-serif;
   }
 
-  &.jinxed {
-    .icon {
-      margin: 0 -5px;
+  &.corrupted,
+  &.beasts {
+    aside {
+      background: #dedede;
+      color: #000;
     }
-  }
-}
-
-ul {
-  flex-grow: 1;
-  display: flex;
-  padding: 5px 0;
-
-  li {
-    display: flex;
-    align-items: center;
-    flex-grow: 1;
-    width: 420px;
-    .icon {
-      width: 8vh;
-      background-size: cover;
-      background-position: 0 -10px;
-      flex-shrink: 0;
-      flex-grow: 0;
-      &:after {
-        content: " ";
-        display: block;
-        padding-top: 75%;
-      }
-    }
-    .role {
-      line-height: 80%;
-      flex-grow: 1;
+    .columns {
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
     }
     .name {
-      font-weight: bold;
-      font-size: 75%;
-      display: block;
+      color: #dedede;
     }
     .player {
-      color: #888;
-      float: right;
-      font-size: 60%;
-    }
-    .ability {
-      font-size: 70%;
+      color: #fff;
     }
   }
 }
 
-/** break into 1 column below 1200px **/
-@media screen and (max-width: 1199.98px) {
-  .toggle {
-    width: 20px;
-    height: 15px;
+.columns,
+.jinx-list {
+  flex: 1;
+  min-width: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  ul + ul {
+    border-left: 1px solid transparent;
+    border-image: linear-gradient(transparent, #17110d, transparent) 1;
   }
-  .modal {
-    max-width: 60%;
+}
+
+.type ul {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 5px;
+  min-width: 0;
+}
+
+.type li {
+  display: flex;
+  align-items: center;
+  min-height: 82px;
+  width: 100%;
+  padding: 5px 4px;
+}
+
+.icon {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  background: center / 155% no-repeat;
+}
+
+.role {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.name {
+  display: block;
+  color: #3b3b3b;
+  font-weight: bold;
+}
+
+.ability {
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 0.9em;
+}
+
+.player {
+  float: right;
+  color: #514840;
+  font-size: 0.75em;
+  margin-left: 5px;
+}
+
+.jinxed .icon {
+  flex-basis: 45px;
+  width: 45px;
+}
+
+@media (max-width: 700px) {
+  .role-reference ::v-deep .modal {
+    width: 95vw;
+    max-width: 95%;
+    padding: 40px 8px 8px;
   }
-  ul {
-    li {
-      width: 100%;
-      padding: 0px 5px 5px 0px;
-      .icon {
-        width: 6vh;
-      }
-      .role {
-        line-height: 100%;
-      }
-      .name {
-        font-size: 100%;
-      }
-      .player {
-        font-size: 100%;
-      }
-      .ability {
-        font-size: 90%;
-        text-wrap: wrap;
-        line-height: 80%;
-      }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    ul + ul {
+      border: 0;
+    }
+    .sheet-header.has-modifiers {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
     }
   }
-}
-
-// if screen is less than 800px, make it 90%
-@media screen and (max-width: 800px) {
-  .modal {
-    max-width: 90%;
-  }
-  ul {
-    li {
-      aside h4 {
-        font-size: 16px;
-      }
-      .icon {
-        width: 9vh;
-      }
-      .role {
-        line-height: 125%;
-        font-size: 150%;
-      }
-    }
-  }
-}
-
-/** trim icon size on maximized one-column sheet **/
-@media screen and (max-width: 991.98px) {
-  .roles .modal.maximized ul li .icon {
-    width: 5.1vh;
-  }
-}
-
-/** hide players when town square is set to "public" **/
-#townsquare.public ~ .roles .modal .player {
-  display: none;
 }
 </style>

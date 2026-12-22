@@ -40,9 +40,8 @@
           :icon="teams.strangers > 1 ? 'user-friends' : 'user'"
         />
       </span>
-      <span v-if="teams.strangersOrDrunks" title="One Stranger or Drunk">
-        {{ teams.strangersOrDrunks }}
-        <font-awesome-icon class="strangers" icon="question" />
+      <span v-if="teams.drunks" title="Drunks (Townsfolk or Strangers)">
+        {{ teams.drunks }} <span class="drunk-icon" aria-hidden="true"></span>
       </span>
       <span>
         {{ teams.corrupted }}
@@ -85,9 +84,10 @@ export default {
       const alive = players.filter((player) => player.isDead !== true).length;
       const composition = gameJSON[nonVisitors - 5] || {};
       return {
-        townsfolk: (composition.townsfolk || 0) + (composition.drunks || 0),
+        townsfolk: composition.townsfolk || 0,
         strangers: composition.strangers || 0,
-        strangersOrDrunks: composition.strangersOrDrunks || 0,
+        drunks:
+          (composition.drunks || 0) + (composition.strangersOrDrunks || 0),
         corrupted: composition.corrupted || 0,
         beasts: composition.beasts || 0,
         visitors: players.length - nonVisitors,
@@ -145,7 +145,7 @@ export default {
     .meta {
       text-align: center;
       flex-basis: 100%;
-      font-family: Georgia, serif;
+      font-family: "Academy Engraved LET", "Times New Roman", serif;
       font-weight: normal;
     }
 
@@ -163,16 +163,31 @@ export default {
       color: #fff;
     }
     .townsfolk {
-      color: $townsfolk;
+      color: $token-good-glow;
     }
     .strangers {
-      color: $strangers;
+      color: $token-stranger-glow;
     }
     .corrupted {
-      color: $corrupted;
+      color: $token-corrupted-glow;
     }
     .beasts {
-      color: $beasts;
+      color: $token-beast-glow;
+      filter: drop-shadow(0 0 1px #fff);
+    }
+    .drunk-icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin-right: 10px;
+      vertical-align: -0.125em;
+      background: linear-gradient(
+        to right,
+        $token-good-glow 50%,
+        $token-stranger-glow 50%
+      );
+      mask: url("../assets/generated-redemption/icons/other/drunk.svg") center /
+        250% no-repeat;
     }
     .traveller {
       color: $traveller;

@@ -9,8 +9,8 @@
     <div class="button-group">
       <span
         class="button"
-        :class="{ townsfolk: type === 'fabled' }"
-        @click="type = 'fabled'"
+        :class="{ townsfolk: type === 'modifier' }"
+        @click="type = 'modifier'"
       >
         Modifier
       </span>
@@ -36,7 +36,7 @@ export default {
   },
   data() {
     return {
-      type: "fabled",
+      type: "modifier",
     };
   },
   methods: {
@@ -45,8 +45,8 @@ export default {
       this.otherNpcs.forEach((role) => {
         // don't show npcs that are already in play
         if (
-          (!type || type === "fabled") &&
-          role.type === "fabled" &&
+          (!type || type === "modifier") &&
+          role.type === "modifier" &&
           !this.npcs.some((npc) => npc.id === role.id)
         ) {
           roles.push(role);

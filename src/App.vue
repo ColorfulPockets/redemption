@@ -167,7 +167,7 @@ body {
   background-size: cover;
   color: white;
   height: 100%;
-  font-family: "Roboto Condensed", sans-serif;
+  font-family: "Times New Roman", serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   padding: 0;
@@ -197,9 +197,16 @@ h4,
 h5 {
   margin: 0;
   text-align: center;
-  font-family: Georgia, serif;
+  font-family: "DIN Condensed", "Arial Narrow", sans-serif;
   letter-spacing: 1px;
   font-weight: normal;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 ul {

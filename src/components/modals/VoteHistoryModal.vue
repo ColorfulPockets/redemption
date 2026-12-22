@@ -131,7 +131,7 @@ export default {
 }
 
 .option {
-  color: white;
+  color: #171717;
   text-decoration: none;
   margin: 0 15px;
   &:hover {

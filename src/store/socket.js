@@ -628,7 +628,7 @@ class LiveSession {
    * @param isFromSockets
    */
   sendHandRaised({ player, value, isFromSockets }) {
-    //send hand raised only for the seated player or storyteller
+    //send hand raised only for the seated player or keeper
     //Do not re-send for an update that was recieved from the sockets layer
     if (
       isFromSockets ||
@@ -646,7 +646,7 @@ class LiveSession {
    * @param isFromSockets
    */
   sendPlayerPronouns({ player, value, isFromSockets }) {
-    //send pronoun only for the seated player or storyteller
+    //send pronoun only for the seated player or keeper
     //Do not re-send pronoun data for an update that was recieved from the sockets layer
     if (
       isFromSockets ||
@@ -664,7 +664,7 @@ class LiveSession {
    * @param isFromSockets
    */
   sendPlayerName({ player, value, isFromSockets }) {
-    //send name only for the seated player or storyteller
+    //send name only for the seated player or keeper
     //Do not re-send name data for an update that was recieved from the sockets layer
     if (
       isFromSockets ||
@@ -727,7 +727,7 @@ class LiveSession {
   }
 
   /**
-   * Handle a ping message by another player / storyteller
+   * Handle a ping message by another player / keeper
    * @param playerIdOrCount
    * @param latency
    * @private
@@ -808,7 +808,7 @@ class LiveSession {
   }
 
   /**
-   * Claim a seat, needs to be confirmed by the Storyteller.
+   * Claim a seat, needs to be confirmed by the Keeper.
    * Seats already occupied or reserved can't be claimed.
    * @param seat either -1 to vacate or the index of the seat claimed
    */
@@ -1035,7 +1035,7 @@ class LiveSession {
       this._store.state.session.playerId === player.id ||
       !this._isSpectator
     ) {
-      // send vote only if it is your own vote or you are the storyteller
+      // send vote only if it is your own vote or you are the keeper
       this._send("vote", [
         index,
         this._store.state.session.votes[index],

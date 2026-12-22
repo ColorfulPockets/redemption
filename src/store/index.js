@@ -13,13 +13,13 @@ Vue.use(Vuex);
 // helper functions
 const clean = (id) => id.toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
 
+const roleTypesById = new Map(rolesJSON.map((role) => [role.id, role.type]));
+
 const getRolesByTown = (town = townJSON[0]) => {
   return new Map(
     town.roles
       .map((id) => rolesJSONbyId.get(id))
-      .filter(
-        (role) => role && !["fabled", "legacy", "haunt"].includes(role.type),
-      )
+      .filter((role) => role && !["modifier", "fate"].includes(role.type))
       .map((role) => [role.id, role]),
   );
 };
@@ -27,7 +27,7 @@ const getRolesByTown = (town = townJSON[0]) => {
 const getNpcs = () => {
   return new Map(
     rolesFormatted
-      .filter((role) => role.type === "fabled")
+      .filter((role) => ["modifier", "fate"].includes(role.type))
       .map((role) => [role.id, role]),
   );
 };
@@ -70,7 +70,7 @@ const toggle =
 const townJSONbyId = new Map(townJSON.map((town) => [town.id, town]));
 const rolesJSONbyId = new Map(
   rolesFormatted
-    .filter((role) => !["legacy", "haunt"].includes(role.type))
+    .filter((role) => role.type !== "fate")
     .map((role) => [role.id, role]),
 );
 
@@ -138,7 +138,7 @@ export default new Vuex.Store({
       roles: false,
       voteHistory: false,
     },
-    town: townJSONbyId.get("fh"),
+    town: townJSONbyId.get("fh") || townJSON[0],
     roles: getRolesByTown(),
     npcs: [],
     bluffs: [{}, {}, {}],
@@ -188,11 +188,25 @@ export default new Vuex.Store({
           }
           return role.image;
         }
-        if (role.town === "fh") {
-          return require("../assets/icons/fh/placeholder.svg");
+        const variant =
+          {
+            townsfolk: "good",
+            strangers: "good",
+            corrupted: "evil",
+            beasts: "evil",
+            fate: "fate",
+          }[role.type || roleTypesById.get(role.id)] || "other";
+        const iconPath = `./${variant}/${role.id}.svg`;
+        const roleIcons = require.context(
+          "../assets/generated-redemption/icons",
+          true,
+          /\.svg$/,
+        );
+        if (roleIcons.keys().includes(iconPath)) {
+          return roleIcons(iconPath);
         }
-        if (role.town === "dv") {
-          return require("../assets/icons/dv/placeholder.svg");
+        if (role.type === "generic") {
+          return "";
         }
         return require("../assets/placeholders/role-icon.svg");
       },
@@ -311,7 +325,8 @@ export default new Vuex.Store({
               strangers: "strangers",
               corrupted: "corrupted",
               beasts: "beasts",
-              fabled: "fabled",
+              modifier: "modifier",
+              fate: "fate",
             }[role.type] || "traveller";
           if (role.jinxes && role.jinxes.length) {
             role.jinxes = new Map(
@@ -323,10 +338,7 @@ export default new Vuex.Store({
         // keep unsupported future types in JSON, but not in site state
         .filter(
           (role) =>
-            role.name &&
-            role.ability &&
-            role.type &&
-            !["legacy", "haunt"].includes(role.type),
+            role.name && role.ability && role.type && role.type !== "fate",
         );
       let firstNightIndex = 0;
       let otherNightIndex = 0;
@@ -337,13 +349,13 @@ export default new Vuex.Store({
       // convert to Map without NPCs and set roles
       state.roles = new Map(
         processedRoles
-          .filter((role) => role.type !== "fabled")
+          .filter((role) => !["modifier", "fate"].includes(role.type))
           .map((role) => [role.id, role]),
       );
       // update NPCS to include custom NPCs from this script
       state.otherNpcs = new Map([
         ...processedRoles
-          .filter((role) => role.type === "fabled")
+          .filter((role) => ["modifier", "fate"].includes(role.type))
           .map((r) => [r.id, r]),
         ...state.otherNpcs,
       ]);

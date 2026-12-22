@@ -12,7 +12,7 @@
         :title="roleCategoryLabel(type)"
       >
         {{ typeRoles.reduce((a, { selected }) => a + selected, 0) }} /
-        {{ selectionCounts[type] || 0 }}
+        {{ categoryLimit(type) }}
       </li>
       <li
         v-for="role in typeRoles"
@@ -27,9 +27,6 @@
         @click="toggleRoleSelection(role)"
       >
         <Token :role="role" />
-        <span class="drunk-candidate" v-if="role.assignmentType === 'drunks'">
-          DRUNK
-        </span>
         <font-awesome-icon
           icon="exclamation-triangle"
           v-if="(role.timing || []).includes('Setup') || isDisabled(role)"
@@ -110,7 +107,6 @@ import { mapGetters, mapMutations, mapState } from "vuex";
 const randomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const ASSIGNMENT_TYPES = {
   townsfolk: "townsfolk",
-  drunks: "townsfolk",
   strangers: "strangers",
   corrupted: "corrupted",
   beasts: "beasts",
@@ -125,6 +121,7 @@ export default {
     return {
       roleSelection: {},
       selectionCounts: {},
+      drunkSlots: 0,
       game: gameJSON,
       allowMultiple: false,
     };
@@ -156,11 +153,10 @@ export default {
       this.roleSelection = {};
       const playerCount = Math.max(5, this.nonTravellers);
       const composition = { ...this.game[playerCount - 5] };
-      if (composition.strangersOrDrunks) {
-        const flexibleType = Math.random() < 0.5 ? "drunks" : "strangers";
-        composition[flexibleType] += composition.strangersOrDrunks;
-        delete composition.strangersOrDrunks;
-      }
+      this.drunkSlots =
+        (composition.drunks || 0) + (composition.strangersOrDrunks || 0);
+      delete composition.drunks;
+      delete composition.strangersOrDrunks;
       this.selectionCounts = composition;
 
       Object.entries(ASSIGNMENT_TYPES).forEach(([assignmentType, roleType]) => {
@@ -174,8 +170,20 @@ export default {
         this.$set(this.roleSelection, assignmentType, candidates);
       });
 
-      Object.keys(composition).forEach((type) => {
-        for (let x = 0; x < composition[type]; x++) {
+      const randomCounts = { ...composition };
+      for (let slot = 0; slot < this.drunkSlots; slot++) {
+        const preferStranger = Math.random() < 0.25;
+        const preferred = preferStranger ? "strangers" : "townsfolk";
+        const alternative = preferStranger ? "townsfolk" : "strangers";
+        const canFill = (type) =>
+          this.roleSelection[type].length > randomCounts[type];
+        randomCounts[
+          canFill(preferred) || !canFill(alternative) ? preferred : alternative
+        ]++;
+      }
+
+      Object.keys(randomCounts).forEach((type) => {
+        for (let x = 0; x < randomCounts[type]; x++) {
           if (this.roleSelection[type]) {
             const available = this.roleSelection[type].filter(
               (role) =>
@@ -189,6 +197,20 @@ export default {
           }
         }
       });
+    },
+    categoryLimit(type) {
+      const base = this.selectionCounts[type] || 0;
+      if (type !== "townsfolk" && type !== "strangers") return base;
+      const other = type === "townsfolk" ? "strangers" : "townsfolk";
+      const selected = (this.roleSelection[other] || []).reduce(
+        (sum, role) => sum + role.selected,
+        0,
+      );
+      const usedSlots = Math.max(
+        0,
+        selected - (this.selectionCounts[other] || 0),
+      );
+      return base + Math.max(0, this.drunkSlots - usedSlots);
     },
     isRoleSelected(roleId) {
       return Object.values(this.roleSelection).some((roles) =>
@@ -238,18 +260,12 @@ export default {
         if (player.role.type !== "traveller" && assignments.length) {
           const assignment = assignments.pop();
           const value = { ...assignment };
-          const isDrunk = value.assignmentType === "drunks";
           delete value.assignmentType;
           delete value.selected;
           this.$store.commit("players/update", {
             player,
             property: "role",
             value,
-          });
-          this.$store.commit("players/update", {
-            player,
-            property: "isDrunk",
-            value: isDrunk,
           });
         }
       });
@@ -338,23 +354,23 @@ ul.tokens {
     }
     &.townsfolk:not(.disabled) {
       box-shadow:
-        0 0 10px $townsfolk,
-        0 0 10px #004cff;
+        0 0 16px 3px $token-good-glow,
+        0 0 12px $token-good-glow;
     }
     &.strangers:not(.disabled) {
       box-shadow:
-        0 0 10px $strangers,
-        0 0 10px $strangers;
+        0 0 16px 3px $token-stranger-glow,
+        0 0 12px $token-stranger-glow;
     }
     &.corrupted:not(.disabled) {
       box-shadow:
-        0 0 10px $corrupted,
-        0 0 10px $corrupted;
+        0 0 10px $token-corrupted-glow,
+        0 0 10px $token-corrupted-glow;
     }
     &.beasts:not(.disabled) {
       box-shadow:
-        0 0 10px $beasts,
-        0 0 10px $beasts;
+        0 0 10px $token-beast-glow,
+        0 0 10px $token-beast-glow;
     }
     &.traveller:not(.disabled) {
       box-shadow:
@@ -432,23 +448,6 @@ ul.tokens {
 }
 
 .roles .modal {
-  .drunk-candidate {
-    position: absolute;
-    bottom: -5px;
-    left: 50%;
-    z-index: 5;
-    padding: 1px 4px;
-    transform: translateX(-50%);
-    border: 1px solid #111;
-    border-radius: 2px;
-    background: #f3d16b;
-    color: #111;
-    font-size: 55%;
-    font-weight: bold;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
   .multiple {
     display: block;
     text-align: center;
@@ -496,6 +495,7 @@ ul.tokens {
         bottom: 30px;
         width: 420px;
         background: rgba(0, 0, 0, 0.75);
+        color: white;
         padding: 5px;
         border-radius: 10px;
         border: 2px solid black;

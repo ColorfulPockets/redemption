@@ -1,6 +1,6 @@
 ## Live session server
 This is the home of the NodeJS live session backend.
-It allows a Storyteller and their player to communicate through
+It allows a Keeper and their player to communicate through
 a Websocket interface with each other.
 
 In order to run it, you need a recent NodeJS version (v12+) and a set

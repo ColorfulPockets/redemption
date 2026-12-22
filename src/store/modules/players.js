@@ -1,3 +1,5 @@
+import nightReference from "../../night_order_reference.json";
+
 const NEWPLAYER = {
   name: "",
   id: "",
@@ -31,10 +33,37 @@ const getters = {
   // calculate a Map of player => night order
   nightOrder({ players }, getters, rootState) {
     const nightOrder = new Map();
+    const reference = nightReference[rootState.town.id];
+    const positions = { first: new Map(), other: new Map() };
+    if (reference) {
+      for (const night of ["first", "other"]) {
+        let index = 0;
+        reference[night].forEach((group) => {
+          group.roles.forEach((role) => {
+            index++;
+            if (!positions[night].has(role.id))
+              positions[night].set(role.id, []);
+            positions[night].get(role.id).push(index);
+          });
+        });
+      }
+    }
     const addRole = (entity, role) => {
+      const printedPosition = (night) => {
+        const values = positions[night].get(role.id);
+        if (values) return values.length === 1 ? values[0] : values.join(", ");
+        if (reference && rootState.roles.has(role.id) && !role.isCustom)
+          return 0;
+        const instructions =
+          night === "first"
+            ? "firstNightInstructions"
+            : "otherNightInstructions";
+        const order = night === "first" ? "firstNight" : "otherNight";
+        return role[instructions] ? role[order] || 0 : 0;
+      };
       nightOrder.set(entity, {
-        first: role.firstNightInstructions ? role.firstNight || 0 : 0,
-        other: role.otherNightInstructions ? role.otherNight || 0 : 0,
+        first: printedPosition("first"),
+        other: printedPosition("other"),
       });
     };
     players.forEach((player) => addRole(player, player.role));

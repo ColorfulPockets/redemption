@@ -148,7 +148,7 @@ export default {
 
 <style scoped lang="scss">
 ul.towns .town {
-  font-family: Georgia, serif;
+  font-family: "Academy Engraved LET", "Times New Roman", serif;
   letter-spacing: 1px;
   text-align: center;
   padding-top: 20%;

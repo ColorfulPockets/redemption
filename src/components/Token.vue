@@ -7,35 +7,29 @@
         backgroundImage: `url(${getImage(role, alignmentIndex)})`,
       }"
     ></span>
-    <span
-      class="leaf-left"
-      v-if="role.firstNight || role.firstNightInstructions"
-    ></span>
-    <span
-      class="leaf-right"
-      v-if="role.otherNight || role.otherNightInstructions"
-    ></span>
-    <span v-if="reminderLeaves" :class="['leaf-top' + reminderLeaves]"></span>
-    <span
-      class="leaf-orange"
-      v-if="(role.timing || []).includes('Setup')"
-    ></span>
-    <svg viewBox="0 0 150 150" class="name">
-      <path
-        d="M 13 75 C 13 160, 138 160, 138 75"
-        id="curve"
-        fill="transparent"
+    <svg viewBox="0 0 150 150" class="markers" aria-hidden="true">
+      <text v-if="nightMarkers.first" x="33" y="46">I</text>
+      <text v-if="nightMarkers.other" x="117" y="46">II</text>
+      <image
+        v-if="hasSetup"
+        :href="setupIcon"
+        x="57"
+        y="0"
+        width="36"
+        height="36"
+        class="setup-icon"
       />
-      <text
-        width="150"
-        x="66.6%"
-        text-anchor="middle"
-        class="label mozilla"
-        :font-size="role.name | nameToFontSize"
-      >
-        <textPath xlink:href="#curve">
-          {{ role.name }}
-        </textPath>
+    </svg>
+    <svg viewBox="0 0 150 150" class="name">
+      <text x="75" y="112" text-anchor="middle" class="label">
+        <tspan
+          v-for="(line, index) in nameLines"
+          :key="index"
+          x="75"
+          :dy="index ? 15 : 0"
+        >
+          {{ line }}
+        </tspan>
       </text>
     </svg>
     <div class="town" :class="[`town-${role.town}`, role.type]"></div>
@@ -47,6 +41,8 @@
 
 <script>
 import { mapGetters, mapState } from "vuex";
+import nightOrderMarkers from "../night_order_markers.json";
+import setupIcon from "../assets/generated-redemption/icons/evil/setup.svg";
 
 export default {
   name: "Token",
@@ -61,20 +57,37 @@ export default {
     },
   },
   computed: {
-    reminderLeaves: function () {
-      return (
-        (this.role.reminders || []).length +
-        (this.role.remindersGlobal || []).length
+    nightMarkers() {
+      if (this.role.isCustom) {
+        return {
+          first: !!this.role.firstNightInstructions,
+          other: !!this.role.otherNightInstructions,
+        };
+      }
+      return nightOrderMarkers[this.role.id] || {};
+    },
+    hasSetup() {
+      return (this.role.timing || []).some(
+        (timing) => timing.trim().toLowerCase() === "setup",
       );
+    },
+    setupIcon() {
+      return setupIcon;
+    },
+    nameLines() {
+      const lines = [];
+      (this.role.name || "").split(/\s+/).forEach((word) => {
+        const last = lines.length - 1;
+        if (last < 0 || `${lines[last]} ${word}`.length > 15) lines.push(word);
+        else lines[last] += ` ${word}`;
+      });
+      return lines;
     },
     ...mapGetters(["getImage"]),
     ...mapState(["grimoire"]),
   },
   data() {
     return {};
-  },
-  filters: {
-    nameToFontSize: (name) => (name && name.length > 10 ? "90%" : "110%"),
   },
   methods: {
     setRole() {
@@ -86,10 +99,11 @@ export default {
 
 <style scoped lang="scss">
 .token {
+  position: relative;
   border-radius: 50%;
   width: 100%;
-  background: url("../assets/placeholders/token-frame.svg") center center;
-  background-size: 100%;
+  background: url("../assets/generated-redemption/parchment.jpg") center center;
+  background-size: cover;
   text-align: center;
   border: 3px solid black;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
@@ -98,19 +112,6 @@ export default {
   align-items: center;
   justify-content: center;
   transition: border-color 250ms;
-
-  &:hover .name .label {
-    stroke: black;
-    fill: white;
-    @-moz-document url-prefix() {
-      &.mozilla {
-        stroke: none;
-        filter: drop-shadow(0 1.5px 0 black) drop-shadow(0 -1.5px 0 black)
-          drop-shadow(1.5px 0 0 black) drop-shadow(-1.5px 0 0 black)
-          drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
-      }
-    }
-  }
 
   .icon,
   &:before {
@@ -123,78 +124,40 @@ export default {
     margin-bottom: 9%;
   }
 
-  span {
+  .icon {
     position: absolute;
     width: 100%;
     height: 100%;
     background-size: 100%;
     pointer-events: none;
+  }
 
-    &.leaf-left {
-      background-image: url("../assets/placeholders/token-detail.svg");
+  .markers {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    text {
+      fill: black;
+      font-weight: bold;
+      font-size: 16px;
+      font-family: "Times New Roman", serif;
+      text-anchor: middle;
     }
-
-    &.leaf-orange {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-right {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top1 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top2 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top3 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top4 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top5 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top6 {
-      background-image: url("../assets/placeholders/token-detail.svg");
-    }
-
-    &.leaf-top7 {
-      background-image: url("../assets/placeholders/token-detail.svg");
+    .setup-icon {
+      filter: brightness(0);
     }
   }
 
   .name {
     width: 100%;
     height: 100%;
-    font-size: 24px; // svg fonts are relative to document font size
+    pointer-events: none;
     .label {
       fill: black;
-      stroke: white;
-      stroke-width: 2px;
-      paint-order: stroke;
-      font-family: Georgia, serif;
+      font-family: "Times New Roman", serif;
+      font-size: 15px;
       font-weight: bold;
-      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-      letter-spacing: 1px;
-
-      @-moz-document url-prefix() {
-        &.mozilla {
-          // Vue doesn't support scoped media queries, so we have to use a second css class
-          stroke: none;
-          text-shadow: none;
-          filter: drop-shadow(0 1.5px 0 white) drop-shadow(0 -1.5px 0 white)
-            drop-shadow(1.5px 0 0 white) drop-shadow(-1.5px 0 0 white)
-            drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
-        }
-      }
     }
   }
 
@@ -217,6 +180,7 @@ export default {
     z-index: 25;
     font-size: 80%;
     background: rgba(0, 0, 0, 0.5);
+    color: white;
     border-radius: 10px;
     border: 3px solid black;
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));

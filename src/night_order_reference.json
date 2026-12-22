@@ -1,0 +1,1098 @@
+{
+  "tfhg": {
+    "first": [
+      {
+        "label": "Start of Night",
+        "roles": [
+          {
+            "id": "evilwakes",
+            "name": "Evil Wakes",
+            "type": "beasts"
+          },
+          {
+            "id": "beastsgetbluffs",
+            "name": "Beasts Get Bluffs",
+            "type": "beasts"
+          }
+        ]
+      },
+      {
+        "label": "Info",
+        "roles": [
+          {
+            "id": "detective",
+            "name": "Detective",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn a Corrupted role and two players.  One of them is that Corrupted; the other is good.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Corrupted",
+              "Good"
+            ],
+            "firstNightInstructions": "Point to two players, one of whom is good and one of whom is a Corrupted.  Show the role token for the Corrupted.",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "ferrier",
+            "name": "Ferrier",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn 2 players.  Exactly one of them is a Drunk or Stranger.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Drunk or Stranger",
+              "Other"
+            ],
+            "firstNightInstructions": "Point to two players, exactly one of whom is a Drunk or Stranger.",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "investor",
+            "name": "Investor",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn a Townsfolk role and two players.  One of them is that Townsfolk, and is sober.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Townsfolk",
+              "False"
+            ],
+            "firstNightInstructions": "Point to two players, at least one of whom is a Townsfolk.  Show the role token for the shown Townsfolk.",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "knacker",
+            "name": "Knacker",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Each night: Learn how many of your living neighbors are evil.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "mystic",
+            "name": "Mystic",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Setup: One good player is a \"red herring\" for this ability.\nEach night: Choose 2 players. Learn \"yes\" if either is a Beast or red herring, and \"no\" otherwise.",
+            "timing": [
+              "Each Night",
+              "Setup"
+            ],
+            "reminders": [
+              "Red Herring"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "waiter",
+            "name": "Waiter",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn how many evil players have an evil player to their left.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "Hold up a number of fingers for how many evil players have another evil player to their left (or a closed fist for 0).",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "assistant",
+            "name": "Assistant",
+            "town": "tfhg",
+            "type": "strangers",
+            "ability": "Each night: Choose a player as your Boss.  If you vote for an execution that your Boss doesn't vote for, you die and a Townsfolk becomes Drunk.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [
+              "Boss"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "capitalist",
+            "name": "Capitalist",
+            "town": "tfhg",
+            "type": "corrupted",
+            "ability": "Setup: A sober Townsfolk is replaced with a Stranger.\nNight 1: Choose a role: learn which player has that role, or that the role is not in play.",
+            "timing": [
+              "Night 1",
+              "Setup"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "snoop",
+            "name": "Snoop",
+            "town": "tfhg",
+            "type": "corrupted",
+            "ability": "Each night: Choose a player: learn their role and whether or not they're Drunk.\nTo one player's ability, you might register as good, and as a particular Townsfolk or Stranger.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [
+              "Misregistered"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          }
+        ]
+      }
+    ],
+    "other": [
+      {
+        "label": "Muddling & Protection",
+        "roles": [
+          {
+            "id": "alchemist",
+            "name": "Alchemist",
+            "town": "tfhg",
+            "type": "corrupted",
+            "ability": "Night 2+: Choose a player: they are muddled.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Muddled"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Muddling"
+          },
+          {
+            "id": "guard",
+            "name": "Guard",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 2+: Choose a player: they cannot be killed by a Beast tonight.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Guarded"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Protection"
+          }
+        ]
+      },
+      {
+        "label": "Killing",
+        "roles": [
+          {
+            "id": "lurker",
+            "name": "Lurker",
+            "town": "tfhg",
+            "type": "beasts",
+            "ability": "Night 2+: Kill a player.  Evil players you kill secretly choose a Fate to gain from the available options.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "mindflea",
+            "name": "Mindflea",
+            "town": "tfhg",
+            "type": "beasts",
+            "ability": "Night 2+: Kill a player.  If you kill yourself, choose a Corrupted to become a Mindflea.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          }
+        ]
+      },
+      {
+        "label": "Night Death",
+        "roles": [
+          {
+            "id": "cleric",
+            "name": "Cleric",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "If you die at night, you are shown the 3 unused Fates from the deck.  Choose one of them to secretly gain.  If it works at night, use it immediately.",
+            "timing": [
+              "Night Death"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Night Death"
+          }
+        ]
+      },
+      {
+        "label": "Info",
+        "roles": [
+          {
+            "id": "gravedigger",
+            "name": "Gravedigger",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Each night: If a player was executed yesterday, learn their role and whether or not they're Drunk.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Executed"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "knacker",
+            "name": "Knacker",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Each night: Learn how many of your living neighbors are evil.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "lookout",
+            "name": "Lookout",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Night 2+: Choose a player: if they were killed by a Beast tonight, learn their role and whether or not they're Drunk.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Scouted"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "mystic",
+            "name": "Mystic",
+            "town": "tfhg",
+            "type": "townsfolk",
+            "ability": "Setup: One good player is a \"red herring\" for this ability.\nEach night: Choose 2 players. Learn \"yes\" if either is a Beast or red herring, and \"no\" otherwise.",
+            "timing": [
+              "Each Night",
+              "Setup"
+            ],
+            "reminders": [
+              "Red Herring"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "assistant",
+            "name": "Assistant",
+            "town": "tfhg",
+            "type": "strangers",
+            "ability": "Each night: Choose a player as your Boss.  If you vote for an execution that your Boss doesn't vote for, you die and a Townsfolk becomes Drunk.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [
+              "Boss"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "capitalist",
+            "name": "Capitalist",
+            "town": "tfhg",
+            "type": "corrupted",
+            "ability": "Setup: A sober Townsfolk is replaced with a Stranger.\nNight 1: Choose a role: learn which player has that role, or that the role is not in play.",
+            "timing": [
+              "Night 1",
+              "Setup"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "snoop",
+            "name": "Snoop",
+            "town": "tfhg",
+            "type": "corrupted",
+            "ability": "Each night: Choose a player: learn their role and whether or not they're Drunk.\nTo one player's ability, you might register as good, and as a particular Townsfolk or Stranger.",
+            "timing": [
+              "Each Night"
+            ],
+            "reminders": [
+              "Misregistered"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          }
+        ]
+      }
+    ],
+    "fates": [
+      {
+        "id": "conversion",
+        "name": "Conversion",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "All Drunks become Townsfolk. / Your Townsfolk neighbors become Drunks.  \n(\"Townsfolk neighbors\" are the nearest sober Townsfolk in either direction)",
+        "timing": [
+          "Immediately / Tonight"
+        ],
+        "reminders": [
+          "Sober",
+          "Sober"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "crossroads",
+        "name": "Crossroads",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "Tonight, learn whether the closest evil player is to your left or right; if equal, learn an arbitrary direction. / Tonight, choose a direction.  The nearest living good player in that direction becomes Marked.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "echoes",
+        "name": "Echoes",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "Tonight, use the ability of any \"Each night\" or \"Night 2+\" Townsfolk of your choice. / Tonight, use the ability of any \"Each night\" or \"Night 2+\" Corrupted of your choice.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "mists",
+        "name": "Mists",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "Tonight and tomorrow day, all Drunks are sober. / Tonight and tomorrow day, all Townsfolk are muddled.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [
+          "Drunks Sober",
+          "Townsfolk Muddled"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "revelation",
+        "name": "Revelation",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "Tonight, learn if you are a Drunk (you get true info for this even if you are a Drunk, but you may still be muddled). / Tonight, learn all the players who are Drunks and Strangers.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "attachment",
+        "name": "Attachment",
+        "town": "tfhg",
+        "type": "fate",
+        "ability": "Publicly choose a living player.  If they do not die tonight, learn their alignment. / Publicly choose a living player.  If they are a sober Townsfolk, they become Drunk.  If they are evil and you are a Beast, they become your character (this can be used to prevent the game from ending when you die by execution).",
+        "timing": [
+          "Immediately"
+        ],
+        "reminders": [
+          "Chosen"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      }
+    ]
+  },
+  "tdvt": {
+    "first": [
+      {
+        "label": "Start of Night",
+        "roles": [
+          {
+            "id": "evilwakes",
+            "name": "Evil Wakes",
+            "type": "beasts"
+          },
+          {
+            "id": "beastsgetbluffs",
+            "name": "Beasts Get Bluffs",
+            "type": "beasts"
+          }
+        ]
+      },
+      {
+        "label": "Muddling",
+        "roles": [
+          {
+            "id": "swabbie",
+            "name": "Swabbie",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "You cannot die.\nEach night: Choose a player. If they're a sober Townsfolk, they're muddled. Otherwise, you are.",
+            "timing": [
+              "Each night"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Muddling"
+          }
+        ]
+      },
+      {
+        "label": "Info",
+        "roles": [
+          {
+            "id": "accountant",
+            "name": "Accountant",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn a good role and an evil role that are in-play.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Learns",
+              "Learns"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "grandparent",
+            "name": "Grandparent",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn a sober good player and their role.  If they are killed by a Beast, you die too.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Grandchild"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 1: Learn whether there are more evil players on the left half of the circle or the right, from your perspective. If equal, learn an arbitrary direction.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          },
+          {
+            "id": "timetraveler",
+            "name": "Time Traveler",
+            "town": "tdvt",
+            "type": "strangers",
+            "ability": "Night 1: Learn which player is your \"Younger Self\".  If they die by execution, you turn evil, even if you are dead.\nIf executing your Younger Self ends the game, the game ends before you turn evil.",
+            "timing": [
+              "Night 1"
+            ],
+            "reminders": [
+              "Younger Self"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          }
+        ]
+      }
+    ],
+    "other": [
+      {
+        "label": "Start of Night",
+        "roles": [
+          {
+            "id": "curiosity",
+            "name": "Curiosity",
+            "town": "tdvt",
+            "type": "fate",
+            "ability": "At the end of tonight, learn how many other players woke tonight. / Tonight, all evil players wake together and choose 2 players.  They learn those players' roles.  (they may also communicate silently while they are awake together)",
+            "timing": [
+              "Tonight"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Start of Night"
+          }
+        ]
+      },
+      {
+        "label": "Muddling & Protection",
+        "roles": [
+          {
+            "id": "swabbie",
+            "name": "Swabbie",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "You cannot die.\nEach night: Choose a player. If they're a sober Townsfolk, they're muddled. Otherwise, you are.",
+            "timing": [
+              "Each night"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Muddling"
+          },
+          {
+            "id": "bartender",
+            "name": "Bartender",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 2+: Choose 2 living players: neither can die tonight, but one Townsfolk you chose is muddled.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Safe",
+              "Safe"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Protection"
+          }
+        ]
+      },
+      {
+        "label": "Killing",
+        "roles": [
+          {
+            "id": "exterminator",
+            "name": "Exterminator",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 2+: Choose 2 living players.  If one is good and the other is a Corrupted, they both die.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "inquisitor",
+            "name": "Inquisitor",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Once per game, during the day, publicly ask someone a yes/no question. Tonight, if they didn't give a true answer, they die unless they\u2019re a Beast.",
+            "timing": [
+              "Daytime"
+            ],
+            "reminders": [
+              "Dies Tonight"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "hitchhiker",
+            "name": "Hitchhiker",
+            "town": "tdvt",
+            "type": "strangers",
+            "ability": "Night 2+: Choose a player.  If they die tonight, you die too.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Hitchhiking"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "vengeance",
+            "name": "Vengeance",
+            "town": "tdvt",
+            "type": "fate",
+            "ability": "Tonight, choose a player.  If they are a Corrupted, they die. / If a good player is executed tomorrow, evil wins.",
+            "timing": [
+              "Tonight"
+            ],
+            "reminders": [
+              "Evil wins if executed"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "demagogue",
+            "name": "Demagogue",
+            "town": "tdvt",
+            "type": "corrupted",
+            "ability": "Setup: 1 sober Townsfolk is replaced by a Stranger.\nNight 2+: If a Stranger died during the previous day, kill a player.",
+            "timing": [
+              "Night 2+",
+              "Setup"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "judge",
+            "name": "Judge",
+            "town": "tdvt",
+            "type": "corrupted",
+            "ability": "The first time you are executed, you don't die.\nNight 2+: Once per game, kill a player.",
+            "timing": [
+              "Daytime OPG"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "proximoth",
+            "name": "Proximoth",
+            "town": "tdvt",
+            "type": "beasts",
+            "ability": "Night 2+: Kill a player.  Or, if you chose just one player yesterday, you may choose to kill both your living good neighbors instead.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "shellfiend",
+            "name": "Shellfiend",
+            "town": "tdvt",
+            "type": "beasts",
+            "ability": "Night 2+: Kill a player.\nYou cannot die by execution while other evil players live.  The night after you are first executed, choose another living evil player: if they are executed or die, you die.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [
+              "Host"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "ursachron",
+            "name": "Ursachron",
+            "town": "tdvt",
+            "type": "beasts",
+            "ability": "Setup: 1 Townsfolk is replaced by a Drunk.\nNight 2+: All dead Drunks are resurrected.  Then, kill 2 players.",
+            "timing": [
+              "Night 2+",
+              "Setup"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          },
+          {
+            "id": "werewolf",
+            "name": "Werewolf",
+            "town": "tdvt",
+            "type": "beasts",
+            "ability": "Night 2+: Kill a player.  If you chose to kill nobody last night, kill 2 more players, at least one of whom must be on your team (not yourself), if possible.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Killing"
+          }
+        ]
+      },
+      {
+        "label": "Night Death",
+        "roles": [
+          {
+            "id": "inventor",
+            "name": "Inventor",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Setup: The Time Traveler is in-play and is sober.\nYou are the Time Traveler's younger self. If you die at night, the Time Traveler learns an evil player, but might die at any time.",
+            "timing": [
+              "Night Death",
+              "Setup"
+            ],
+            "reminders": [
+              "Time Traveler Might Die"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Night Death"
+          },
+          {
+            "id": "pessimist",
+            "name": "Pessimist",
+            "town": "tdvt",
+            "type": "strangers",
+            "ability": "When you die, that night, a Beast chooses a Fate to secretly gain from the available options.",
+            "timing": [
+              "Death"
+            ],
+            "reminders": [
+              "Haunting Tonight"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Night Death"
+          }
+        ]
+      },
+      {
+        "label": "Resurrection & Info",
+        "roles": [
+          {
+            "id": "scientist",
+            "name": "Scientist",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Once per game, at night, choose a dead player: If they are a sober Townsfolk, they are resurrected.",
+            "timing": [
+              "Night 2+ OPG"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Resurrection"
+          },
+          {
+            "id": "automaton",
+            "name": "Automaton",
+            "town": "tdvt",
+            "type": "strangers",
+            "ability": "You might survive execution or be resurrected at any time.  If so, you are Marked.\nYou might appear to die at any time.  While you appear dead, your votes count double, but you are alive for evil's win condition.",
+            "timing": [
+              "Death"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Resurrection"
+          },
+          {
+            "id": "glory",
+            "name": "Glory",
+            "town": "tdvt",
+            "type": "fate",
+            "ability": "Tonight, you are resurrected and Marked. / Tonight, if you are a Corrupted, you are resurrected.",
+            "timing": [
+              "Tonight"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Resurrection"
+          },
+          {
+            "id": "necromancer",
+            "name": "Necromancer",
+            "town": "tdvt",
+            "type": "corrupted",
+            "ability": "Night 2+: You may choose a dead player: if good, they are resurrected and Marked.\nWhile you are dead, each night you may choose to come back to life and be Marked.",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Resurrection"
+          },
+          {
+            "id": "taxidermist",
+            "name": "Taxidermist",
+            "town": "tdvt",
+            "type": "corrupted",
+            "ability": "If all Beasts are dead but 5+ players live, you count as a Beast for good's win condition.\nOnce per game, at night, you may choose to resurrect a dead Beast.  If you do, you die.",
+            "timing": [
+              "Night 2+ OPG"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Resurrection"
+          },
+          {
+            "id": "wagerer",
+            "name": "Wagerer",
+            "town": "tdvt",
+            "type": "townsfolk",
+            "ability": "Night 2+: Choose a player and guess their role. If incorrect, you die.  (You are allowed to choose yourself)",
+            "timing": [
+              "Night 2+"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "Info"
+          }
+        ]
+      },
+      {
+        "label": "End of Night",
+        "roles": [
+          {
+            "id": "awareness",
+            "name": "Awareness",
+            "town": "tdvt",
+            "type": "modifier",
+            "ability": "If your ability prevents deaths at night, wake at the end of the night to learn how many deaths you prevented.  If Drunk or muddled, you may wake and learn a false number.",
+            "timing": [
+              "Modifier"
+            ],
+            "reminders": [
+              "Prevented Death",
+              "Prevented Death",
+              "Prevented Death",
+              "Prevented Death"
+            ],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "End of Night"
+          },
+          {
+            "id": "curiosity",
+            "name": "Curiosity",
+            "town": "tdvt",
+            "type": "fate",
+            "ability": "At the end of tonight, learn how many other players woke tonight. / Tonight, all evil players wake together and choose 2 players.  They learn those players' roles.  (they may also communicate silently while they are awake together)",
+            "timing": [
+              "Tonight"
+            ],
+            "reminders": [],
+            "firstNightInstructions": "",
+            "otherNightInstructions": "",
+            "flavor": "",
+            "nightOrder": "End of Night"
+          }
+        ]
+      }
+    ],
+    "fates": [
+      {
+        "id": "glory",
+        "name": "Glory",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "Tonight, you are resurrected and Marked. / Tonight, if you are a Corrupted, you are resurrected.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "vengeance",
+        "name": "Vengeance",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "Tonight, choose a player.  If they are a Corrupted, they die. / If a good player is executed tomorrow, evil wins.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [
+          "Evil wins if executed"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "inevitability",
+        "name": "Inevitability",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "The next time an evil player is executed, they die, even if an ability says they don't. / The next time a good player is executed, they die, even if an ability says they don't.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [
+          "Good executed dies",
+          "Evil executed dies"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "curiosity",
+        "name": "Curiosity",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "At the end of tonight, learn how many other players woke tonight. / Tonight, all evil players wake together and choose 2 players.  They learn those players' roles.  (they may also communicate silently while they are awake together)",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "unity",
+        "name": "Unity",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "At most one good player can die tonight.  / Your living good neighbors become permanently entwined: if one of them dies at night, they both die.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [
+          "Entwined",
+          "Entwined",
+          "Max 1 Good Death"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      },
+      {
+        "id": "justice",
+        "name": "Justice",
+        "town": "tdvt",
+        "type": "fate",
+        "ability": "Tonight, choose a player.  If they are good, they survive the next time they are executed. / Tonight, choose a player.  The next time they are executed, if 5+ players live, they survive.",
+        "timing": [
+          "Tonight"
+        ],
+        "reminders": [
+          "Survives Execution"
+        ],
+        "firstNightInstructions": "",
+        "otherNightInstructions": "",
+        "flavor": ""
+      }
+    ]
+  }
+}

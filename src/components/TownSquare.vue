@@ -457,9 +457,9 @@ export default {
     justify-content: center;
     span {
       flex-grow: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      min-width: 0;
+      white-space: normal;
+      line-height: 1;
     }
     svg {
       cursor: pointer;

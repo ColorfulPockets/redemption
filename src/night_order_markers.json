@@ -1,0 +1,170 @@
+{
+  "investor": {
+    "first": true,
+    "other": false
+  },
+  "ferrier": {
+    "first": true,
+    "other": false
+  },
+  "detective": {
+    "first": true,
+    "other": false
+  },
+  "waiter": {
+    "first": true,
+    "other": false
+  },
+  "knacker": {
+    "first": true,
+    "other": true
+  },
+  "mystic": {
+    "first": true,
+    "other": true
+  },
+  "assistant": {
+    "first": true,
+    "other": true
+  },
+  "capitalist": {
+    "first": true,
+    "other": true
+  },
+  "snoop": {
+    "first": true,
+    "other": true
+  },
+  "grandparent": {
+    "first": true,
+    "other": false
+  },
+  "swabbie": {
+    "first": true,
+    "other": true
+  },
+  "navigator": {
+    "first": true,
+    "other": false
+  },
+  "accountant": {
+    "first": true,
+    "other": false
+  },
+  "timetraveler": {
+    "first": true,
+    "other": false
+  },
+  "gravedigger": {
+    "first": false,
+    "other": true
+  },
+  "lookout": {
+    "first": false,
+    "other": true
+  },
+  "guard": {
+    "first": false,
+    "other": true
+  },
+  "cleric": {
+    "first": false,
+    "other": true
+  },
+  "alchemist": {
+    "first": false,
+    "other": true
+  },
+  "mindflea": {
+    "first": false,
+    "other": true
+  },
+  "lurker": {
+    "first": false,
+    "other": true
+  },
+  "inventor": {
+    "first": false,
+    "other": true
+  },
+  "inquisitor": {
+    "first": false,
+    "other": true
+  },
+  "scientist": {
+    "first": false,
+    "other": true
+  },
+  "exterminator": {
+    "first": false,
+    "other": true
+  },
+  "bartender": {
+    "first": false,
+    "other": true
+  },
+  "wagerer": {
+    "first": false,
+    "other": true
+  },
+  "hitchhiker": {
+    "first": false,
+    "other": true
+  },
+  "pessimist": {
+    "first": false,
+    "other": true
+  },
+  "automaton": {
+    "first": false,
+    "other": true
+  },
+  "taxidermist": {
+    "first": false,
+    "other": true
+  },
+  "judge": {
+    "first": false,
+    "other": true
+  },
+  "demagogue": {
+    "first": false,
+    "other": true
+  },
+  "necromancer": {
+    "first": false,
+    "other": true
+  },
+  "shellfiend": {
+    "first": false,
+    "other": true
+  },
+  "ursachron": {
+    "first": false,
+    "other": true
+  },
+  "werewolf": {
+    "first": false,
+    "other": true
+  },
+  "proximoth": {
+    "first": false,
+    "other": true
+  },
+  "glory": {
+    "first": false,
+    "other": true
+  },
+  "vengeance": {
+    "first": false,
+    "other": true
+  },
+  "curiosity": {
+    "first": false,
+    "other": true
+  },
+  "awareness": {
+    "first": false,
+    "other": true
+  }
+}

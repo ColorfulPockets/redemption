@@ -5,3 +5,6 @@ tmp
 *.pem
 .DS_Store
 src/assets/icons
+src/assets/generated-redemption/icons/
+src/assets/generated-redemption/parchment.jpg
+run_local_site.sh

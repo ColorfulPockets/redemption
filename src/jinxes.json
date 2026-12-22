@@ -262,7 +262,7 @@
       },
       {
         "id": "magician",
-        "reason": "If the Magician is alive, the Storyteller chooses which Minion babysits Lil' Monsta. "
+        "reason": "If the Magician is alive, the Keeper chooses which Minion babysits Lil' Monsta. "
       },
       {
         "id": "poppygrower",
@@ -388,7 +388,7 @@
       },
       {
         "id": "damsel",
-        "reason": "If a Pit-Hag creates a Damsel, the Storyteller chooses which player it is."
+        "reason": "If a Pit-Hag creates a Damsel, the Keeper chooses which player it is."
       },
       {
         "id": "goon",
@@ -413,39 +413,39 @@
     "jinx": [
       {
         "id": "baron",
-        "reason": "If the Storyteller would gain the Baron ability, up to two players become Outsiders."
+        "reason": "If the Keeper would gain the Baron ability, up to two players become Outsiders."
       },
       {
         "id": "boomdandy",
-        "reason": "If the Storyteller would gain the Boomdandy ability, a player becomes the Boomdandy."
+        "reason": "If the Keeper would gain the Boomdandy ability, a player becomes the Boomdandy."
       },
       {
         "id": "eviltwin",
-        "reason": "If the Storyteller would gain the Evil Twin ability, a player becomes the Evil Twin."
+        "reason": "If the Keeper would gain the Evil Twin ability, a player becomes the Evil Twin."
       },
       {
         "id": "fearmonger",
-        "reason": "If the Storyteller would gain the Fearmonger ability, a Minion gains it, and learns this."
+        "reason": "If the Keeper would gain the Fearmonger ability, a Minion gains it, and learns this."
       },
       {
         "id": "goblin",
-        "reason": "If the Storyteller would gain the Goblin ability, a Minion gains it, and learns this."
+        "reason": "If the Keeper would gain the Goblin ability, a Minion gains it, and learns this."
       },
       {
         "id": "marionette",
-        "reason": "If the Storyteller would gain the Marionette ability, one of the Demon's good neighbors becomes the Marionette."
+        "reason": "If the Keeper would gain the Marionette ability, one of the Demon's good neighbors becomes the Marionette."
       },
       {
         "id": "scarletwoman",
-        "reason": "If the Storyteller would gain the Scarlet Woman ability, a Minion gains it, and learns this."
+        "reason": "If the Keeper would gain the Scarlet Woman ability, a Minion gains it, and learns this."
       },
       {
         "id": "spy",
-        "reason": "If the Storyteller would gain the Spy ability, a Minion gains it, and learns this."
+        "reason": "If the Keeper would gain the Spy ability, a Minion gains it, and learns this."
       },
       {
         "id": "wraith",
-        "reason": "If the Storyteller would gain the Wraith ability, a Minion gains it, and learns this."
+        "reason": "If the Keeper would gain the Wraith ability, a Minion gains it, and learns this."
       }
     ]
   },
@@ -467,7 +467,7 @@
     "jinx": [
       {
         "id": "atheist",
-        "reason": "During a riot, if the Storyteller is nominated, players vote. If they are \"about to die\", the game ends. If not, they nominate again."
+        "reason": "During a riot, if the Keeper is nominated, players vote. If they are \"about to die\", the game ends. If not, they nominate again."
       },
       {
         "id": "banshee",
@@ -554,11 +554,11 @@
       },
       {
         "id": "courtier",
-        "reason": "If the living Summoner has no ability, the Storyteller has the Summoner ability."
+        "reason": "If the living Summoner has no ability, the Keeper has the Summoner ability."
       },
       {
         "id": "engineer",
-        "reason": "If the living Summoner is removed from play, the Storyteller has the Summoner ability."
+        "reason": "If the living Summoner is removed from play, the Keeper has the Summoner ability."
       },
       {
         "id": "hatter",
@@ -582,7 +582,7 @@
       },
       {
         "id": "preacher",
-        "reason": "If the living Summoner has no ability, the Storyteller has the Summoner ability."
+        "reason": "If the living Summoner has no ability, the Keeper has the Summoner ability."
       },
       {
         "id": "pukka",
@@ -599,7 +599,7 @@
     "jinx": [
       {
         "id": "alsaahir",
-        "reason": "The Storyteller doesn't declare the Vizier is in play."
+        "reason": "The Keeper doesn't declare the Vizier is in play."
       },
       {
         "id": "courtier",
@@ -611,7 +611,7 @@
       },
       {
         "id": "investigator",
-        "reason": "The Storyteller doesn't declare the Vizier is in play."
+        "reason": "The Keeper doesn't declare the Vizier is in play."
       },
       {
         "id": "politician",

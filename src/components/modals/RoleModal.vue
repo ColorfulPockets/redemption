@@ -26,16 +26,24 @@
         </h3>
       </li>
     </ul>
-    <ul class="tokens">
-      <li
-        v-for="role in displayedRoles"
-        :class="[role.type, { match: queryMatches(role.name) }]"
-        :key="role.id"
-        @click="setRole(role, getAlignmentIndex(role))"
-      >
-        <Token :role="role" :alignment-index="getAlignmentIndex(role)" />
-      </li>
-    </ul>
+    <div class="role-groups" ref="roleGroups">
+      <template v-for="group in roleRows">
+        <ul
+          class="tokens"
+          v-for="(row, index) in group.rows"
+          :key="group.type + '-' + index"
+        >
+          <li
+            v-for="role in row"
+            :class="[role.type, { match: queryMatches(role.name) }]"
+            :key="role.id"
+            @click="setRole(role, getAlignmentIndex(role))"
+          >
+            <Token :role="role" :alignment-index="getAlignmentIndex(role)" />
+          </li>
+        </ul>
+      </template>
+    </div>
     <div
       class="button-group"
       v-if="playerIndex >= 0 && otherTravellers.size && !session.isSpectator"
@@ -98,6 +106,32 @@ export default {
         return this.availableRoles;
       else return [...this.otherTravellers.values()];
     },
+    roleGroups() {
+      const groups = new Map();
+      this.displayedRoles.forEach((role) => {
+        const type = role.type || "";
+        if (!groups.has(type)) groups.set(type, []);
+        groups.get(type).push(role);
+      });
+      return [...groups].map(([type, roles]) => ({ type, roles }));
+    },
+    roleRows() {
+      return this.roleGroups.map(({ type, roles }) => {
+        const rowCount = this.rolesPerRow
+          ? Math.ceil(roles.length / this.rolesPerRow)
+          : 1;
+        const baseSize = Math.floor(roles.length / rowCount);
+        const extra = roles.length % rowCount;
+        const rows = [];
+        let start = 0;
+        for (let index = 0; index < rowCount; index++) {
+          const size = baseSize + (index < extra ? 1 : 0);
+          rows.push(roles.slice(start, start + size));
+          start += size;
+        }
+        return { type, rows };
+      });
+    },
     ...mapState(["modals", "roles", "session"]),
     ...mapState("players", ["players"]),
     ...mapState(["otherTravellers"]),
@@ -107,9 +141,26 @@ export default {
       tab: "townRoles",
       alignment: "Regular",
       query: "",
+      rolesPerRow: 0,
     };
   },
   methods: {
+    updateRolesPerRow() {
+      const container = this.$refs.roleGroups;
+      const token = container && container.querySelector(".tokens li");
+      if (!token || !container.clientWidth) return;
+      const style = window.getComputedStyle(token);
+      const tokenWidth =
+        parseFloat(style.width) +
+        parseFloat(style.marginLeft) +
+        parseFloat(style.marginRight);
+      if (tokenWidth > 0) {
+        this.rolesPerRow = Math.max(
+          1,
+          Math.floor((container.clientWidth + 0.01) / tokenWidth),
+        );
+      }
+    },
     setRole(role, alignmentIndex) {
       if (this.playerIndex < 0) {
         // assign to bluff slot (index < 0)
@@ -185,9 +236,26 @@ export default {
         this.tab = "townRoles";
         this.alignment = "Regular";
         this.query = "";
-        this.$nextTick(() => this.$refs.searchInput.focus());
+        this.$nextTick(() => {
+          if (!this.isDisplayed || !this.$refs.roleGroups) return;
+          this.$refs.searchInput.focus();
+          this.updateRolesPerRow();
+          this.resizeObserver = new ResizeObserver(this.updateRolesPerRow);
+          this.resizeObserver.observe(this.$refs.roleGroups);
+          window.addEventListener("resize", this.updateRolesPerRow);
+        });
+      } else {
+        if (this.resizeObserver) this.resizeObserver.disconnect();
+        window.removeEventListener("resize", this.updateRolesPerRow);
       }
     },
+    roleGroups() {
+      if (this.isDisplayed) this.$nextTick(this.updateRolesPerRow);
+    },
+  },
+  beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
+    window.removeEventListener("resize", this.updateRolesPerRow);
   },
 };
 </script>
@@ -210,6 +278,10 @@ ul.heading {
   }
 }
 
+.role-groups {
+  width: 100%;
+}
+
 ul.tokens li {
   border-radius: 50%;
   width: 6vw;
@@ -222,23 +294,23 @@ ul.tokens li {
 
   &.townsfolk {
     box-shadow:
-      0 0 10px $townsfolk,
-      0 0 10px #004cff;
+      0 0 16px 3px $token-good-glow,
+      0 0 12px $token-good-glow;
   }
   &.strangers {
     box-shadow:
-      0 0 10px $strangers,
-      0 0 10px $strangers;
+      0 0 16px 3px $token-stranger-glow,
+      0 0 12px $token-stranger-glow;
   }
   &.corrupted {
     box-shadow:
-      0 0 10px $corrupted,
-      0 0 10px $corrupted;
+      0 0 10px $token-corrupted-glow,
+      0 0 10px $token-corrupted-glow;
   }
   &.beasts {
     box-shadow:
-      0 0 10px $beasts,
-      0 0 10px $beasts;
+      0 0 10px $token-beast-glow,
+      0 0 10px $token-beast-glow;
   }
   &.traveller {
     box-shadow:
@@ -262,10 +334,10 @@ input.role-search {
   display: block;
   width: 100%;
   background: transparent;
-  border: solid white;
+  border: solid #333;
   border-width: 0 0 1px 0;
   outline: none;
-  color: white;
+  color: #111;
   font-size: 1em;
   touch-action: none;
 

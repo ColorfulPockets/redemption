@@ -1,30 +1,26 @@
 <template>
   <Modal v-if="isDisplayed" @close="toggleModal('reminder')">
     <h3>Choose a reminder token:</h3>
-    <ul class="reminders">
+    <ul class="reminders" v-if="roleReminders.length">
       <li
-        v-for="reminder in availableReminders"
+        v-for="reminder in roleReminders"
         class="reminder"
         :class="[reminder.role, { match: queryMatches(reminder.name) }]"
         :key="reminder.role + ' ' + reminder.name"
         @click="addReminder(reminder)"
       >
-        <span
-          class="icon"
-          :style="{
-            backgroundImage: `url(${getImage(
-              {
-                id: reminder.role,
-                type: reminder.type,
-                town: reminder.town,
-                image: reminder.image,
-                imageAlt: reminder.imageAlt,
-              },
-              0,
-            )})`,
-          }"
-        ></span>
-        <span class="text">{{ reminder.name }}</span>
+        <ReminderArtwork :reminder="reminder" />
+      </li>
+    </ul>
+    <ul class="reminders generic-reminders">
+      <li
+        v-for="reminder in generalReminders"
+        class="reminder"
+        :class="[reminder.role, { match: queryMatches(reminder.name) }]"
+        :key="reminder.role + ' ' + reminder.name"
+        @click="addReminder(reminder)"
+      >
+        <ReminderArtwork :reminder="reminder" />
       </li>
     </ul>
     <input
@@ -39,6 +35,8 @@
 
 <script>
 import Modal from "./Modal";
+import ReminderArtwork from "../ReminderArtwork";
+import genericReminders from "../../assets/generated-redemption/generic-reminders.json";
 import { mapGetters, mapMutations, mapState } from "vuex";
 
 /**
@@ -47,10 +45,11 @@ import { mapGetters, mapMutations, mapState } from "vuex";
  * @return {function(*): {image: string|string[]|string|*, role: *, name: *, imageAlt: string|*}}
  */
 const mapReminder =
-  ({ id, team, town, image, imageAlt }) =>
+  ({ id, team, type, town, image, imageAlt }) =>
   (name) => ({
     role: id,
     team,
+    type,
     town,
     image,
     imageAlt,
@@ -58,7 +57,7 @@ const mapReminder =
   });
 
 export default {
-  components: { Modal },
+  components: { Modal, ReminderArtwork },
   props: ["playerIndex"],
   computed: {
     availableReminders() {
@@ -130,10 +129,27 @@ export default {
         }
       });
 
+      genericReminders.forEach((name) =>
+        reminders.push({
+          role: name.toLowerCase().replace(/[^a-z0-9]/g, ""),
+          type: "generic",
+          name,
+        }),
+      );
       reminders.push({ imageAlt: "good", name: "Good" });
       reminders.push({ imageAlt: "evil", name: "Evil" });
       reminders.push({ imageAlt: "custom", name: "Custom Note" });
       return reminders;
+    },
+    roleReminders() {
+      return this.availableReminders.filter(
+        (reminder) => reminder.type !== "generic" && reminder.role,
+      );
+    },
+    generalReminders() {
+      return this.availableReminders.filter(
+        (reminder) => reminder.type === "generic" || !reminder.role,
+      );
     },
     isDisplayed() {
       return (
@@ -201,9 +217,14 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.generic-reminders {
+  border-top: 1px solid #88857b;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
 ul.reminders .reminder {
-  background: url("../../assets/placeholders/reminder.svg") center center;
-  background-size: 100%;
+  position: relative;
   width: 14vh;
   height: 14vh;
   max-width: 100px;
@@ -220,29 +241,6 @@ ul.reminders .reminder {
   line-height: 100%;
   transition: transform 500ms ease;
 
-  .icon {
-    position: absolute;
-    top: 0;
-    width: 90%;
-    height: 80%;
-    background-size: 100%;
-    background-position: center center;
-    background-repeat: no-repeat;
-  }
-
-  .text {
-    color: black;
-    font-size: 65%;
-    font-weight: bold;
-    text-align: center;
-    top: 28%;
-    width: 80%;
-    line-height: 1;
-    @media (orientation: portrait) {
-      font-size: 100%;
-    }
-  }
-
   &:hover {
     transform: scale(1.2);
   }
@@ -256,10 +254,10 @@ input.reminder-search {
   display: block;
   width: 100%;
   background: transparent;
-  border: solid white;
+  border: solid #333;
   border-width: 0 0 1px 0;
   outline: none;
-  color: white;
+  color: #111;
   font-size: 1em;
   touch-action: none;
 

@@ -4,6 +4,55 @@ A virtual town square and grimoire for Redemption of Fell Harbor (ROFH).
 
 ## Local Development
 
+Redemption artwork is not included in the public website repository. The
+private companion `redemption-utils` repository tracks the source artwork.
+If you have access, clone it alongside this repository:
+
+```text
+Redemption/
+  redemption/
+  redemption-utils/
+    assets/
+      Parchment.jpg
+      role-icons/
+        Setup.png
+        Drunk.png
+        ... one image per role and Fate ...
+```
+
+The utilities checkout supplies the artwork. If you do not have access to it,
+you will need the utilities and appropriately licensed artwork separately.
+In `redemption-utils/assets/role-icons/`, artwork is named for each role and
+Fate in the workbook. Names are matched case-insensitively after removing
+punctuation and spaces. Required artwork includes `Setup.png`, `Evil Wakes.png`,
+`Beasts Get Bluffs.png`, `Fate.png`, and generic reminder icons named
+`Muddled`, `Drunk`, `Ability Used`, `Marked`, `Died`, and `Resurrected`.
+PNG, JPEG, WebP, and SVG are supported; transparent PNGs are recommended.
+The Fate-card generator requires raster images for Fate artwork.
+
+Generate the site's artwork and supporting data before building. This also
+requires access to the configured workbook and **overwrites** the site's
+generated JSON and artwork; use `--dry-run` first if you have local changes:
+
+```sh
+cd ../redemption-utils
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python setup_website.py --dry-run
+.venv/bin/python setup_website.py
+cd ../redemption
+```
+
+The generated icon SVGs and parchment copy under
+`src/assets/generated-redemption/` are ignored by Git. The JSON files there
+contain configuration rather than artwork and must remain available to the
+build. To refresh only the artwork and configuration from the supplied local
+assets without replacing town and role data, run
+`.venv/bin/python -m website_setup.copy_assets` from the
+`redemption-utils` directory instead. See that repository's README for
+printing requirements and offline workbook options. Generic site placeholders
+and sound effects remain in this repository.
+
 ```sh
 npm install
 npm run serve -- --host localhost --port 8090
@@ -18,7 +67,7 @@ NODE_ENV=development node index.js
 
 ## Town and Role Data
 
-`src/towns.json` contains one entry per town. The Google Sheets utility generates each town from a worksheet, using the worksheet title as its name. Town IDs use the title's initials for multiword names (`Fell Harbor` becomes `fh`) and its normalized name for a single word (`WIP` becomes `wip`). Town records contain `id`, `name`, `author`, `description`, and `roles`. Night order is not stored on towns; it is derived from each role's night instructions and worksheet row order. Tabs without named roles still produce towns, while rows missing required role data are skipped.
+`src/towns.json` contains one entry per town. The Google Sheets utility generates each town from a worksheet, using the worksheet title as its name. Town IDs use the title's initials for multiword names (`Fell Harbor` becomes `fh`) and its normalized name for a single word (`WIP` becomes `wip`). Town records contain `id`, `name`, `author`, `description`, and `roles`. The generated `src/night_order_reference.json` contains the grouped printed night order and Fates; `src/night_order_markers.json` supplies token markers. Tabs without named roles still produce towns, while rows missing required role data are skipped.
 
 `src/roles.json` contains role records. The generator creates a normalized `id` from each role name and includes `name`, `town`, `type`, `ability`, `timing`, `reminders`, `firstNightInstructions`, `otherNightInstructions`, and an empty `flavor` string. `timing` and `reminders` are arrays split on commas. The `Setup` timing marks roles that affect setup. The private utility validates required headers on tabs with named roles before writing either output file.
 
@@ -31,13 +80,18 @@ Spreadsheet role types map to the app's existing categories as follows:
 | Corrupted | `corrupted` |
 | Beast | `beasts` |
 | Visitor | `traveller` |
-| Modifier | `fabled` |
+| Modifier | `modifier` |
 | Legacy | `legacy` |
 | Haunt | `haunt` |
 
 `Legacy` and `Haunt` are included in generated JSON but are not currently loaded into the playable role pool. Generated town records do not include `isOfficial`, `level`, `firstNight`, or `otherNight`.
 
-`src/counts.json` contains player-count composition rows using `townsfolk`, `drunks`, `strangers`, `corrupted`, and `beasts`. A `strangersOrDrunks` value of `1` means exactly one slot is randomly chosen as either a Stranger or a hidden Drunk. Drunk slots receive a Townsfolk role token; only the storyteller sees the `DRUNK` marker. The private counts utility is `populate_counts_json.py` in the sibling `redemption-utils` repository.
+`src/counts.json` contains player-count composition rows using `townsfolk`, `drunks`, `strangers`, `corrupted`, and `beasts`. A Drunk may be a Townsfolk or Stranger. The randomizer assigns a Drunk slot to a Stranger with a 25% chance when available; the Keeper can adjust the selection and mark the player with a Drunk reminder. Paired `0 or 1` spreadsheet counts become one Drunk and zero Strangers by default. The private counts utility is `website_setup/populate_counts_json.py` in the sibling `redemption-utils` repository.
+
+Run `setup_website.py` in the sibling `redemption-utils` repository to update
+the website's generated data and role artwork. Review local changes first:
+the setup replaces generated JSON and artwork. `--dry-run` validates without
+writing files.
 
 ## Role `special` Metadata
 
