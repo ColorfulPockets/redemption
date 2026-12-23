@@ -3,6 +3,10 @@ This is the home of the NodeJS live session backend.
 It allows a Keeper and their player to communicate through
 a Websocket interface with each other.
 
+The isolated [M0 mediasoup authorization proof](./media-prototype/README.md)
+tests the planned spatial audio architecture with synthetic audio. It has its
+own dependencies and is not connected to this relay or the production website.
+
 In order to run it, you need a recent NodeJS version (v12+) and a set
 of SSL Certificate and Key files in order to run the socket through
 a secured connection.

@@ -1,0 +1,22 @@
+{
+  "name": "redemption-media-authorization-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Isolated M0 mediasoup authorization proof; not a production service",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "node --test policy.test.cjs && node verify.cjs",
+    "test:policy": "node --test policy.test.cjs",
+    "test:media": "node verify.cjs"
+  },
+  "dependencies": {
+    "mediasoup": "3.34.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2",
+    "mediasoup-client": "3.29.0",
+    "playwright": "1.57.0"
+  }
+}
