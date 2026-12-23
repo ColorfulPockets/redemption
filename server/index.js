@@ -6,6 +6,36 @@ const WebSocket = require("ws");
 const client = require("prom-client");
 const { SpatialRoom, COMMANDS: spatialCommands } = require("./spatial.cjs");
 const spatialEnabled = process.env.SPATIAL_ENABLED === "1";
+const audioEnabled = process.env.AUDIO_ENABLED === "1";
+if (audioEnabled && !spatialEnabled)
+  throw new Error("AUDIO_ENABLED requires SPATIAL_ENABLED=1");
+const iceServers = audioEnabled
+  ? JSON.parse(process.env.MEDIA_ICE_SERVERS || "[]")
+  : [];
+if (
+  audioEnabled &&
+  (!Array.isArray(iceServers) ||
+    iceServers.some(
+      (entry) =>
+        !entry ||
+        typeof entry !== "object" ||
+        !(
+          typeof entry.urls === "string" ||
+          (Array.isArray(entry.urls) &&
+            entry.urls.length &&
+            entry.urls.every((url) => typeof url === "string"))
+        ),
+    ))
+)
+  throw new Error("MEDIA_ICE_SERVERS must be a JSON array of ICE servers");
+const audioModule = audioEnabled ? require("./audio.cjs") : null;
+const audio = audioEnabled
+  ? audioModule.createAudioService({
+      listenIp: process.env.MEDIA_LISTEN_IP,
+      announcedAddress: process.env.MEDIA_ANNOUNCED_ADDRESS,
+      iceServers,
+    })
+  : null;
 const spatialRooms = new Map();
 const port = Number(process.env.PORT || 8001);
 
@@ -219,6 +249,9 @@ wss.on("connection", function connection(ws, req) {
   ws.counter = 0;
   ws.spatialBudget = 40;
   ws.spatialRateTime = Date.now();
+  ws.audioBudget = 40;
+  ws.audioRateTime = Date.now();
+  ws.audioPending = 0;
   // add channel to list
   if (!channels[ws.channel]) {
     channels[ws.channel] = [];
@@ -229,8 +262,20 @@ wss.on("connection", function connection(ws, req) {
   ws.on("pong", heartbeat);
   if (spatialEnabled) {
     const room = spatialRooms.get(ws.channel);
-    if (room) ws.send(JSON.stringify(["spatialState", room.snapshot()]));
-    ws.on("close", () => spatialRooms.get(ws.channel)?.leave(ws.playerId, ws));
+    if (room)
+      ws.send(JSON.stringify(["spatialState", room.snapshot(ws.playerId)]));
+    ws.on("close", () => {
+      const current = spatialRooms.get(ws.channel);
+      if (!current) return;
+      if (audio) {
+        audio
+          .room(ws.channel, current)
+          .change(() => current.leave(ws.playerId, ws))
+          .catch((error) =>
+            console.error("Audio disconnect cleanup failed", error),
+          );
+      } else current.leave(ws.playerId, ws);
+    });
   }
   // handle message
   ws.on("message", function incoming(data) {
@@ -250,6 +295,84 @@ wss.on("connection", function connection(ws, req) {
     const spatialType = [...spatialCommands].find(
       (command) => JSON.stringify(command.toLowerCase()) === messageType,
     );
+    if (parsed[0].toLowerCase().startsWith("audio")) {
+      const request = parsed[1];
+      const requestId = request?.requestId;
+      const respond = (payload) => {
+        if (ws.readyState === WebSocket.OPEN)
+          ws.send(JSON.stringify(["audioResponse", { requestId, ...payload }]));
+      };
+      if (
+        parsed[0] !== "audioRequest" ||
+        !request ||
+        typeof requestId !== "string" ||
+        requestId.length < 1 ||
+        requestId.length > 128 ||
+        typeof request.method !== "string" ||
+        request.method.length > 64 ||
+        data.length > 32768
+      ) {
+        respond({
+          error: { code: "INVALID_REQUEST", message: "Invalid audio request." },
+        });
+        return;
+      }
+      const now = Date.now();
+      ws.audioBudget = Math.min(
+        40,
+        ws.audioBudget + ((now - ws.audioRateTime) * 20) / 1000,
+      );
+      ws.audioRateTime = now;
+      if (ws.audioBudget < 1) {
+        respond({
+          error: {
+            code: "RATE_LIMIT",
+            message: "Audio request rate exceeded.",
+          },
+        });
+        return;
+      }
+      if (ws.audioPending >= 16) {
+        respond({
+          error: {
+            code: "RATE_LIMIT",
+            message: "Too many audio requests are pending.",
+          },
+        });
+        return;
+      }
+      ws.audioBudget--;
+      const room = spatialRooms.get(ws.channel);
+      if (!audio || !room) {
+        respond({
+          error: {
+            code: "MEDIA_UNAVAILABLE",
+            message: "Audio is unavailable.",
+          },
+        });
+        return;
+      }
+      ws.audioPending++;
+      audio
+        .room(ws.channel, room)
+        .request(ws.playerId, ws, request.method, request.params)
+        .then((result) => respond({ result }))
+        .catch((error) => {
+          const classified = error instanceof audioModule.AudioError;
+          if (!classified)
+            console.error("Audio RPC failed (internal media error).");
+          respond({
+            error: {
+              code: classified ? error.code : "MEDIA_ERROR",
+              message: classified ? error.code : "Media request failed.",
+            },
+          });
+        })
+        .finally(() => {
+          ws.audioPending--;
+        });
+      return;
+    }
     if (spatialType) {
       try {
         if (!spatialEnabled)
@@ -278,22 +401,41 @@ wss.on("connection", function connection(ws, req) {
         const room = spatialRooms.get(ws.channel);
         if (!room)
           throw new Error("Wait for the Keeper to open the spatial room.");
-        switch (command) {
-          case "spatialConfigure":
-            room.configure(ws.playerId, params);
-            break;
-          case "spatialJoin":
-            room.join(ws.playerId, ws);
-            break;
-          case "spatialLeave":
-            room.leave(ws.playerId, ws);
-            break;
-          case "spatialMove":
-            room.move(ws.playerId, ws, params);
-            break;
-          default:
-            throw new Error("Clients cannot publish spatial snapshots.");
-        }
+        const change = () => {
+          switch (command) {
+            case "spatialConfigure":
+              room.configure(ws.playerId, params);
+              break;
+            case "spatialJoin":
+              room.join(ws.playerId, ws);
+              break;
+            case "spatialLeave":
+              room.leave(ws.playerId, ws);
+              break;
+            case "spatialMove":
+              room.move(ws.playerId, ws, params);
+              break;
+            case "spatialWake":
+              room.wake(ws.playerId, ws, params);
+              break;
+            default:
+              throw new Error("Clients cannot publish spatial snapshots.");
+          }
+        };
+        if (audio) {
+          const mediaRoom = audio.room(ws.channel, room);
+          const invalidate =
+            command !== "spatialMove" ||
+            mediaRoom.moveChangesAudio(ws.playerId, params);
+          mediaRoom.change(change, invalidate).catch((error) => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify(["spatialError", error.message]));
+              ws.send(
+                JSON.stringify(["spatialState", room.snapshot(ws.playerId)]),
+              );
+            }
+          });
+        } else change();
       } catch (error) {
         console.warn(
           "Rejected spatial request",
@@ -303,7 +445,8 @@ wss.on("connection", function connection(ws, req) {
         );
         ws.send(JSON.stringify(["spatialError", error.message]));
         const room = spatialRooms.get(ws.channel);
-        if (room) ws.send(JSON.stringify(["spatialState", room.snapshot()]));
+        if (room)
+          ws.send(JSON.stringify(["spatialState", room.snapshot(ws.playerId)]));
       }
       return;
     }
@@ -390,8 +533,11 @@ wss.on("connection", function connection(ws, req) {
         try {
           const dataToPlayer = JSON.parse(data)[1];
           if (
-            Object.values(dataToPlayer).some((message) =>
-              spatialCommands.has(message[0]),
+            Object.values(dataToPlayer).some(
+              (message) =>
+                typeof message?.[0] === "string" &&
+                (spatialCommands.has(message[0]) ||
+                  message[0].toLowerCase().startsWith("audio")),
             )
           ) {
             console.warn("Rejected direct spatial command");
@@ -478,12 +624,15 @@ const spatialInterval = spatialEnabled
         if (peers.length) room.lastActive = Date.now();
         if (!peers.length && Date.now() - room.lastActive > 60 * 60 * 1000) {
           spatialRooms.delete(channel);
+          audio?.delete(channel);
           continue;
         }
         if (!room.dirty) continue;
         room.dirty = false;
-        const message = JSON.stringify(["spatialState", room.snapshot()]);
-        for (const peer of peers) peer.send(message);
+        for (const peer of peers)
+          peer.send(
+            JSON.stringify(["spatialState", room.snapshot(peer.playerId)]),
+          );
       }
     }, 1000 / 15)
   : null;
@@ -492,7 +641,21 @@ const spatialInterval = spatialEnabled
 wss.on("close", function close() {
   clearInterval(interval);
   clearInterval(spatialInterval);
+  audio?.close();
 });
+
+if (audioEnabled && typeof process.once === "function") {
+  const shutdown = () => {
+    clearInterval(interval);
+    clearInterval(spatialInterval);
+    audio.close();
+    for (const socket of wss.clients) socket.terminate();
+    wss.close();
+    if (server.listening) server.close();
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+}
 
 // prod mode with stats API
 if (process.env.NODE_ENV !== "development") {

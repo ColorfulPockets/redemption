@@ -74,6 +74,25 @@ assert.equal(
   sentCount,
   "Players do not rebroadcast Fate snapshots",
 );
+store.state.audio = { available: true };
+session._handleMessage({
+  data: JSON.stringify(["audioResponse", { requestId: "test", result: {} }]),
+});
+assert.equal(updates.at(-1)[0], "audio/setResponse");
+session._handleMessage({
+  data: JSON.stringify(["audioState", { epoch: 1, producers: [] }]),
+});
+assert.equal(updates.at(-1)[0], "audio/setState");
+store.state.audio.available = false;
+const updatesCount = updates.length;
+session._handleMessage({
+  data: JSON.stringify(["audioState", { epoch: 2, producers: [] }]),
+});
+assert.equal(
+  updates.length,
+  updatesCount,
+  "Disabled clients ignore media state",
+);
 
 // Exercise actual relay handlers without binding a shared port.
 let relay;

@@ -24,6 +24,7 @@ async function main() {
       ...process.env,
       NODE_ENV: "development",
       SPATIAL_ENABLED: process.env.TEST_CLASSIC_ONLY === "1" ? "0" : "1",
+      AUDIO_ENABLED: process.env.TEST_AUDIO === "1" ? "1" : "0",
       PORT: String(port),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -87,6 +88,7 @@ async function main() {
     assert.ok(ready, logs);
     browser = await chromium.launch({
       headless: true,
+      ...(process.env.TEST_AUDIO === "1" ? { args: ["--mute-audio"] } : {}),
       ...(process.env.CHROME_EXECUTABLE
         ? { executablePath: process.env.CHROME_EXECUTABLE }
         : {}),
@@ -94,9 +96,58 @@ async function main() {
     const url = `http://127.0.0.1:${preview.address().port}`;
     const createPage = async () => {
       const context = await browser.newContext();
+      if (process.env.TEST_AUDIO === "1") {
+        await context.addInitScript(() => {
+          window.audioTestPeers = [];
+          window.audioTestSources = [];
+          window.audioTestGains = [];
+          const Peer = window.RTCPeerConnection;
+          window.RTCPeerConnection = class extends Peer {
+            constructor(...args) {
+              super(...args);
+              window.audioTestPeers.push(this);
+            }
+          };
+          const Context = window.AudioContext;
+          window.AudioContext = class extends Context {
+            createGain() {
+              const gain = super.createGain();
+              const analyser = this.createAnalyser();
+              analyser.fftSize = 2048;
+              gain.connect(analyser);
+              window.audioTestGains.push({ gain, analyser });
+              return gain;
+            }
+            createMediaStreamSource(stream) {
+              const source = super.createMediaStreamSource(stream);
+              const analyser = this.createAnalyser();
+              analyser.fftSize = 2048;
+              source.connect(analyser);
+              window.audioTestSources.push({ stream, analyser });
+              return source;
+            }
+          };
+          Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+            configurable: true,
+            value: async (constraints) => {
+              if (constraints.video || !constraints.audio)
+                throw new Error("Synthetic test must request audio only.");
+              const context = new Context();
+              await context.resume();
+              const oscillator = context.createOscillator();
+              oscillator.frequency.value = 440;
+              const destination = context.createMediaStreamDestination();
+              oscillator.connect(destination);
+              oscillator.start();
+              return destination.stream;
+            },
+          });
+        });
+      }
       // Only route the production client's socket to this test's isolated relay.
       await context.addInitScript((port) => {
         window.gtag = () => {};
+        window.audioTestMessages = [];
         const Base = window.WebSocket;
         window.WebSocket = class extends Base {
           constructor(url, protocols) {
@@ -104,7 +155,29 @@ async function main() {
             const isRelay = target.port === "8001";
             if (isRelay) target.port = String(port);
             super(target.toString(), protocols);
-            if (isRelay) window.spatialTestSocket = this;
+            this.isAudioTestRelay = isRelay;
+            if (isRelay) {
+              window.spatialTestSocket = this;
+              this.addEventListener("message", (event) => {
+                const message = JSON.parse(event.data);
+                if (
+                  typeof message[0] === "string" &&
+                  message[0].startsWith("audio")
+                )
+                  window.audioTestMessages.push(message);
+              });
+            }
+          }
+          send(data) {
+            if (this.isAudioTestRelay && typeof data === "string") {
+              const message = JSON.parse(data);
+              if (
+                typeof message[0] === "string" &&
+                message[0].startsWith("audio")
+              )
+                window.audioTestMessages.push(message);
+            }
+            return super.send(data);
           }
         };
       }, port);
@@ -239,9 +312,7 @@ async function main() {
     );
     if (process.env.TEST_CLASSIC_ONLY === "1") {
       assert.equal(
-        await host
-          .getByRole("button", { name: "Spatial preview (no audio)" })
-          .count(),
+        await host.getByRole("button", { name: /Spatial preview/ }).count(),
         0,
       );
       assert.equal(await host.locator("#townsquare").isVisible(), true);
@@ -252,9 +323,7 @@ async function main() {
       );
       return;
     }
-    await host
-      .getByRole("button", { name: "Spatial preview (no audio)" })
-      .click();
+    await host.getByRole("button", { name: /Spatial preview/ }).click();
     await host.waitForSelector(".spatial-avatar.own");
     const player = await createPage();
     await player.evaluate(() => {
@@ -283,10 +352,12 @@ async function main() {
           .$store;
       return store.state.players.players[0].id === store.state.session.playerId;
     });
-    await player
-      .getByRole("button", { name: "Spatial preview (no audio)" })
-      .click();
+    await player.getByRole("button", { name: /Spatial preview/ }).click();
     await player.waitForSelector(".spatial-avatar.own");
+    if (process.env.TEST_AUDIO === "1") {
+      const { verifyAudio } = require("./audio-browser.cjs");
+      await verifyAudio({ host, player, createPage });
+    }
     const snapshot = (page) =>
       page.evaluate(() => {
         const { state } =
@@ -416,6 +487,8 @@ async function main() {
           .$store.state.spatial.snapshot.night,
     );
     assert.equal(await player.locator(".spatial-map").count(), 0);
+    if (process.env.TEST_AUDIO === "1")
+      await require("./audio-browser.cjs").verifyNight(player);
     assert.ok(
       (await player.locator(".spatial-room").innerText()).includes("disabled"),
     );
@@ -437,9 +510,7 @@ async function main() {
     await player.getByRole("button", { name: "Logbook", exact: true }).click();
     assert.equal(await player.locator(".spatial-room").count(), 0);
     assert.equal(await player.locator("#townsquare").isVisible(), true);
-    await player
-      .getByRole("button", { name: "Spatial preview (no audio)" })
-      .click();
+    await player.getByRole("button", { name: /Spatial preview/ }).click();
     await player.waitForSelector(".spatial-avatar.own");
     assert.deepEqual((await snapshot(player)).own, nightPosition.own);
     const playerIdentity = (await snapshot(player)).own;
@@ -500,9 +571,26 @@ async function main() {
       "Production UI: Keeper/player movement, seat-claim admission, shortcuts, focus/dialog/night suspension, Logbook return and reconnect passed.",
     );
   } catch (error) {
+    console.error(error);
     console.error({
       errors,
       unexpected: unexpected.map(String),
+      states: await Promise.all(
+        browser?.contexts().flatMap((context) =>
+          context.pages().map((page) =>
+            page.evaluate(() => {
+              const store =
+                document.querySelector("#app-root").__vue_app__.config
+                  .globalProperties.$store;
+              return {
+                spatial: store.state.spatial,
+                audio: store.state.audio,
+                sessionId: store.state.session.sessionId,
+              };
+            }),
+          ),
+        ) || [],
+      ),
       pages: await Promise.all(
         browser
           ?.contexts()
@@ -514,12 +602,16 @@ async function main() {
     });
     throw error;
   } finally {
+    const relayExited = new Promise((resolve) => {
+      if (relay.exitCode !== null || relay.signalCode !== null) resolve();
+      else relay.once("exit", resolve);
+    });
+    relay.kill("SIGTERM");
     await browser?.close();
     await vite?.close();
     preview.closeAllConnections();
     await new Promise((resolve) => preview.close(resolve));
-    relay.kill("SIGTERM");
-    await new Promise((resolve) => relay.once("exit", resolve));
+    await relayExited;
   }
 }
 

@@ -2,27 +2,94 @@
   <section class="spatial-room" aria-label="Spatial room preview">
     <header>
       <h2>Spatial Room</h2>
-      <p>Placeholder map and avatars · No audio</p>
+      <p>
+        {{
+          audioEnabled
+            ? "Placeholder map and avatars"
+            : "Placeholder map and avatars · No audio"
+        }}
+      </p>
       <button @click="join" :disabled="!spatial.connected">Enter room</button>
       <button @click="$store.commit('spatial/setOpen', false)">Logbook</button>
     </header>
     <p v-if="spatial.error" role="alert" class="spatial-error">
       {{ spatial.error }}
     </p>
+    <AudioControls
+      v-if="
+        audioEnabled &&
+        (!snapshot?.night || identity === 'host' || snapshot.awake)
+      "
+      :can-join="
+        Boolean(
+          spatial.connected &&
+          audio.connected &&
+          own &&
+          (!snapshot.night || snapshot.awake),
+        )
+      "
+    />
+    <section
+      v-if="audioEnabled && snapshot?.night && identity === 'host' && own"
+      class="whisper-controls"
+      aria-label="Keeper wake groups"
+    >
+      <h3>Night wake group</h3>
+      <p>Select connected players, then wake them together with you.</p>
+      <label
+        v-for="person in participants.filter((person) => !person.keeper)"
+        :key="person.id"
+      >
+        <input type="checkbox" v-model="selectedWakeIds" :value="person.id" />
+        {{ person.name }}
+        <span v-if="snapshot.wakeGroup.includes(person.id)"> — Awake</span>
+      </label>
+      <button
+        type="button"
+        @click="wake(selectedWakeIds)"
+        :disabled="!selectedWakeIds.length || !spatial.connected"
+      >
+        Wake selected players
+      </button>
+      <button
+        type="button"
+        @click="wake([])"
+        :disabled="!snapshot.wakeGroup.length || !spatial.connected"
+      >
+        Return group to sleep
+      </button>
+      <p role="status">
+        {{
+          snapshot.wakeGroup.length
+            ? "Wake group active. Only this group can hear each other."
+            : "All players are sleeping."
+        }}
+      </p>
+    </section>
     <p role="status" v-if="!spatial.connected">Connecting — movement paused.</p>
     <p role="status" v-else-if="!snapshot">
       Waiting for the spatial-enabled Keeper.
     </p>
-    <p role="status" v-else-if="snapshot.night">
-      Night — spatial movement is disabled. Private wake groups arrive in M3.
+    <p
+      role="status"
+      v-else-if="
+        snapshot.night &&
+        (!audioEnabled || (!snapshot.awake && identity !== 'host'))
+      "
+      class="sleeping-screen"
+    >
+      Night — you are sleeping. Movement is disabled and you cannot hear or
+      speak to other participants. Wait for the Keeper to wake you.
     </p>
     <template v-else>
       <p class="spatial-status" role="status">
         {{ participants.length }}/21 in the room.
         {{
-          own
-            ? "Move with WASD or arrow keys."
-            : "Claim a Logbook seat, then enter the room."
+          snapshot.night
+            ? "Night — movement is disabled. Only the active wake group can hear each other."
+            : own
+              ? "Move with WASD or arrow keys."
+              : "Claim a Logbook seat, then enter the room."
         }}
         <span v-if="paused && own">Movement paused.</span>
       </p>
@@ -40,38 +107,107 @@
         <div class="spatial-circle">
           <span>Central Circle</span>
         </div>
-        <div v-if="own" class="personal-radius" :style="radiusStyle"></div>
         <div
-          v-for="person in participants"
+          v-if="own && !snapshot.night"
+          class="personal-radius"
+          :style="radiusStyle"
+        ></div>
+        <div
+          v-for="person in visibleParticipants"
           :key="person.id"
           class="spatial-avatar"
           :class="{
             own: person.id === identity,
-            nearby: nearby[person.id],
+            nearby: !snapshot.night && nearby[person.id],
             keeper: person.keeper,
+            'whisper-eligible': canInvite(person.id),
           }"
           :style="avatarStyle(person)"
           :aria-label="`${person.name}${person.keeper ? ', Keeper' : ''}${
             person.inCircle ? ', central circle' : ''
-          }`"
+          }${speaking[person.id] ? ', Speaking' : ''}${
+            whispering.includes(person.id) ? ', Whispering' : ''
+          }${canInvite(person.id) ? ', Invite to whisper' : ''}`"
+          :role="canInvite(person.id) ? 'button' : undefined"
+          :tabindex="canInvite(person.id) ? 0 : undefined"
+          @click.stop="inviteAvatar(person.id)"
+          @keydown.enter.stop.prevent="inviteAvatar(person.id)"
+          @keydown.space.stop.prevent="inviteAvatar(person.id)"
         >
           <span class="avatar-placeholder" aria-hidden="true">{{
             person.keeper ? "K" : person.name.slice(0, 1).toUpperCase()
           }}</span>
           <strong>{{ person.name }}</strong>
+          <small v-if="speaking[person.id]" class="audio-badge">Speaking</small>
+          <small v-if="whispering.includes(person.id)" class="audio-badge"
+            >Whispering</small
+          >
           <small>{{
-            person.inCircle
-              ? "In circle"
-              : nearby[person.id]
-                ? "Nearby"
-                : "Distant"
+            snapshot.night
+              ? "Awake"
+              : person.inCircle
+                ? "In circle"
+                : nearby[person.id]
+                  ? "Nearby"
+                  : "Distant"
           }}</small>
         </div>
       </div>
+      <section
+        v-if="audioEnabled && audio.joined && !snapshot.night"
+        class="whisper-controls"
+        aria-label="Whisper controls"
+      >
+        <h3>Whispers</h3>
+        <p v-if="!own?.inCircle">Enter the central circle to whisper.</p>
+        <ul>
+          <li v-for="person in whisperTargets" :key="person.id">
+            {{ person.name }}
+            <button
+              type="button"
+              @click="whisper('whisperInvite', { targetId: person.id })"
+            >
+              Invite {{ person.name }} to whisper
+            </button>
+          </li>
+        </ul>
+        <p v-for="invite in incomingInvites" :key="invite.invitationId">
+          {{ participantName(invite.from) }} invited you to whisper.
+          <button
+            type="button"
+            @click="
+              whisper('whisperAccept', { invitationId: invite.invitationId })
+            "
+          >
+            Accept
+          </button>
+          <button
+            type="button"
+            @click="
+              whisper('whisperDecline', { invitationId: invite.invitationId })
+            "
+          >
+            Decline
+          </button>
+        </p>
+        <p v-for="invite in outgoingInvites" :key="invite.invitationId">
+          Invitation sent to {{ participantName(invite.to) }}.
+        </p>
+        <button
+          v-if="whispering.includes(identity)"
+          type="button"
+          @click="whisper('whisperEnd', {})"
+        >
+          End whisper
+        </button>
+      </section>
       <p class="spatial-hint">
         Click the map to move. Dialogs, menus, voting, lost focus, and night
-        pause movement. Highlighting previews proximity only; no microphone is
-        connected.
+        pause movement.
+        <template v-if="!audioEnabled"
+          >Highlighting previews proximity only; no microphone is
+          connected.</template
+        >
       </p>
     </template>
   </section>
@@ -80,6 +216,7 @@
 <script>
 import { mapState } from "vuex";
 import { WORLD, proximity } from "../spatial/geometry";
+import AudioControls from "./AudioControls";
 
 const directions = {
   w: [0, -1],
@@ -93,6 +230,7 @@ const directions = {
 };
 
 export default {
+  components: { AudioControls },
   data: () => ({
     focused: false,
     keys: new Set(),
@@ -102,6 +240,7 @@ export default {
     lastFrame: 0,
     lastSent: 0,
     sequence: 0,
+    selectedWakeIds: [],
   }),
   computed: {
     ...mapState(["spatial", "session", "modals", "logbook"]),
@@ -114,8 +253,61 @@ export default {
     participants() {
       return this.snapshot?.participants || [];
     },
+    visibleParticipants() {
+      return this.snapshot?.night
+        ? this.participants.filter((person) =>
+            this.snapshot.wakeGroup.includes(person.id),
+          )
+        : this.participants;
+    },
     own() {
       return this.participants.find((person) => person.id === this.identity);
+    },
+    audio() {
+      return this.$store.state.audio;
+    },
+    audioEnabled() {
+      return Boolean(this.audio?.available);
+    },
+    speaking() {
+      if (!this.audioEnabled) return {};
+      return {
+        ...this.audio.speaking,
+        [this.identity]: !this.audio.muted && this.audio.inputLevel > 0.025,
+      };
+    },
+    whispering() {
+      return this.audioEnabled
+        ? this.audio.snapshot?.whispers?.active || []
+        : [];
+    },
+    incomingInvites() {
+      return (this.audio.snapshot?.whispers?.invites || []).filter(
+        (invite) => invite.to === this.identity,
+      );
+    },
+    outgoingInvites() {
+      return (this.audio.snapshot?.whispers?.invites || []).filter(
+        (invite) => invite.from === this.identity,
+      );
+    },
+    whisperTargets() {
+      if (
+        !this.own?.inCircle ||
+        this.snapshot?.night ||
+        this.whispering.includes(this.identity) ||
+        this.incomingInvites.length ||
+        this.outgoingInvites.length
+      )
+        return [];
+      return this.participants.filter(
+        (person) =>
+          person.id !== this.identity &&
+          person.inCircle &&
+          !this.whispering.includes(person.id) &&
+          Math.hypot(person.x - this.own.x, person.y - this.own.y) <=
+            WORLD.entryRadius,
+      );
     },
     paused() {
       return (
@@ -151,6 +343,9 @@ export default {
         });
     },
     snapshot(value, previous) {
+      this.selectedWakeIds = this.selectedWakeIds.filter((id) =>
+        value?.participants.some((person) => person.id === id),
+      );
       if (!previous || value?.epoch !== previous.epoch) {
         this.keys.clear();
         this.sequence = 0;
@@ -173,6 +368,38 @@ export default {
     this.$store.commit("spatial/setOpen", false);
   },
   methods: {
+    wake(playerIds) {
+      this.$store.commit("spatial/setError", "");
+      this.$store.commit("spatial/wake", {
+        epoch: this.snapshot.epoch,
+        playerIds: [...playerIds],
+      });
+    },
+    canInvite(id) {
+      return Boolean(
+        this.audioEnabled &&
+        this.audio.joined &&
+        this.whisperTargets.some((person) => person.id === id),
+      );
+    },
+    inviteAvatar(id) {
+      if (this.canInvite(id)) this.whisper("whisperInvite", { targetId: id });
+    },
+    participantName(id) {
+      return (
+        this.participants.find((person) => person.id === id)?.name ||
+        "A participant"
+      );
+    },
+    async whisper(method, params) {
+      try {
+        await this.$store.dispatch("audio/command", { method, params });
+      } catch (error) {
+        this.$store.commit("audio/update", {
+          error: `Whisper failed: ${error.message}`,
+        });
+      }
+    },
     join() {
       this.$store.commit("spatial/setError", "");
       this.$store.commit("spatial/setOpen", true);
@@ -338,6 +565,14 @@ export default {
   border: 1px dashed #ddd;
   border-radius: 50%;
   pointer-events: none;
+  &.whisper-eligible {
+    pointer-events: auto;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid #e5dbaf;
+      outline-offset: 4px;
+    }
+  }
 }
 .spatial-avatar {
   position: absolute;

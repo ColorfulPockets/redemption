@@ -54,6 +54,7 @@ async function main() {
       "./socket": () => {},
       "./modules/fates": fates,
       "./modules/spatial": { state: () => ({ available: false }) },
+      "./modules/audio": { state: () => ({ available: false }) },
       "./modules/players": players,
       "./modules/session": { state: () => ({ isSpectator: false }) },
       "../towns.json": require("../src/towns.json"),

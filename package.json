@@ -17,11 +17,15 @@
     "@fortawesome/free-solid-svg-icons": "^5.15.1",
     "@fortawesome/vue-fontawesome": "^3.3.3",
     "@vue/compat": "3.5.48",
+    "mediasoup-client": "3.29.0",
     "prom-client": "^13.0.0",
     "sass": "^1.69.5",
     "vue": "3.5.48",
     "vuex": "^4.1.0",
     "ws": "^7.5.16"
+  },
+  "optionalDependencies": {
+    "mediasoup": "3.34.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

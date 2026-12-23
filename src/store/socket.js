@@ -55,6 +55,8 @@ class LiveSession {
     this._socket.onopen = this._onOpen.bind(this);
     this._socket.onclose = (err) => {
       this._store.commit("spatial/setConnected", false);
+      if (this._store.state.audio?.available)
+        this._store.commit("audio/setConnected", false);
       this._socket = null;
       clearInterval(this._pingTimer);
       this._pingTimer = null;
@@ -105,6 +107,8 @@ class LiveSession {
    * @private
    */
   _onOpen() {
+    if (this._store.state.audio?.available)
+      this._store.commit("audio/setConnected", true);
     if (this._store.state.spatial?.available) {
       this._store.commit("spatial/setConnected", true);
       this.configureSpatial();
@@ -151,6 +155,14 @@ class LiveSession {
       console.log("unsupported socket message", data);
     }
     switch (command) {
+      case "audioResponse":
+        if (this._store.state.audio?.available)
+          this._store.commit("audio/setResponse", params);
+        break;
+      case "audioState":
+        if (this._store.state.audio?.available)
+          this._store.commit("audio/setState", params);
+        break;
       case "spatialState":
         if (this._store.state.spatial?.available) {
           this._store.commit("spatial/setSnapshot", params);
@@ -352,6 +364,8 @@ class LiveSession {
     clearTimeout(this._spatialConfigTimer);
     if (this._store.state.spatial?.available)
       this._store.commit("spatial/setConnected", false);
+    if (this._store.state.audio?.available)
+      this._store.commit("audio/setConnected", false);
     this._pings = {};
     this._store.commit("session/setPlayerCount", 0);
     this._store.commit("session/setPing", 0);
@@ -1229,11 +1243,24 @@ export default (store) => {
   store.subscribe(({ type, payload }, state) => {
     if (type.startsWith("players/")) session.scheduleSpatialConfig();
     switch (type) {
+      case "audio/request":
+        if (session._socket?.readyState === 1) {
+          session._send("audioRequest", payload);
+        } else {
+          store.commit("audio/setResponse", {
+            requestId: payload.requestId,
+            error: "Audio connection is unavailable. Reconnect and try again.",
+          });
+        }
+        break;
       case "spatial/setOpen":
         session._send(payload ? "spatialJoin" : "spatialLeave", {});
         break;
       case "spatial/move":
         session._send("spatialMove", payload);
+        break;
+      case "spatial/wake":
+        session._send("spatialWake", payload);
         break;
       case "session/setSessionId":
         if (state.session.sessionId) {

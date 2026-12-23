@@ -12,3 +12,9 @@ for (const file of fs
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
 }
+
+const audio = spawnSync(process.execPath, ["--test", "server/audio.test.cjs"], {
+  stdio: "inherit",
+});
+if (audio.error) throw audio.error;
+if (audio.status !== 0) process.exit(audio.status || 1);

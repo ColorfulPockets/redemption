@@ -6,6 +6,7 @@ const COMMANDS = new Set([
   "spatialJoin",
   "spatialLeave",
   "spatialMove",
+  "spatialWake",
   "spatialState",
   "spatialError",
 ]);
@@ -20,6 +21,7 @@ class SpatialRoom {
     this.epoch = 1;
     this.revision = 0;
     this.night = false;
+    this.wakeGroup = new Set();
     this.roster = new Map();
     this.members = new Map();
     this.positions = new Map();
@@ -68,8 +70,15 @@ class SpatialRoom {
     for (const id of this.positions.keys()) {
       if (id !== "host" && !roster.has(id)) this.positions.delete(id);
     }
+    if (
+      [...this.wakeGroup].some((id) => id !== "host" && !this.members.has(id))
+    ) {
+      this.wakeGroup.clear();
+      this.epoch++;
+    }
     if (params.night !== this.night) {
       this.night = params.night;
+      this.wakeGroup.clear();
       this.epoch++;
       for (const member of this.members.values()) {
         member.lastMove = Date.now();
@@ -114,9 +123,40 @@ class SpatialRoom {
   leave(id, connection) {
     if (this.members.get(id)?.connection === connection) {
       this.members.delete(id);
+      if (this.wakeGroup.has(id)) {
+        if (id === "host") this.wakeGroup.clear();
+        else {
+          this.wakeGroup.delete(id);
+          if (this.wakeGroup.size === 1) this.wakeGroup.clear();
+        }
+        this.epoch++;
+      }
       this.lastActive = Date.now();
       this.dirty = true;
     }
+  }
+
+  wake(id, connection, params) {
+    if (id !== "host" || this.members.get(id)?.connection !== connection)
+      throw new Error("Only the connected Keeper can change wake groups.");
+    if (!this.night)
+      throw new Error("Wake groups are available only at night.");
+    if (
+      !params ||
+      params.epoch !== this.epoch ||
+      !Array.isArray(params.playerIds) ||
+      params.playerIds.length > 20 ||
+      new Set(params.playerIds).size !== params.playerIds.length ||
+      params.playerIds.some(
+        (playerId) => !this.roster.has(playerId) || !this.members.has(playerId),
+      )
+    )
+      throw new Error("Invalid or stale wake group. Select connected players.");
+    this.wakeGroup = new Set(
+      params.playerIds.length ? ["host", ...params.playerIds] : [],
+    );
+    this.epoch++;
+    this.dirty = true;
   }
 
   move(id, connection, params, now = Date.now()) {
@@ -167,19 +207,30 @@ class SpatialRoom {
     this.dirty = true;
   }
 
-  snapshot() {
+  snapshot(viewer = "host") {
+    const awake = !this.night || this.wakeGroup.has(viewer);
     return {
       world: WORLD,
       epoch: this.epoch,
       revision: ++this.revision,
       night: this.night,
+      awake,
+      wakeGroup: viewer === "host" || awake ? [...this.wakeGroup] : [],
       eligibleIds: ["host", ...this.roster.keys()],
-      participants: [...this.members.keys()].map((id) => ({
-        id,
-        name: id === "host" ? "Keeper" : this.roster.get(id),
-        keeper: id === "host",
-        ...this.positions.get(id),
-      })),
+      participants: [...this.members.keys()]
+        .filter(
+          (id) =>
+            !this.night ||
+            viewer === "host" ||
+            id === viewer ||
+            (awake && this.wakeGroup.has(id)),
+        )
+        .map((id) => ({
+          id,
+          name: id === "host" ? "Keeper" : this.roster.get(id),
+          keeper: id === "host",
+          ...this.positions.get(id),
+        })),
     };
   }
 }

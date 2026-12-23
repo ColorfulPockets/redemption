@@ -133,6 +133,90 @@ It also tests hosting with denied clipboard access, Fate selection/cards, and
 bundled artwork. Both spatial and classic production modes are covered;
 `TEST_VITE_DEV=1` runs the same spatial flow through Vite's development compiler.
 
+## Spatial audio (M2, opt-in)
+
+M2 adds audio to the existing spatial preview; it does not yet make the room
+the main view or embed the Logbook. Those game/camera integration changes are
+scheduled separately. Both spatial flags and both audio flags are required:
+
+```sh
+NODE_ENV=development SPATIAL_ENABLED=1 AUDIO_ENABLED=1 node server/index.js
+VUE_APP_SPATIAL_ENABLED=true VUE_APP_AUDIO_ENABLED=true \
+npm run serve -- --host localhost --port 8090
+```
+
+Audio uses mediasoup and Opus, never video or recording. Join explicitly in the
+spatial room, choose a microphone or listen-only mode, and unmute intentionally.
+Outside the central circle, nearby participants hear distance-attenuated audio.
+Non-whispering participants inside the circle hear one another at normal gain.
+Inviting a nearby participant inside the circle to whisper requires acceptance;
+both avatars visibly indicate the whisper. Each whisper's outgoing audio reaches
+only its partner; both partners hear non-whispering central-circle audio at
+-18 dB. On returning to public mode, microphones are muted until explicitly
+unmuted. Invitations and accepted whispers each expire after 30 seconds.
+Night disables ordinary audio and movement. The Keeper can select connected
+players in the preview's **Night wake group** controls, then **Wake selected
+players**. Only that group and the connected Keeper can hear one another,
+regardless of daytime positions. Selected players see the spatial view and
+explicitly join/unmute audio; everyone else sees a sleeping screen.
+**Return group to sleep** ends the group. Replacing a group or returning to day
+mutes microphones before any newly authorized speech; unmute intentionally.
+Player disconnects revoke their wake access. Keeper disconnects or leaving the
+preview put the whole group to sleep; reconnect never restores a wake grant.
+Wake-group state is transient, and sleepers do not receive its participant list.
+
+The trusted relay binds media requests to authenticated spatial membership.
+Client-supplied identities, position claims, producer IDs or subscription
+requests do not grant access. Consumers are closed when authorization changes.
+The media session is transient and not saved in game-state exports.
+On a brief socket reconnect, an already joined participant may rejoin
+listen-only; microphone publication never resumes automatically. To use the
+microphone again, leave audio, choose the microphone mode and rejoin/unmute.
+
+The native mediasoup worker must match the installed version and host
+architecture. Normal installation uses mediasoup's native install step; on an
+Apple Silicon machine running Intel/Rosetta Node, use a matching installed
+ARM64 worker:
+
+```sh
+npm ci --ignore-scripts
+MEDIASOUP_WORKER_BIN="/absolute/path/to/mediasoup-worker" \
+NODE_ENV=development SPATIAL_ENABLED=1 AUDIO_ENABLED=1 node server/index.js
+```
+
+The server package is an optional dependency so a failed native installation
+does not break M1-only use. Enabling audio still requires its JavaScript package
+and a working native worker; missing either produces an explicit media error.
+
+Local microphone access requires `localhost` or a secure origin. Deployment
+requires HTTPS/WSS, reachable media addresses/UDP ports, and tested TURN fallback.
+The relay defaults to loopback media addresses. Set `MEDIA_LISTEN_IP` to the
+server's bind address and `MEDIA_ANNOUNCED_ADDRESS` to its reachable advertised
+address when testing from another device. `MEDIA_ICE_SERVERS` accepts a JSON
+array of standard ICE-server objects (`urls`, optional `username` and
+`credential`) for STUN/TURN; supply deployment secrets through the environment,
+not source files. ICE configuration is delivered only to admitted audio clients.
+Do not expose the development server as a production host. Permission denial,
+autoplay blocking and transport failures must be shown to users; use a headset
+and separate devices for meaningful manual echo/quality tests, rather than
+multiple live microphones on the same computer.
+
+For automatic verification, browser tests substitute synthetic audio, without
+requesting the operator's microphone or camera. Human headset/laptop-speaker,
+Firefox, remote-network and TURN quality checks remain deployment gates.
+
+```sh
+VUE_APP_SPATIAL_ENABLED=true VUE_APP_AUDIO_ENABLED=true npm run build
+MEDIASOUP_WORKER_BIN="/absolute/path/to/mediasoup-worker" \
+TEST_AUDIO=1 \
+CHROME_EXECUTABLE="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+node tests/spatial-ui.cjs
+```
+
+Omit `MEDIASOUP_WORKER_BIN` when the package-installed native worker is usable.
+The test starts and stops its own relay and serves the built site on isolated
+ports; it does not replace a running development server.
+
 ## Town and Role Data
 
 `src/towns.json` contains one entry per town. The Google Sheets utility generates each town from a worksheet, using the worksheet title as its name. Town IDs use the title's initials for multiword names (`Fell Harbor` becomes `fh`) and its normalized name for a single word (`WIP` becomes `wip`). Town records contain `id`, `name`, `author`, `description`, and `roles`. The generated `src/night_order_reference.json` contains the grouped printed night order and Fates; `src/night_order_markers.json` supplies token markers. Tabs without named roles still produce towns, while rows missing required role data are skipped.

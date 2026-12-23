@@ -24,5 +24,6 @@ export default {
       state.error = value;
     },
     move() {},
+    wake() {},
   },
 };

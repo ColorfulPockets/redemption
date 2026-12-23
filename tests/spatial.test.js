@@ -127,6 +127,100 @@ assert.equal(proximity({ x: 0, y: 0 }, { x: 159, y: 0 }), true);
 assert.equal(proximity({ x: 0, y: 0 }, { x: 170, y: 0 }), false);
 assert.equal(proximity({ x: 0, y: 0 }, { x: 170, y: 0 }, true), true);
 assert.equal(proximity({ x: 0, y: 0 }, { x: 180, y: 0 }, true), false);
+const waking = new SpatialRoom(secret);
+waking.configure("host", { players: roster.slice(0, 3), night: true });
+const keeper = {};
+const wakePeers = [{}, {}, {}];
+waking.join("host", keeper);
+identities
+  .slice(0, 3)
+  .forEach((playerId, index) => waking.join(playerId, wakePeers[index]));
+assert.throws(
+  () =>
+    waking.wake(identities[0], wakePeers[0], {
+      epoch: waking.epoch,
+      playerIds: [identities[0]],
+    }),
+  /Keeper/,
+);
+assert.throws(
+  () =>
+    waking.wake(
+      "host",
+      {},
+      { epoch: waking.epoch, playerIds: [identities[0]] },
+    ),
+  /Keeper/,
+);
+for (const playerIds of [[identities[0], identities[0]], ["host"], ["unknown"]])
+  assert.throws(
+    () => waking.wake("host", keeper, { epoch: waking.epoch, playerIds }),
+    /Invalid/,
+  );
+assert.throws(
+  () =>
+    waking.wake("host", keeper, {
+      epoch: waking.epoch - 1,
+      playerIds: [identities[0]],
+    }),
+  /stale/,
+);
+waking.wake("host", keeper, {
+  epoch: waking.epoch,
+  playerIds: identities.slice(0, 2),
+});
+assert.deepEqual([...waking.wakeGroup], ["host", ...identities.slice(0, 2)]);
+assert.equal(waking.snapshot(identities[0]).awake, true);
+assert.equal(waking.snapshot(identities[2]).awake, false);
+assert.deepEqual(waking.snapshot(identities[2]).wakeGroup, []);
+assert.deepEqual(
+  waking.snapshot(identities[2]).participants.map((p) => p.id),
+  [identities[2]],
+);
+assert.deepEqual(
+  waking.snapshot(identities[0]).participants.map((p) => p.id),
+  ["host", ...identities.slice(0, 2)],
+);
+assert.throws(
+  () =>
+    waking.move(identities[0], wakePeers[0], {
+      epoch: waking.epoch,
+      sequence: 1,
+      x: 500,
+      y: 350,
+    }),
+  /night/,
+);
+waking.leave(identities[0], wakePeers[0]);
+waking.join(identities[0], {});
+assert.equal(
+  waking.wakeGroup.has(identities[0]),
+  false,
+  "Reconnect never restores wake authorization",
+);
+waking.leave("host", keeper);
+assert.equal(
+  waking.wakeGroup.size,
+  0,
+  "Keeper disconnect puts every participant to sleep",
+);
+waking.join("host", keeper);
+waking.wake("host", keeper, {
+  epoch: waking.epoch,
+  playerIds: [identities[1]],
+});
+waking.configure("host", { players: roster.slice(0, 1), night: true });
+assert.equal(
+  waking.wakeGroup.size,
+  0,
+  "Removing a selected seat revokes the group",
+);
+waking.configure("host", { players: roster.slice(0, 1), night: false });
+assert.throws(
+  () => waking.wake("host", keeper, { epoch: waking.epoch, playerIds: [] }),
+  /night/,
+);
+
 const limited = new SpatialRoom(secret);
 limited.configure("host", { players: [], night: false });
 const connection = {};

@@ -25,6 +25,9 @@ export default defineConfig(({ mode }) => {
       "process.env.VUE_APP_SPATIAL_ENABLED": JSON.stringify(
         env.VUE_APP_SPATIAL_ENABLED || "false",
       ),
+      "process.env.VUE_APP_AUDIO_ENABLED": JSON.stringify(
+        env.VUE_APP_AUDIO_ENABLED || "false",
+      ),
     },
     build: {
       assetsInlineLimit: 0,

@@ -31,6 +31,7 @@ const modules = {
   "./modules/session": { state: () => ({}) },
   "./modules/fates": { state: () => ({ available: [], selected: "" }) },
   "./modules/spatial": { state: () => ({ available: false }) },
+  "./modules/audio": { state: () => ({ available: false }) },
   "../towns.json": [town],
   "../roles.json": roles,
   "../jinxes.json": [],

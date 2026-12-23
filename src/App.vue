@@ -36,7 +36,11 @@
       class="spatial-toggle"
       @click="$store.commit('spatial/setOpen', true)"
     >
-      Spatial preview (no audio)
+      {{
+        audio.available
+          ? "Spatial preview (audio)"
+          : "Spatial preview (no audio)"
+      }}
     </button>
     <Menu ref="menu"></Menu>
     <TownModal />
@@ -93,7 +97,7 @@ export default {
     Gradients,
   },
   computed: {
-    ...mapState(["town", "logbook", "session", "spatial", "modals"]),
+    ...mapState(["town", "logbook", "session", "spatial", "audio", "modals"]),
     ...mapState("players", ["players"]),
   },
   data() {

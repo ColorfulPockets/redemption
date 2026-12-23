@@ -5,6 +5,7 @@ import players from "./modules/players";
 import session from "./modules/session";
 import fates from "./modules/fates";
 import spatial from "./modules/spatial";
+import audio from "./modules/audio";
 import townJSON from "../towns.json";
 import rolesJSON from "../roles.json";
 import jinxesJSON from "../jinxes.json";
@@ -112,6 +113,7 @@ export default new Vuex.Store({
     session,
     fates,
     spatial,
+    audio,
   },
   state: {
     logbook: {
