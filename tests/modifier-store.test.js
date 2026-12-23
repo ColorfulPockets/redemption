@@ -29,6 +29,7 @@ const modules = {
   "./socket": () => {},
   "./modules/players": { state: () => ({ players: [] }) },
   "./modules/session": { state: () => ({}) },
+  "./modules/fates": { state: () => ({ available: [], selected: "" }) },
   "../towns.json": [town],
   "../roles.json": roles,
   "../jinxes.json": [],

@@ -76,8 +76,14 @@ export default {
 
   .vote-history &,
   .night-reference &,
+  .fate-selection &,
+  .fate-detail &,
   .roles & {
     overflow-y: auto;
+  }
+  .fate-detail & {
+    max-height: 95vh;
+    padding-top: 45px;
   }
 
   .role & {

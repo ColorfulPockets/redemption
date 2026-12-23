@@ -3,7 +3,7 @@
     id="townsquare"
     class="square"
     :class="{
-      public: grimoire.isPublic,
+      public: logbook.isPublic,
       spectator: session.isSpectator,
       vote: session.nomination,
     }"
@@ -67,7 +67,7 @@
             class="night-order first"
             v-if="
               nightOrder.get(role).first &&
-              grimoire.isNightOrder &&
+              logbook.isNightOrder &&
               !session.isSpectator
             "
           >
@@ -80,7 +80,7 @@
             class="night-order other"
             v-if="
               nightOrder.get(role).other &&
-              grimoire.isNightOrder &&
+              logbook.isNightOrder &&
               !session.isSpectator
             "
           >
@@ -115,7 +115,7 @@ export default {
   },
   computed: {
     ...mapGetters({ nightOrder: "players/nightOrder" }),
-    ...mapState(["grimoire", "roles", "session", "bluffs", "npcs"]),
+    ...mapState(["logbook", "roles", "session", "bluffs", "npcs"]),
     ...mapState("players", ["players"]),
   },
   data() {

@@ -26,11 +26,11 @@
       <font-awesome-icon icon="broadcast-tower" />
       {{ session.playerCount }}
     </span>
-    <div class="menu" :class="{ open: grimoire.isMenuOpen }">
+    <div class="menu" :class="{ open: logbook.isMenuOpen }">
       <font-awesome-icon icon="cog" @click="toggleMenu" />
       <ul>
         <li class="tabs" :class="tab">
-          <font-awesome-icon icon="book-open" @click="tab = 'grimoire'" />
+          <font-awesome-icon icon="book-open" @click="tab = 'logbook'" />
           <font-awesome-icon icon="broadcast-tower" @click="tab = 'session'" />
           <font-awesome-icon
             icon="users"
@@ -41,17 +41,17 @@
           <font-awesome-icon icon="question" @click="tab = 'help'" />
         </li>
 
-        <template v-if="tab === 'grimoire'">
-          <!-- Grimoire -->
-          <li class="headline">Grimoire</li>
-          <li @click="toggleGrimoire" v-if="players.length">
-            <template v-if="!grimoire.isPublic">Hide</template>
-            <template v-if="grimoire.isPublic">Show</template>
+        <template v-if="tab === 'logbook'">
+          <!-- Logbook -->
+          <li class="headline">Logbook</li>
+          <li @click="toggleLogbook" v-if="players.length">
+            <template v-if="!logbook.isPublic">Hide</template>
+            <template v-if="logbook.isPublic">Show</template>
             <em>[G]</em>
           </li>
           <li @click="toggleNight" v-if="!session.isSpectator">
-            <template v-if="!grimoire.isNight">Switch to Night</template>
-            <template v-if="grimoire.isNight">Switch to Day</template>
+            <template v-if="!logbook.isNight">Switch to Night</template>
+            <template v-if="logbook.isNight">Switch to Day</template>
             <em>[S]</em>
           </li>
           <li
@@ -63,7 +63,7 @@
               <font-awesome-icon
                 :icon="[
                   'fas',
-                  grimoire.isNightOrder ? 'check-square' : 'square',
+                  logbook.isNightOrder ? 'check-square' : 'square',
                 ]"
               />
             </em>
@@ -72,12 +72,12 @@
             Zoom
             <em>
               <font-awesome-icon
-                @click="setZoom(grimoire.zoom - 1)"
+                @click="setZoom(logbook.zoom - 1)"
                 icon="search-minus"
               />
-              {{ Math.round(100 + grimoire.zoom * 10) }}%
+              {{ Math.round(100 + logbook.zoom * 10) }}%
               <font-awesome-icon
-                @click="setZoom(grimoire.zoom + 1)"
+                @click="setZoom(logbook.zoom + 1)"
                 icon="search-plus"
               />
             </em>
@@ -92,7 +92,7 @@
               ><font-awesome-icon
                 :icon="[
                   'fas',
-                  grimoire.isImageOptIn ? 'check-square' : 'square',
+                  logbook.isImageOptIn ? 'check-square' : 'square',
                 ]"
             /></em>
           </li>
@@ -100,14 +100,14 @@
             Disable Animations
             <em
               ><font-awesome-icon
-                :icon="['fas', grimoire.isStatic ? 'check-square' : 'square']"
+                :icon="['fas', logbook.isStatic ? 'check-square' : 'square']"
             /></em>
           </li>
           <li @click="toggleMuted">
             Mute Sounds
             <em
               ><font-awesome-icon
-                :icon="['fas', grimoire.isMuted ? 'volume-mute' : 'volume-up']"
+                :icon="['fas', logbook.isMuted ? 'volume-mute' : 'volume-up']"
             /></em>
           </li>
         </template>
@@ -219,6 +219,10 @@
             Add NPCs
             <em><font-awesome-icon icon="dragon" /></em>
           </li>
+          <li v-if="!session.isSpectator" @click="toggleModal('fateSelection')">
+            Choose Fates
+            <em><font-awesome-icon icon="random" /></em>
+          </li>
           <li @click="clearRoles" v-if="players.length">
             Clear All
             <em><font-awesome-icon icon="trash-alt" /></em>
@@ -246,7 +250,7 @@
               ><font-awesome-icon
                 :icon="[
                   'fas',
-                  grimoire.isMockAssignmentsAllowed ? 'check-square' : 'square',
+                  logbook.isMockAssignmentsAllowed ? 'check-square' : 'square',
                 ]"
             /></em>
           </li>
@@ -267,12 +271,12 @@ export default {
         !this.npcs.some((npc) => npc.id === "tor")
       );
     },
-    ...mapState(["grimoire", "session", "town", "npcs"]),
+    ...mapState(["logbook", "session", "town", "npcs"]),
     ...mapState("players", ["players"]),
   },
   data() {
     return {
-      tab: "grimoire",
+      tab: "logbook",
     };
   },
   methods: {
@@ -293,6 +297,12 @@ export default {
         this.$store.commit("session/setSpectator", false);
         this.$store.commit("session/setSessionId", sessionId);
         this.copySessionUrl();
+        if (
+          this.$store.getters["fates/selectionSize"] &&
+          this.$store.state.fates.available.length !==
+            this.$store.getters["fates/selectionSize"]
+        )
+          this.$store.commit("toggleModal", "fateSelection");
       }
     },
     copySessionUrl() {
@@ -317,7 +327,7 @@ export default {
     imageOptIn() {
       const popup =
         "Are you sure you want to allow custom images? A malicious script file author might track your IP address this way.";
-      if (this.grimoire.isImageOptIn || confirm(popup)) {
+      if (this.logbook.isImageOptIn || confirm(popup)) {
         this.toggleImageOptIn();
       }
     },
@@ -332,7 +342,7 @@ export default {
       if (sessionId) {
         this.$store.commit("session/clearVoteHistory");
         this.$store.commit("session/setSpectator", true);
-        this.$store.commit("toggleGrimoire", false);
+        this.$store.commit("toggleLogbook", false);
         this.$store.commit("session/setSessionId", sessionId);
       }
     },
@@ -384,7 +394,7 @@ export default {
     },
     toggleNight() {
       this.$store.commit("toggleNight");
-      if (this.grimoire.isNight) {
+      if (this.logbook.isNight) {
         this.$store.commit("session/setMarkedPlayer", -1);
       }
     },
@@ -428,7 +438,7 @@ export default {
       }
     },
     ...mapMutations([
-      "toggleGrimoire",
+      "toggleLogbook",
       "toggleMenu",
       "toggleImageOptIn",
       "toggleMuted",
@@ -579,7 +589,7 @@ export default {
             border-right: 0;
           }
         }
-        &.grimoire .fa-book-open,
+        &.logbook .fa-book-open,
         &.players .fa-users,
         &.settings .fa-tools,
         &.roles .fa-theater-masks,

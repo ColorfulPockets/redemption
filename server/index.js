@@ -204,7 +204,24 @@ wss.on("connection", function connection(ws, req) {
       return;
     }
     const messageType = data.toLocaleLowerCase().substr(1).split(",", 1).pop();
+    const keeperCommands = new Set(['"fates"', '"gs"', '"town"', '"player"']);
+    if (ws.playerId !== "host" && keeperCommands.has(messageType)) {
+      console.warn("Rejected non-Keeper game state update", messageType);
+      return;
+    }
     switch (messageType) {
+      case '"fates"':
+        if (ws.playerId !== "host") {
+          console.warn("Rejected non-Keeper Fate state update");
+          break;
+        }
+        channels[ws.channel].forEach((client) => {
+          if (client !== ws && client.readyState === WebSocket.OPEN) {
+            client.send(data);
+            metrics.messages_outgoing.inc();
+          }
+        });
+        break;
       case '"ping"':
         // ping messages will only be sent host -> all or all -> host
         channels[ws.channel].forEach(function each(client) {
@@ -235,6 +252,15 @@ wss.on("connection", function connection(ws, req) {
         );
         try {
           const dataToPlayer = JSON.parse(data)[1];
+          if (
+            ws.playerId !== "host" &&
+            Object.values(dataToPlayer).some((message) =>
+              keeperCommands.has(JSON.stringify(message[0])),
+            )
+          ) {
+            console.warn("Rejected non-Keeper direct game state update");
+            break;
+          }
           channels[ws.channel].forEach(function each(client) {
             if (
               client !== ws &&

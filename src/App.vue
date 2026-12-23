@@ -5,21 +5,21 @@
     @keyup.space="space"
     tabindex="-1"
     :class="{
-      night: grimoire.isNight,
-      static: grimoire.isStatic,
+      night: logbook.isNight,
+      static: logbook.isStatic,
     }"
     :style="{
-      backgroundImage: grimoire.background
-        ? `url('${grimoire.background}')`
-        : town.background && grimoire.isImageOptIn
+      backgroundImage: logbook.background
+        ? `url('${logbook.background}')`
+        : town.background && logbook.isImageOptIn
           ? `url('${town.background}')`
           : '',
     }"
   >
     <video
       id="background"
-      v-if="grimoire.background && grimoire.background.match(/\.(mp4|webm)$/i)"
-      :src="grimoire.background"
+      v-if="logbook.background && logbook.background.match(/\.(mp4|webm)$/i)"
+      :src="logbook.background"
       autoplay
       loop
     ></video>
@@ -38,6 +38,8 @@
     <NightOrderModal />
     <VoteHistoryModal />
     <GameStateModal />
+    <FateSelectionModal />
+    <FateModal />
     <Gradients />
     <span id="version">v{{ version }}</span>
   </div>
@@ -59,9 +61,13 @@ import NightOrderModal from "./components/modals/NightOrderModal";
 import NpcModal from "@/components/modals/NpcModal";
 import VoteHistoryModal from "@/components/modals/VoteHistoryModal";
 import GameStateModal from "@/components/modals/GameStateModal";
+import FateSelectionModal from "./components/modals/FateSelectionModal";
+import FateModal from "./components/modals/FateModal";
 
 export default {
   components: {
+    FateSelectionModal,
+    FateModal,
     GameStateModal,
     VoteHistoryModal,
     NpcModal,
@@ -77,7 +83,7 @@ export default {
     Gradients,
   },
   computed: {
-    ...mapState(["town", "grimoire", "session"]),
+    ...mapState(["town", "logbook", "session"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -90,7 +96,7 @@ export default {
       if (ctrlKey || metaKey) return;
       switch (key.toLocaleLowerCase()) {
         case "g":
-          this.$store.commit("toggleGrimoire");
+          this.$store.commit("toggleLogbook");
           break;
         case "a":
           this.$refs.menu.addPlayer();

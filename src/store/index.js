@@ -4,6 +4,7 @@ import persistence from "./persistence";
 import socket from "./socket";
 import players from "./modules/players";
 import session from "./modules/session";
+import fates from "./modules/fates";
 import townJSON from "../towns.json";
 import rolesJSON from "../roles.json";
 import jinxesJSON from "../jinxes.json";
@@ -27,7 +28,7 @@ const getRolesByTown = (town = townJSON[0]) => {
 const getNpcs = () => {
   return new Map(
     rolesFormatted
-      .filter((role) => ["modifier", "fate"].includes(role.type))
+      .filter((role) => role.type === "modifier")
       .map((role) => [role.id, role]),
   );
 };
@@ -52,17 +53,17 @@ const getVisitorsNotInTown = (town = townJSON[0]) => {
 
 const set =
   (key) =>
-  ({ grimoire }, val) => {
-    grimoire[key] = val;
+  ({ logbook }, val) => {
+    logbook[key] = val;
   };
 
 const toggle =
   (key) =>
-  ({ grimoire }, val) => {
+  ({ logbook }, val) => {
     if (val === true || val === false) {
-      grimoire[key] = val;
+      logbook[key] = val;
     } else {
-      grimoire[key] = !grimoire[key];
+      logbook[key] = !logbook[key];
     }
   };
 
@@ -109,9 +110,10 @@ export default new Vuex.Store({
   modules: {
     players,
     session,
+    fates,
   },
   state: {
-    grimoire: {
+    logbook: {
       isNight: false,
       isNightOrder: true,
       isPublic: false,
@@ -137,6 +139,8 @@ export default new Vuex.Store({
       role: false,
       roles: false,
       voteHistory: false,
+      fate: false,
+      fateSelection: false,
     },
     town: townJSONbyId.get("fh") || townJSON[0],
     roles: getRolesByTown(),
@@ -180,9 +184,9 @@ export default new Vuex.Store({
       return customRoles;
     },
     getImage:
-      ({ grimoire }) =>
+      ({ logbook }) =>
       (role, alignmentIndex) => {
-        if (role.image && grimoire.isImageOptIn) {
+        if (role.image && logbook.isImageOptIn) {
           if (Array.isArray(role.image)) {
             return role.image[alignmentIndex] || role.image[0];
           }
@@ -214,6 +218,12 @@ export default new Vuex.Store({
     rolesJSONbyId: () => rolesJSONbyId,
   },
   mutations: {
+    setFateSnapshot(state, snapshot) {
+      state.fates.available = [...snapshot.available];
+      state.players.players.forEach((player, index) => {
+        Vue.set(player, "fates", [...snapshot.assignments[index]]);
+      });
+    },
     setZoom: set("zoom"),
     setBackground: set("background"),
     toggleMuted: toggle("isMuted"),
@@ -221,7 +231,7 @@ export default new Vuex.Store({
     toggleNightOrder: toggle("isNightOrder"),
     toggleStatic: toggle("isStatic"),
     toggleMockAssignments: toggle("isMockAssignmentsAllowed"),
-    toggleNight({ grimoire, players, town, session }, val) {
+    toggleNight({ logbook, players, town, session }, val) {
       // Reset the hasResponded var for the next night.
       players.players.map((player) => {
         player.hasResponded = {};
@@ -231,44 +241,44 @@ export default new Vuex.Store({
       // socket. In that case, the value the host has declared takes effect,
       // assuming it is at least a valid boolean.
       if (val === true || val === false) {
-        grimoire.isNight = val;
+        logbook.isNight = val;
       } else {
-        grimoire.isNight = !grimoire.isNight;
+        logbook.isNight = !logbook.isNight;
       }
 
       // Record the length of days and nights if is ST.
       if (!session.isSpectator) {
         return;
       }
-      if (grimoire.isNight) {
-        grimoire.nightNumber++;
-        grimoire.nightStart = new Date();
+      if (logbook.isNight) {
+        logbook.nightNumber++;
+        logbook.nightStart = new Date();
 
-        if (grimoire.nightEnd !== null) {
+        if (logbook.nightEnd !== null) {
           const duration = Math.floor(
-            Math.abs(grimoire.nightStart - grimoire.nightEnd) / 1000,
+            Math.abs(logbook.nightStart - logbook.nightEnd) / 1000,
           );
           gtag("event", "day_end", {
             duration: duration,
             playerCount: players.players.length,
-            nightNumber: grimoire.nightNumber,
+            nightNumber: logbook.nightNumber,
             town: town.name,
           });
         }
-      } else if (grimoire.nightStart !== null) {
-        grimoire.nightEnd = new Date();
+      } else if (logbook.nightStart !== null) {
+        logbook.nightEnd = new Date();
         const duration = Math.floor(
-          Math.abs(grimoire.nightEnd - grimoire.nightStart) / 1000,
+          Math.abs(logbook.nightEnd - logbook.nightStart) / 1000,
         );
         gtag("event", "night_end", {
           duration: duration,
           playerCount: players.players.length,
-          nightNumber: grimoire.nightNumber,
+          nightNumber: logbook.nightNumber,
           town: town.name,
         });
       }
     },
-    toggleGrimoire: toggle("isPublic"),
+    toggleLogbook: toggle("isPublic"),
     toggleImageOptIn: toggle("isImageOptIn"),
     toggleModal({ modals }, name) {
       if (name) {
@@ -415,9 +425,14 @@ export default new Vuex.Store({
       }
     },
     setTown(state, town) {
-      state.grimoire.nightNumber = 0;
-      state.grimoire.nightStart = null;
-      state.grimoire.nightEnd = null;
+      state.fates.available = [];
+      state.fates.selected = "";
+      state.players.players.forEach((player) => {
+        Vue.set(player, "fates", []);
+      });
+      state.logbook.nightNumber = 0;
+      state.logbook.nightStart = null;
+      state.logbook.nightEnd = null;
 
       if (townJSONbyId.has(town.id)) {
         state.town = townJSONbyId.get(town.id);

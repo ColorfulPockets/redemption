@@ -79,7 +79,7 @@ component.$store = { commit: (name, value) => (update = { name, value }) };
 component.setResponded(player, role.id);
 assert.equal(update.name, "players/update");
 assert.equal(update.value.value[role.id], true);
-assert.match(source, /v-show="!grimoire\.isPublic"/);
+assert.match(source, /v-show="!logbook\.isPublic"/);
 const playersSource = fs
   .readFileSync("src/store/modules/players.js", "utf8")
   .replace(/^import .*;$/gm, "")

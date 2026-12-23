@@ -47,7 +47,7 @@
         class="night-order first"
         v-if="
           nightOrder.get(player).first &&
-          grimoire.isNightOrder &&
+          logbook.isNightOrder &&
           !session.isSpectator
         "
       >
@@ -62,7 +62,7 @@
         class="night-order other"
         v-if="
           nightOrder.get(player).other &&
-          grimoire.isNightOrder &&
+          logbook.isNightOrder &&
           !session.isSpectator
         "
       >
@@ -77,12 +77,23 @@
       <Token
         :role="player.role"
         :alignmentIndex="
-          player.role.type === 'traveller' && grimoire.isPublic
+          player.role.type === 'traveller' && logbook.isPublic
             ? 0
             : player.alignmentIndex
         "
         @set-role="$emit('trigger', ['openRoleModal'])"
       />
+      <div class="player-fates" v-if="playerFates.length">
+        <button
+          v-for="fate in playerFates"
+          :key="fate.id"
+          :title="fate.name"
+          @click.stop="viewFate(fate)"
+        >
+          <FateIcon :fate="fate" />
+          <span>{{ fate.name }}</span>
+        </button>
+      </div>
       <!-- Claimed seat icon -->
       <font-awesome-icon
         icon="chair"
@@ -298,12 +309,14 @@
 <script>
 import Token from "./Token";
 import ReminderArtwork from "./ReminderArtwork";
+import FateIcon from "./FateIcon";
 import { mapGetters, mapState } from "vuex";
 
 export default {
   components: {
     Token,
     ReminderArtwork,
+    FateIcon,
   },
   props: {
     player: {
@@ -316,9 +329,14 @@ export default {
   },
   computed: {
     ...mapState("players", ["players"]),
-    ...mapState(["grimoire", "session"]),
+    ...mapState(["logbook", "session"]),
     ...mapGetters({ nightOrder: "players/nightOrder" }),
     ...mapGetters(["getImage"]),
+    playerFates() {
+      return this.$store.getters["fates/deck"].filter((fate) =>
+        (this.player.fates || []).includes(fate.id),
+      );
+    },
     displayedReminders() {
       const reminders = this.player.reminders || [];
       if (
@@ -350,13 +368,13 @@ export default {
     zoom: function () {
       const unit = window.innerWidth > window.innerHeight ? "vh" : "vw";
       if (this.players.length < 7) {
-        return { width: 18 + this.grimoire.zoom + unit };
+        return { width: 18 + this.logbook.zoom + unit };
       } else if (this.players.length <= 10) {
-        return { width: 16 + this.grimoire.zoom + unit };
+        return { width: 16 + this.logbook.zoom + unit };
       } else if (this.players.length <= 15) {
-        return { width: 14 + this.grimoire.zoom + unit };
+        return { width: 14 + this.logbook.zoom + unit };
       } else {
-        return { width: 12 + this.grimoire.zoom + unit };
+        return { width: 12 + this.logbook.zoom + unit };
       }
     },
   },
@@ -367,6 +385,10 @@ export default {
     };
   },
   methods: {
+    viewFate(fate) {
+      this.$store.commit("fates/select", fate.id);
+      this.$store.commit("toggleModal", "fate");
+    },
     formatNightReminder(text) {
       return text
         .replace(/\*(.*?)\*/g, "<b>$1</b>")
@@ -396,7 +418,7 @@ export default {
       }
     },
     toggleStatus() {
-      if (this.grimoire.isPublic) {
+      if (this.logbook.isPublic) {
         if (!this.player.isDead) {
           this.updatePlayer("isDead", true);
           if (this.player.isMarked) {
@@ -518,6 +540,25 @@ export default {
 </script>
 
 <style lang="scss">
+.player-fates {
+  position: absolute;
+  left: 105%;
+  top: 10%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  button {
+    width: clamp(35px, 4vw, 65px);
+    background: #b9b6ac;
+    border: 1px solid #171717;
+    border-radius: 6px;
+    padding: 3px;
+    color: #171717;
+    font-size: 0.5em;
+    cursor: pointer;
+  }
+}
 @import "../vars.scss";
 
 .fold-enter-active,

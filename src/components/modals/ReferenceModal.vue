@@ -46,7 +46,7 @@
               <div class="role">
                 <span
                   class="player"
-                  v-if="!grimoire.isPublic && playersByRole[role.id]"
+                  v-if="!logbook.isPublic && playersByRole[role.id]"
                   >{{ playersByRole[role.id].join(", ") }}</span
                 >
                 <span class="name">{{ role.name }}</span>
@@ -195,7 +195,7 @@ export default {
       "roles",
       "modals",
       "town",
-      "grimoire",
+      "logbook",
       "jinxes",
       "npcs",
       "otherNpcs",

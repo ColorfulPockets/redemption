@@ -17,6 +17,7 @@ const modules = {
   "./socket": () => {},
   "./modules/players": { state: () => ({ players: [] }) },
   "./modules/session": { state: () => ({}) },
+  "./modules/fates": { state: () => ({ available: [], selected: "" }) },
   "../towns.json": [{ id: "tfhg", roles: roles.map((role) => role.id) }],
   "../roles.json": roles,
   "../jinxes.json": [],
@@ -75,7 +76,7 @@ async function main() {
     getImage({ id: "missing", town: "dv" }, 0),
     "fallback:../assets/placeholders/role-icon.svg",
   );
-  store.state.grimoire.isImageOptIn = true;
+  store.state.logbook.isImageOptIn = true;
   assert.equal(
     getImage({ ...roles[0], image: ["custom1", "custom2"] }, 1),
     "custom2",

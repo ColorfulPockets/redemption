@@ -308,7 +308,7 @@
       },
       {
         "id": "spy",
-        "reason": "When the Spy sees the Grimoire, the Demon and Magician's character tokens are removed."
+        "reason": "When the Spy sees the Logbook, the Demon and Magician's character tokens are removed."
       },
       {
         "id": "vizier",
@@ -316,7 +316,7 @@
       },
       {
         "id": "widow",
-        "reason": "When the Widow sees the Grimoire, the Demon and Magician's character tokens are removed."
+        "reason": "When the Widow sees the Logbook, the Demon and Magician's character tokens are removed."
       },
       {
         "id": "wraith",
@@ -541,7 +541,7 @@
       },
       {
         "id": "poppygrower",
-        "reason": "If the Poppy Grower has their ability, the Spy does not see the Grimoire."
+        "reason": "If the Poppy Grower has their ability, the Spy does not see the Logbook."
       }
     ]
   },
@@ -645,7 +645,7 @@
       },
       {
         "id": "poppygrower",
-        "reason": "If the Poppy Grower has their ability, the Widow does not see the Grimoire."
+        "reason": "If the Poppy Grower has their ability, the Widow does not see the Logbook."
       }
     ]
   },

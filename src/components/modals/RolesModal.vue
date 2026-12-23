@@ -5,6 +5,14 @@
     @close="toggleModal('roles')"
   >
     <h3>Select the roles for {{ nonTravellers }} players:</h3>
+    <button
+      v-if="fateSelectionSize"
+      class="fate-setup"
+      @click="toggleModal('fateSelection')"
+    >
+      {{ availableFates.length }} / {{ fateSelectionSize }} available Fates —
+      choose Fates
+    </button>
     <ul class="tokens" v-for="(typeRoles, type) in roleSelection" :key="type">
       <li
         class="count"
@@ -50,7 +58,7 @@
       <div class="button-group">
         <div
           class="button"
-          v-if="grimoire.isMockAssignmentsAllowed"
+          v-if="logbook.isMockAssignmentsAllowed"
           @click="assignRoles"
           :class="{
             disabled:
@@ -144,9 +152,11 @@ export default {
         roles.some((role) => role.selected && this.isDisabled(role)),
       );
     },
-    ...mapState(["grimoire", "roles", "npcs", "modals"]),
+    ...mapState(["logbook", "roles", "npcs", "modals"]),
     ...mapState("players", ["players"]),
     ...mapGetters({ nonTravellers: "players/nonTravellers" }),
+    ...mapGetters({ fateSelectionSize: "fates/selectionSize" }),
+    ...mapState("fates", { availableFates: "available" }),
   },
   methods: {
     selectRandomRoles() {
@@ -157,6 +167,7 @@ export default {
         (composition.drunks || 0) + (composition.strangersOrDrunks || 0);
       delete composition.drunks;
       delete composition.strangersOrDrunks;
+      delete composition.fatesUsed;
       this.selectionCounts = composition;
 
       Object.entries(ASSIGNMENT_TYPES).forEach(([assignmentType, roleType]) => {
@@ -237,6 +248,10 @@ export default {
       }[type];
     },
     assignRoles() {
+      if (this.availableFates.length !== this.fateSelectionSize) {
+        this.$store.commit("toggleModal", "fateSelection");
+        return;
+      }
       if (
         this.selectedRoles !== this.nonTravellers ||
         !this.selectedRoles ||
@@ -272,6 +287,10 @@ export default {
       this.$store.commit("toggleModal", "roles");
     },
     assignAndSendRoles() {
+      if (this.availableFates.length !== this.fateSelectionSize) {
+        this.$store.commit("toggleModal", "fateSelection");
+        return;
+      }
       if (
         this.selectedRoles !== this.nonTravellers ||
         !this.selectedRoles ||

@@ -1,6 +1,6 @@
 # Redemption of Fell Harbor
 
-A virtual town square and grimoire for Redemption of Fell Harbor (ROFH).
+A virtual town square and logbook for Redemption of Fell Harbor (ROFH).
 
 ## Local Development
 
@@ -65,6 +65,29 @@ cd server
 NODE_ENV=development node index.js
 ```
 
+## Logbook and Fates
+
+The Keeper's token-circle view is called the Logbook. Existing saved view
+preferences are migrated automatically.
+
+Choose three available Fates (or all of them if a town has fewer than three)
+through **Choose Fates**, either manually or with **Choose randomly**. Game
+creation and role assignment provide access to this selection.
+Available Fate icons appear below player counts. Click any Fate to open a
+readable, dynamically styled version of its printed tarot card, or use **Show All**
+to view all chosen available Fates together, including those already assigned.
+The Keeper can
+assign it to a player from that card, or return an assigned Fate to the pool.
+Players can hold multiple Fates, and assignments are visible to everyone.
+
+The `fatesUsed` value in `src/counts.json` limits total assignments, not Fates
+per player. The private utility imports it from the counts workbook, defaulting
+to three when missing. Once the limit is reached, remaining available Fates
+show **Locked**. The rest of the town's Fates appear in **Fate Deck**, collapsed
+by default; they can be inspected but not assigned. Choosing another town
+clears availability and assignments. Fate state is saved locally, included in
+game-state export/import, and synchronized to players joining a live session.
+
 ## Town and Role Data
 
 `src/towns.json` contains one entry per town. The Google Sheets utility generates each town from a worksheet, using the worksheet title as its name. Town IDs use the title's initials for multiword names (`Fell Harbor` becomes `fh`) and its normalized name for a single word (`WIP` becomes `wip`). Town records contain `id`, `name`, `author`, `description`, and `roles`. The generated `src/night_order_reference.json` contains the grouped printed night order and Fates; `src/night_order_markers.json` supplies token markers. Tabs without named roles still produce towns, while rows missing required role data are skipped.
@@ -106,7 +129,7 @@ The site currently interprets only `{"type":"selection","name":"bag-disabled"}`.
 | `selection / good-duplicate` | none | No behavior. |
 | `selection / evil-duplicate` | none | No behavior. |
 | `reveal / replace-character` | none | No behavior. |
-| `signal / grimoire` | `time: night` | No behavior. |
+| `signal / logbook` | `time: night` | No behavior. |
 | `player / open-eyes` | `time: night` | No behavior. |
 | `ability / pointing` | `time`, sometimes `global: corrupted` | No behavior. |
 | `ability / ghost-votes` | `time: day` | No behavior. |

@@ -79,7 +79,7 @@ const players = [
 ];
 const playersByRole = reference.computed.playersByRole.call({ players });
 assert.deepEqual(Array.from(playersByRole.one), ["One", "Two"]);
-assert.match(source, /!grimoire\.isPublic && playersByRole\[role\.id\]/);
+assert.match(source, /!logbook\.isPublic && playersByRole\[role\.id\]/);
 const jinxed = reference.computed.jinxed.call({
   roles,
   jinxes: new Map([["one", new Map([["beast", "Reason"]])]]),

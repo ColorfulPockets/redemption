@@ -1,7 +1,12 @@
 module.exports = (store) => {
+  const legacyLogbookKey = "isGrimoire";
+  if (localStorage.getItem(legacyLogbookKey)) {
+    localStorage.setItem("isLogbook", 1);
+    localStorage.removeItem(legacyLogbookKey);
+  }
   const updatePagetitle = (isPublic) =>
     (document.title = `Redemption of Fell Harbor ${
-      isPublic ? "Town Square" : "Grimoire"
+      isPublic ? "Town Square" : "Logbook"
     }`);
 
   // initialize data
@@ -23,8 +28,8 @@ module.exports = (store) => {
   if (localStorage.getItem("zoom")) {
     store.commit("setZoom", parseFloat(localStorage.getItem("zoom")));
   }
-  if (localStorage.getItem("isGrimoire")) {
-    store.commit("toggleGrimoire", false);
+  if (localStorage.getItem("isLogbook")) {
+    store.commit("toggleLogbook", false);
     updatePagetitle(false);
   }
   if (localStorage.rofhRoles !== undefined) {
@@ -62,6 +67,9 @@ module.exports = (store) => {
       })),
     );
   }
+  if (localStorage.rofhFates) {
+    store.dispatch("fates/restore", JSON.parse(localStorage.rofhFates));
+  }
   /**** Session related data *****/
   if (localStorage.getItem("rofhPlayerId")) {
     store.commit("session/setPlayerId", localStorage.getItem("rofhPlayerId"));
@@ -82,14 +90,31 @@ module.exports = (store) => {
 
   // listen to mutations
   store.subscribe(({ type, payload }, state) => {
+    if (
+      type === "fates/setAvailable" ||
+      type === "fates/reset" ||
+      type === "setFateSnapshot" ||
+      type === "setTown" ||
+      type.startsWith("players/")
+    ) {
+      localStorage.setItem(
+        "rofhFates",
+        JSON.stringify({
+          available: state.fates.available,
+          assignments: state.players.players.map(
+            (player) => player.fates || [],
+          ),
+        }),
+      );
+    }
     switch (type) {
-      case "toggleGrimoire":
-        if (!state.grimoire.isPublic) {
-          localStorage.setItem("isGrimoire", 1);
+      case "toggleLogbook":
+        if (!state.logbook.isPublic) {
+          localStorage.setItem("isLogbook", 1);
         } else {
-          localStorage.removeItem("isGrimoire");
+          localStorage.removeItem("isLogbook");
         }
-        updatePagetitle(state.grimoire.isPublic);
+        updatePagetitle(state.logbook.isPublic);
         break;
       case "setBackground":
         if (payload) {
@@ -99,28 +124,28 @@ module.exports = (store) => {
         }
         break;
       case "toggleMuted":
-        if (state.grimoire.isMuted) {
+        if (state.logbook.isMuted) {
           localStorage.setItem("muted", 1);
         } else {
           localStorage.removeItem("muted");
         }
         break;
       case "toggleStatic":
-        if (state.grimoire.isStatic) {
+        if (state.logbook.isStatic) {
           localStorage.setItem("static", 1);
         } else {
           localStorage.removeItem("static");
         }
         break;
       case "toggleMockAssignments":
-        if (state.grimoire.isMockAssignmentsAllowed) {
+        if (state.logbook.isMockAssignmentsAllowed) {
           localStorage.setItem("mockAssignments", 1);
         } else {
           localStorage.removeItem("mockAssignments");
         }
         break;
       case "toggleImageOptIn":
-        if (state.grimoire.isImageOptIn) {
+        if (state.logbook.isImageOptIn) {
           localStorage.setItem("imageOptIn", 1);
         } else {
           localStorage.removeItem("imageOptIn");

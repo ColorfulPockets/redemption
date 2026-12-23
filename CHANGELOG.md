@@ -25,11 +25,11 @@
 ### Version 2.22.3
 - Fixed Game State Modal not opening with custom scripts selected
 - Fixed loading scripts sequentially with the same homebrew character(s) in them causing an error
-- Fixed custom reminders behaving like regular reminders on the grimoire
+- Fixed custom reminders behaving like regular reminders on the logbook
 
 ### Version 2.22.2
 - Added Knaves and God of Ug
-- Made the app default to the "Grimoire" view instead of the "Town Square" view when first opened
+- Made the app default to the "Logbook" view instead of the "Town Square" view when first opened
 - Implemented official "generic" character icons
 - Fixed Bootlegger not automatically being added when a homebrew NPC is the only homebrew on script
 - Fixed empty bluffs not being saved to state when all players are cleared
@@ -82,7 +82,7 @@
 - Converted all logic using the term "Fabled" in the backend to "NPC"
 - Moved Fabled & Loric into the main nightsheet.json
 - Made characters automatically send to players when they are distributed, unless there is a Gardener or Tor in play
-- Added a "Mock Assignments" feature that can be enabled from the help tab, allowing STs to preview their selected tokens on the grimoire, if they find that helps them verify the setup
+- Added a "Mock Assignments" feature that can be enabled from the help tab, allowing STs to preview their selected tokens on the logbook, if they find that helps them verify the setup
 - Added Minion & Demon info icons locally due to changes in the icon repository
 - Made it so a Djinn automatically enters play if a script is loaded with jinxes on it
 - Made it so a Bootlegger automatically enters play if a script is loaded with a Bootlegger rule or homebrew characters on it
@@ -246,7 +246,7 @@
 ---
 
 ### Version 2.16.2
-- fixed issue regarding the grimoire being clipped on mobile devices ([#11](https://github.com/nicholas-eden/townsquare/issues/11))
+- fixed issue regarding the logbook being clipped on mobile devices ([#11](https://github.com/nicholas-eden/townsquare/issues/11))
 - fixed issue with demon head image in center being clipped on mobile devices
 - increased text sizes on mobile devices
 - adjusted windows on mobile to be more mobile friendly
@@ -321,7 +321,7 @@ Updated character night order to be consistent with script tool
 
 ### Version 2.11.0
 - new design for character reference sheet
-- automatically switch to grimoire view when joining a session through a link
+- automatically switch to logbook view when joining a session through a link
 - fixed demon bluffs showing on public town square
 - fixed a bug that prevented connecting to a session when previously being connected and joining through a link
 
@@ -426,7 +426,7 @@ Updated character night order to be consistent with script tool
 
 ## Version 2.1.0
 - reduced countdown volume by 10db
-- added a mute toggle to the Grimoire menu (currently only silences the countdown)
+- added a mute toggle to the Logbook menu (currently only silences the countdown)
 - pressing [J] while in a session will now leave the session
 - always show reminder add button when on a mobile device that doesn't support hovering
 - removed screenshot feature as it is no longer useful
@@ -468,7 +468,7 @@ Updated character night order to be consistent with script tool
 - Visible "night phase" that can be toggled by the Storyteller
 - Voting history added with nomination and vote results
 - Optional, audible voting countdown added (featuring an actual clock tower bell!)
-- Fabled show up on the Night Order sheet and affect Grimoire night order counters
+- Fabled show up on the Night Order sheet and affect Logbook night order counters
 - Current game state can now be easily exported and imported in the form of a JSON text code
 - Voting can be paused and sped up / slowed down in 0.5 second increments by the Storyteller
 - Voting terminology changed to "Hand UP" / "Hand DOWN" and iconography updated

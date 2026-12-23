@@ -36,7 +36,7 @@
                     class="entry-player"
                     v-for="(player, playerIndex) in role.players"
                     :key="playerIndex"
-                    v-show="!grimoire.isPublic"
+                    v-show="!logbook.isPublic"
                     :class="{ dead: player.isDead }"
                   >
                     <button
@@ -166,7 +166,7 @@ export default {
       "otherNpcs",
       "modals",
       "town",
-      "grimoire",
+      "logbook",
       "session",
       "npcs",
     ]),

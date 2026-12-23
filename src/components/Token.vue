@@ -84,7 +84,7 @@ export default {
       return lines;
     },
     ...mapGetters(["getImage"]),
-    ...mapState(["grimoire"]),
+    ...mapState(["logbook"]),
   },
   data() {
     return {};

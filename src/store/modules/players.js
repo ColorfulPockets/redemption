@@ -14,6 +14,7 @@ const NEWPLAYER = {
   isDead: false,
   handRaised: false,
   pronouns: "",
+  fates: [],
 };
 
 const state = () => ({
@@ -113,7 +114,10 @@ const mutations = {
     state.players = [];
   },
   set(state, players = []) {
-    state.players = players;
+    state.players = players.map((player) => ({
+      ...player,
+      fates: [...(player.fates || [])],
+    }));
   },
   /**
   The update mutation also has a property for isFromSockets
@@ -136,6 +140,7 @@ const mutations = {
   add(state, name) {
     state.players.push({
       ...NEWPLAYER,
+      fates: [],
       name,
     });
   },

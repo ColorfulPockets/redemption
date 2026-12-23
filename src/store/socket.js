@@ -139,6 +139,9 @@ class LiveSession {
       case "npcs":
         this._updateNpcs(params);
         break;
+      case "fates":
+        if (this._isSpectator) this._store.dispatch("fates/restore", params);
+        break;
       case "gs":
         this._updateGamestate(params);
         break;
@@ -339,13 +342,15 @@ class LiveSession {
       this._sendDirect(playerId, "gs", {
         gamestate: this._gamestate,
         isLightweight,
+        fates: this.fateSnapshot(),
       });
     } else {
-      const { session, grimoire, npcs } = this._store.state;
+      const { session, logbook, npcs } = this._store.state;
       this.sendTown(playerId);
       this._sendDirect(playerId, "gs", {
         gamestate: this._gamestate,
-        isNight: grimoire.isNight,
+        fates: this.fateSnapshot(),
+        isNight: logbook.isNight,
         allowSelfNaming: session.allowSelfNaming,
         isVoteHistoryAllowed: session.isVoteHistoryAllowed,
         isVoteWatchingAllowed: session.isVoteWatchingAllowed,
@@ -381,6 +386,7 @@ class LiveSession {
       isVoteInProgress,
       markedPlayer,
       npcs,
+      fates,
     } = data;
     const players = this._store.state.players.players;
     // adjust number of players
@@ -433,6 +439,7 @@ class LiveSession {
         });
       }
     });
+    if (fates) this._store.dispatch("fates/restore", fates);
     if (!isLightweight) {
       this._store.commit("toggleNight", !!isNight);
       this._store.commit("session/setAllowSelfNaming", allowSelfNaming);
@@ -456,11 +463,24 @@ class LiveSession {
   }
 
   /**
-   * Publish a grimoire clear event. ST only
+   * Publish a logbook clear event. ST only
    */
   sendClear() {
     if (this._isSpectator) return;
     this._send("clear");
+  }
+
+  fateSnapshot() {
+    return {
+      available: this._store.state.fates.available,
+      assignments: this._store.state.players.players.map(
+        (player) => player.fates || [],
+      ),
+    };
+  }
+
+  sendFates() {
+    if (!this._isSpectator) this._send("fates", this.fateSnapshot());
   }
 
   /**
@@ -548,7 +568,8 @@ class LiveSession {
       property === "reminders" ||
       property === "hasResponded" ||
       property === "alignmentIndex" ||
-      property === "isDrunk"
+      property === "isDrunk" ||
+      property === "fates"
     )
       return;
     const index = this._store.state.players.players.indexOf(player);
@@ -580,6 +601,12 @@ class LiveSession {
    */
   _updatePlayer({ index, property, value }) {
     if (!this._isSpectator) return;
+    if (property === "fates") {
+      console.error(
+        "Fate assignments must arrive as an authorized Fate snapshot.",
+      );
+      return;
+    }
     const player = this._store.state.players.players[index];
     if (!player) return;
     // special case where a player stops being a traveller
@@ -602,7 +629,7 @@ class LiveSession {
           role.type !== "traveller"
         ) {
           this._store.dispatch("players/clearRoles");
-          if (!this._store.state.grimoire.isMuted) {
+          if (!this._store.state.logbook.isMuted) {
             this._notify.currentTime = 0;
             this._notify.play().catch((err) => {
               console.warn("Audio play prevented by browser policy - ", err);
@@ -942,7 +969,7 @@ class LiveSession {
    */
   setIsNight() {
     if (this._isSpectator) return;
-    this._send("isNight", this._store.state.grimoire.isNight);
+    this._send("isNight", this._store.state.logbook.isNight);
   }
 
   /**
@@ -1181,6 +1208,12 @@ export default (store) => {
         break;
       case "setTown":
         session.sendTown();
+        session.sendFates();
+        break;
+      case "fates/setAvailable":
+      case "fates/reset":
+      case "setFateSnapshot":
+        session.sendFates();
         break;
       case "setNpcs":
         session.sendNpcs();
@@ -1203,7 +1236,9 @@ export default (store) => {
         session.sendGamestate("", true);
         break;
       case "players/update":
-        if (payload.property === "handRaised") {
+        if (payload.property === "fates") {
+          session.sendFates();
+        } else if (payload.property === "handRaised") {
           session.sendHandRaised(payload);
         } else if (payload.property === "pronouns") {
           session.sendPlayerPronouns(payload);
@@ -1221,6 +1256,6 @@ export default (store) => {
   if (sessionId) {
     store.commit("session/setSpectator", true);
     store.commit("session/setSessionId", sessionId);
-    store.commit("toggleGrimoire", false);
+    store.commit("toggleLogbook", false);
   }
 };

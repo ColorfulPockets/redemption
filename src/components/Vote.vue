@@ -135,9 +135,9 @@
         <span>1</span>
         <span>GO</span>
         <audio
-          :autoplay="!grimoire.isMuted"
+          :autoplay="!logbook.isMuted"
           src="../assets/sounds/countdown.mp3"
-          :muted="grimoire.isMuted"
+          :muted="logbook.isMuted"
         ></audio>
       </div>
     </transition>
@@ -150,7 +150,7 @@ import { mapGetters, mapState } from "vuex";
 export default {
   computed: {
     ...mapState("players", ["players"]),
-    ...mapState(["session", "grimoire"]),
+    ...mapState(["session", "logbook"]),
     ...mapGetters({ alive: "players/alive" }),
     nominator: function () {
       return this.players[this.session.nomination[0]];

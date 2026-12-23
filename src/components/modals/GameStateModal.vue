@@ -54,6 +54,10 @@ export default {
       }
 
       return JSON.stringify({
+        fates: {
+          available: this.fates.available,
+          assignments: this.players.players.map((player) => player.fates || []),
+        },
         bluffs: this.bluffs.map(({ id }) => id),
         town: this.town.id === "custom" ? this.town : { id: this.town.id },
         roles:
@@ -73,6 +77,7 @@ export default {
       "session",
       "npcs",
       "bluffs",
+      "fates",
     ]),
   },
   data() {
@@ -88,7 +93,7 @@ export default {
       if (this.session.isSpectator) return;
       try {
         const data = JSON.parse(this.input || this.gamestate);
-        const { bluffs, town, roles, npcs, players } = data;
+        const { bluffs, town, roles, npcs, players, fates } = data;
         if (roles) {
           this.$store.commit("setCustomRoles", roles);
         }
@@ -118,6 +123,7 @@ export default {
             "players/set",
             players.map((player) => ({
               ...player,
+              fates: [],
               role:
                 this.$store.state.roles.get(player.role) ||
                 this.$store.getters.rolesJSONbyId.get(player.role) ||
@@ -125,6 +131,7 @@ export default {
             })),
           );
         }
+        if (fates) this.$store.dispatch("fates/restore", fates);
         this.toggleModal("gameState");
       } catch (e) {
         alert("Unable to parse JSON: " + e);

@@ -159,7 +159,7 @@ export default {
       );
     },
     ...mapGetters(["getImage"]),
-    ...mapState(["modals", "grimoire"]),
+    ...mapState(["modals", "logbook"]),
     ...mapState("players", ["players"]),
   },
   data() {

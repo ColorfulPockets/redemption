@@ -5,7 +5,7 @@
       :class="['town-' + town.id]"
       :style="{
         backgroundImage: `url(${
-          town.logo && grimoire.isImageOptIn
+          town.logo && logbook.isImageOptIn
             ? town.logo
             : require('../assets/placeholders/town-art.svg')
         })`,
@@ -64,19 +64,22 @@
           :icon="teams.visitors > 1 ? 'user-friends' : 'user'"
         />
       </span>
-      <span v-if="grimoire.isNight">
+      <span v-if="logbook.isNight">
         Night phase
         <font-awesome-icon :icon="['fas', 'cloud-moon']" />
       </span>
     </li>
+    <li><FatePanel /></li>
   </ul>
 </template>
 
 <script>
 import gameJSON from "./../counts.json";
 import { mapState } from "vuex";
+import FatePanel from "./FatePanel";
 
 export default {
+  components: { FatePanel },
   computed: {
     teams: function () {
       const { players } = this.$store.state.players;
@@ -99,7 +102,7 @@ export default {
           ).length,
       };
     },
-    ...mapState(["town", "grimoire"]),
+    ...mapState(["town", "logbook"]),
     ...mapState("players", ["players"]),
   },
 };
@@ -109,6 +112,8 @@ export default {
 @import "../vars.scss";
 
 .info {
+  z-index: 30;
+  pointer-events: none;
   position: absolute;
   display: flex;
   width: 20%;
@@ -204,6 +209,9 @@ export default {
     background-size: 100% auto;
     position: absolute;
     top: -25%;
+  }
+  .fate-panel {
+    pointer-events: auto;
   }
 }
 </style>

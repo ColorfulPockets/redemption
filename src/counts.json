@@ -4,76 +4,87 @@
     "drunks": 1,
     "strangers": 0,
     "corrupted": 0,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 1
   },
   {
     "townsfolk": 3,
     "drunks": 1,
     "strangers": 1,
     "corrupted": 0,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 1
   },
   {
     "townsfolk": 4,
     "drunks": 1,
     "strangers": 0,
     "corrupted": 1,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 2
   },
   {
     "townsfolk": 4,
     "drunks": 1,
     "strangers": 1,
     "corrupted": 1,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 2
   },
   {
     "townsfolk": 4,
     "drunks": 1,
     "strangers": 2,
     "corrupted": 1,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 2
   },
   {
     "townsfolk": 6,
     "drunks": 1,
     "strangers": 0,
     "corrupted": 2,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 3
   },
   {
     "townsfolk": 6,
     "drunks": 1,
     "strangers": 1,
     "corrupted": 2,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 3
   },
   {
     "townsfolk": 6,
     "drunks": 1,
     "strangers": 2,
     "corrupted": 2,
-    "beasts": 1
+    "beasts": 1,
+    "fatesUsed": 3
   },
   {
     "townsfolk": 9,
     "drunks": 1,
     "strangers": 0,
     "corrupted": 1,
-    "beasts": 2
+    "beasts": 2,
+    "fatesUsed": 3
   },
   {
     "townsfolk": 9,
     "drunks": 1,
     "strangers": 1,
     "corrupted": 1,
-    "beasts": 2
+    "beasts": 2,
+    "fatesUsed": 3
   },
   {
     "townsfolk": 9,
     "drunks": 1,
     "strangers": 2,
     "corrupted": 1,
-    "beasts": 2
+    "beasts": 2,
+    "fatesUsed": 3
   }
 ]

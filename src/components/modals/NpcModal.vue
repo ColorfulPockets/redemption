@@ -26,7 +26,7 @@ import Token from "../Token";
 export default {
   components: { Token, Modal },
   computed: {
-    ...mapState(["modals", "npcs", "otherNpcs", "grimoire"]),
+    ...mapState(["modals", "npcs", "otherNpcs", "logbook"]),
     isDisplayed() {
       return this.modals.npc && this.availableRoles.length;
     },
