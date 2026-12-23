@@ -4,6 +4,10 @@ const https = require("https");
 const { URL } = require("url");
 const WebSocket = require("ws");
 const client = require("prom-client");
+const { SpatialRoom, COMMANDS: spatialCommands } = require("./spatial.cjs");
+const spatialEnabled = process.env.SPATIAL_ENABLED === "1";
+const spatialRooms = new Map();
+const port = Number(process.env.PORT || 8001);
 
 // Create a Registry which registers the metrics
 const register = new client.Registry();
@@ -27,7 +31,7 @@ if (process.env.NODE_ENV !== "development") {
 
 const server = https.createServer(options);
 const wss = new WebSocket.Server({
-  ...(process.env.NODE_ENV === "development" ? { port: 8001 } : { server }),
+  ...(process.env.NODE_ENV === "development" ? { port } : { server }),
   verifyClient: (info) =>
     info.origin &&
     !!info.origin.match(
@@ -121,6 +125,38 @@ wss.on("connection", function connection(ws, req) {
     .split("/")
     .map((c) => decodeURIComponent(c));
   ws.channel = ws.channel.toLowerCase();
+  if (spatialEnabled) {
+    const secret = url.searchParams.get("keeperSecret");
+    let room = spatialRooms.get(ws.channel);
+    if (ws.playerId === "host") {
+      if (
+        !secret ||
+        !/^[a-f0-9]{64}$/.test(secret) ||
+        (room && !room.authenticateKeeper(secret))
+      ) {
+        console.warn("Rejected spatial Keeper admission", ws.channel);
+        ws.close(
+          1000,
+          "The spatial server requires this room's Keeper credential.",
+        );
+        return;
+      }
+      if (!room) {
+        room = new SpatialRoom(secret);
+        spatialRooms.set(ws.channel, room);
+      }
+    }
+    if (
+      channels[ws.channel]?.some(
+        (peer) =>
+          peer.playerId === ws.playerId && peer.readyState === WebSocket.OPEN,
+      )
+    ) {
+      console.warn("Rejected duplicate spatial identity", ws.channel);
+      ws.close(1000, "This identity already has a connection to the room.");
+      return;
+    }
+  }
   // check for another host on this channel
   if (
     ws.playerId === "host" &&
@@ -181,6 +217,8 @@ wss.on("connection", function connection(ws, req) {
   ws.isAlive = true;
   ws.pingStart = new Date().getTime();
   ws.counter = 0;
+  ws.spatialBudget = 40;
+  ws.spatialRateTime = Date.now();
   // add channel to list
   if (!channels[ws.channel]) {
     channels[ws.channel] = [];
@@ -189,9 +227,86 @@ wss.on("connection", function connection(ws, req) {
   // start ping pong
   ws.ping(noop);
   ws.on("pong", heartbeat);
+  if (spatialEnabled) {
+    const room = spatialRooms.get(ws.channel);
+    if (room) ws.send(JSON.stringify(["spatialState", room.snapshot()]));
+    ws.on("close", () => spatialRooms.get(ws.channel)?.leave(ws.playerId, ws));
+  }
   // handle message
   ws.on("message", function incoming(data) {
+    data = data.toString();
     metrics.messages_incoming.inc();
+    let parsed;
+    try {
+      parsed = JSON.parse(data);
+      if (!Array.isArray(parsed) || typeof parsed[0] !== "string") {
+        throw new Error("Messages must be command arrays.");
+      }
+    } catch (error) {
+      console.warn("Rejected malformed relay message", error.message);
+      return;
+    }
+    const messageType = JSON.stringify(parsed[0].toLowerCase());
+    const spatialType = [...spatialCommands].find(
+      (command) => JSON.stringify(command.toLowerCase()) === messageType,
+    );
+    if (spatialType) {
+      try {
+        if (!spatialEnabled)
+          throw new Error("Spatial preview is disabled on this server.");
+        const now = Date.now();
+        ws.spatialBudget = Math.min(
+          40,
+          ws.spatialBudget + ((now - ws.spatialRateTime) * 30) / 1000,
+        );
+        ws.spatialRateTime = now;
+        if (ws.spatialBudget < 1) {
+          console.warn(
+            "Disconnected spatial request flood",
+            ws.channel,
+            ws.playerId,
+          );
+          ws.close(1000, "Spatial request rate exceeded.");
+          return;
+        }
+        ws.spatialBudget--;
+        if (data.length > 8192)
+          throw new Error("Spatial message is too large.");
+        const [command, params] = parsed;
+        if (command !== spatialType)
+          throw new Error("Invalid spatial command.");
+        const room = spatialRooms.get(ws.channel);
+        if (!room)
+          throw new Error("Wait for the Keeper to open the spatial room.");
+        switch (command) {
+          case "spatialConfigure":
+            room.configure(ws.playerId, params);
+            break;
+          case "spatialJoin":
+            room.join(ws.playerId, ws);
+            break;
+          case "spatialLeave":
+            room.leave(ws.playerId, ws);
+            break;
+          case "spatialMove":
+            room.move(ws.playerId, ws, params);
+            break;
+          default:
+            throw new Error("Clients cannot publish spatial snapshots.");
+        }
+      } catch (error) {
+        console.warn(
+          "Rejected spatial request",
+          ws.channel,
+          ws.playerId,
+          error.message,
+        );
+        ws.send(JSON.stringify(["spatialError", error.message]));
+        const room = spatialRooms.get(ws.channel);
+        if (room) ws.send(JSON.stringify(["spatialState", room.snapshot()]));
+      }
+      return;
+    }
     // check rate limit (max 5msg/second)
     ws.counter++;
     if (ws.counter > (5 * PING_INTERVAL) / 1000) {
@@ -203,8 +318,30 @@ wss.on("connection", function connection(ws, req) {
       metrics.connection_terminated_spam.inc();
       return;
     }
-    const messageType = data.toLocaleLowerCase().substr(1).split(",", 1).pop();
-    const keeperCommands = new Set(['"fates"', '"gs"', '"town"', '"player"']);
+    const keeperCommands = new Set([
+      '"fates"',
+      '"gs"',
+      '"town"',
+      '"player"',
+      '"isnight"',
+    ]);
+    if (
+      spatialEnabled &&
+      parsed[0] === "claim" &&
+      (ws.playerId === "host" ||
+        !Array.isArray(parsed[1]) ||
+        parsed[1][1] !== ws.playerId ||
+        !ws.playerId?.startsWith("__s_"))
+    ) {
+      console.warn("Rejected impersonated spatial seat claim", ws.channel);
+      ws.send(
+        JSON.stringify([
+          "spatialError",
+          "Seat claims must use your authenticated identity.",
+        ]),
+      );
+      return;
+    }
     if (ws.playerId !== "host" && keeperCommands.has(messageType)) {
       console.warn("Rejected non-Keeper game state update", messageType);
       return;
@@ -252,6 +389,14 @@ wss.on("connection", function connection(ws, req) {
         );
         try {
           const dataToPlayer = JSON.parse(data)[1];
+          if (
+            Object.values(dataToPlayer).some((message) =>
+              spatialCommands.has(message[0]),
+            )
+          ) {
+            console.warn("Rejected direct spatial command");
+            break;
+          }
           if (
             ws.playerId !== "host" &&
             Object.values(dataToPlayer).some((message) =>
@@ -324,15 +469,35 @@ const interval = setInterval(function ping() {
   }
 }, PING_INTERVAL);
 
+const spatialInterval = spatialEnabled
+  ? setInterval(() => {
+      for (const [channel, room] of spatialRooms) {
+        const peers = (channels[channel] || []).filter(
+          (peer) => peer.readyState === WebSocket.OPEN,
+        );
+        if (peers.length) room.lastActive = Date.now();
+        if (!peers.length && Date.now() - room.lastActive > 60 * 60 * 1000) {
+          spatialRooms.delete(channel);
+          continue;
+        }
+        if (!room.dirty) continue;
+        room.dirty = false;
+        const message = JSON.stringify(["spatialState", room.snapshot()]);
+        for (const peer of peers) peer.send(message);
+      }
+    }, 1000 / 15)
+  : null;
+
 // handle server shutdown
 wss.on("close", function close() {
   clearInterval(interval);
+  clearInterval(spatialInterval);
 });
 
 // prod mode with stats API
 if (process.env.NODE_ENV !== "development") {
   console.log("server starting");
-  server.listen(8001);
+  server.listen(port);
   server.on("request", (req, res) => {
     res.setHeader("Content-Type", register.contentType);
     register.metrics().then((out) => res.end(out));

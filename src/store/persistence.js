@@ -1,4 +1,4 @@
-module.exports = (store) => {
+export default (store) => {
   const legacyLogbookKey = "isGrimoire";
   if (localStorage.getItem(legacyLogbookKey)) {
     localStorage.setItem("isLogbook", 1);

@@ -1,0 +1,28 @@
+export default {
+  namespaced: true,
+  state: () => ({
+    available: process.env.VUE_APP_SPATIAL_ENABLED === "true",
+    open: false,
+    connected: false,
+    snapshot: null,
+    error: "",
+  }),
+  mutations: {
+    setOpen(state, value) {
+      state.open = value;
+      state.error = "";
+    },
+    setConnected(state, value) {
+      state.connected = value;
+      if (!value) state.snapshot = null;
+    },
+    setSnapshot(state, value) {
+      if (state.snapshot && value.revision <= state.snapshot.revision) return;
+      state.snapshot = value;
+    },
+    setError(state, value) {
+      state.error = value;
+    },
+    move() {},
+  },
+};

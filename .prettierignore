@@ -5,6 +5,8 @@ node_modules/
 *.*
 !*.css
 !*.js
+!*.cjs
+!*.mjs
 !*.json
 !*.jsx
 !*.md

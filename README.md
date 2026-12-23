@@ -4,59 +4,38 @@ A virtual town square and logbook for Redemption of Fell Harbor (ROFH).
 
 ## Local Development
 
-Redemption artwork is not included in the public website repository. The
-private companion `redemption-utils` repository tracks the source artwork.
-If you have access, clone it alongside this repository:
+Use Node.js 22.12 or newer (Node 24 is used in CI). The website now uses Vite
+and Vue 3's official compatibility build, retaining the existing Vue 2-style
+components and UI while removing the unsupported Vue CLI/Vue 2 dependency
+chain. Vuex 4 and the Vue 3 Font Awesome component are used; the icon component
+runs in Vue 3 mode so its click handlers retain their intended behavior.
+The spatial feature flag and local URLs are unchanged.
 
-```text
-Redemption/
-  redemption/
-  redemption-utils/
-    assets/
-      Parchment.jpg
-      role-icons/
-        Setup.png
-        Drunk.png
-        ... one image per role and Fate ...
-```
-
-The utilities checkout supplies the artwork. If you do not have access to it,
-you will need the utilities and appropriately licensed artwork separately.
-In `redemption-utils/assets/role-icons/`, artwork is named for each role and
-Fate in the workbook. Names are matched case-insensitively after removing
-punctuation and spaces. Required artwork includes `Setup.png`, `Evil Wakes.png`,
-`Beasts Get Bluffs.png`, `Fate.png`, and generic reminder icons named
-`Muddled`, `Drunk`, `Ability Used`, `Marked`, `Died`, and `Resurrected`.
-PNG, JPEG, WebP, and SVG are supported; transparent PNGs are recommended.
-The Fate-card generator requires raster images for Fate artwork.
-
-Generate the site's artwork and supporting data before building. This also
-requires access to the configured workbook and **overwrites** the site's
-generated JSON and artwork; use `--dry-run` first if you have local changes:
+Licensed Redemption artwork is not included in this repository. Generated
+icon SVGs and parchment under `src/assets/generated-redemption/` are ignored
+by Git; supply appropriately licensed assets separately. The JSON files there
+contain configuration rather than artwork and remain available to the build.
+Generic placeholders and sound effects are included.
 
 ```sh
-cd ../redemption-utils
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python setup_website.py --dry-run
-.venv/bin/python setup_website.py
-cd ../redemption
-```
-
-The generated icon SVGs and parchment copy under
-`src/assets/generated-redemption/` are ignored by Git. The JSON files there
-contain configuration rather than artwork and must remain available to the
-build. To refresh only the artwork and configuration from the supplied local
-assets without replacing town and role data, run
-`.venv/bin/python -m website_setup.copy_assets` from the
-`redemption-utils` directory instead. See that repository's README for
-printing requirements and offline workbook options. Generic site placeholders
-and sound effects remain in this repository.
-
-```sh
-npm install
+npm ci
 npm run serve -- --host localhost --port 8090
 ```
+
+The development server refuses to silently switch ports if 8090 is occupied.
+Stop the old server before restarting after dependency updates. Vite serves the
+root `index.html`; unchanged static assets remain in `public/`.
+
+Validation:
+
+```sh
+npm test
+npm run lint-ci
+npm run build
+npm audit
+```
+
+Do not use `npm audit fix --force` to resolve an incompatible dependency chain.
 
 Open <http://localhost:8090/>. The optional live-session backend runs separately on port 8001:
 
@@ -66,6 +45,11 @@ NODE_ENV=development node index.js
 ```
 
 ## Logbook and Fates
+
+Hosting attempts to copy the Player Link automatically. If the browser blocks
+clipboard access (for example, after the session-name prompt in Firefox), a
+prompt displays the link for manual copying. You can retry with **Copy Player
+Link** in the session menu; hosting does not depend on clipboard permission.
 
 The Keeper's token-circle view is called the Logbook. Existing saved view
 preferences are migrated automatically.
@@ -81,18 +65,79 @@ assign it to a player from that card, or return an assigned Fate to the pool.
 Players can hold multiple Fates, and assignments are visible to everyone.
 
 The `fatesUsed` value in `src/counts.json` limits total assignments, not Fates
-per player. The private utility imports it from the counts workbook, defaulting
-to three when missing. Once the limit is reached, remaining available Fates
+per player. It defaults to three when missing. Once the limit is reached, remaining available Fates
 show **Locked**. The rest of the town's Fates appear in **Fate Deck**, collapsed
 by default; they can be inspected but not assigned. Choosing another town
 clears availability and assignments. Fate state is saved locally, included in
 game-state export/import, and synchronized to players joining a live session.
 
+## Spatial room preview (M1, no audio)
+
+The spatial room is opt-in and disabled by default. Run both ends with their
+flags enabled, in separate terminals from the repository root:
+
+```sh
+NODE_ENV=development SPATIAL_ENABLED=1 node server/index.js
+VUE_APP_SPATIAL_ENABLED=true npm run serve -- --host localhost --port 8090
+```
+
+Host or join a live session normally, then choose **Spatial preview (no audio)**.
+Players must claim a Logbook seat to move; unseated spectators can inspect the
+map. Click the map and use WASD or arrows. The Keeper has a separate avatar,
+independent of seat order. The clearly marked placeholder map displays a
+central circle, personal proximity radius, named fixed-size avatars, and
+nearby/distant status. It never requests microphone or camera access.
+
+Movement pauses for dialogs, menus, text inputs/lost focus, voting, disconnects,
+and night. Night hides the map; returning to day restores positions.
+**Logbook** returns to the existing token-circle view. The future continuously
+connected Logbook modal is M4, not part of this preview.
+
+The server validates roster membership, connection identity, sequence/phase,
+map bounds, speed, and a separate movement rate budget. It publishes snapshots
+up to 15 times/second; clients interpolate remote motion. Keeper credentials
+are random and saved locally per room, never included in player links.
+Use the same browser/profile to reconnect as Keeper. Room ownership is pinned
+in server memory until an hour without connected clients; restarting the server
+loses rooms and credentials. This is ephemeral room creation, not an account or
+paid-host authorization system. Use WSS and protect credentials for production;
+do not enable the server flag without deploying the matching frontend.
+
+Tests:
+
+```sh
+node tests/spatial.test.js
+node tests/spatial-relay.test.js
+VUE_APP_SPATIAL_ENABLED=true npm run build
+# Uses the existing isolated M0 package's Playwright dependency:
+npm ci --prefix server/media-prototype
+CHROME_EXECUTABLE="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+node tests/spatial-ui.cjs
+# Exercise development compilation too (does not use dist):
+TEST_VITE_DEV=1 VUE_APP_SPATIAL_ENABLED=true \
+CHROME_EXECUTABLE="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+node tests/spatial-ui.cjs
+# Verify the default-disabled classic view with its own relay:
+npm run build
+TEST_CLASSIC_ONLY=1 \
+CHROME_EXECUTABLE="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+node tests/spatial-ui.cjs
+```
+
+See [the M0 prototype setup](server/media-prototype/README.md) for the native
+worker installation workaround on Intel/Rosetta Node running on Apple Silicon,
+or use its installed Playwright Chromium without `CHROME_EXECUTABLE`.
+The UI test creates its own local relay/preview, redirects only the relay socket
+endpoint to its isolated port, and blocks external analytics/network requests.
+It also tests hosting with denied clipboard access, Fate selection/cards, and
+bundled artwork. Both spatial and classic production modes are covered;
+`TEST_VITE_DEV=1` runs the same spatial flow through Vite's development compiler.
+
 ## Town and Role Data
 
 `src/towns.json` contains one entry per town. The Google Sheets utility generates each town from a worksheet, using the worksheet title as its name. Town IDs use the title's initials for multiword names (`Fell Harbor` becomes `fh`) and its normalized name for a single word (`WIP` becomes `wip`). Town records contain `id`, `name`, `author`, `description`, and `roles`. The generated `src/night_order_reference.json` contains the grouped printed night order and Fates; `src/night_order_markers.json` supplies token markers. Tabs without named roles still produce towns, while rows missing required role data are skipped.
 
-`src/roles.json` contains role records. The generator creates a normalized `id` from each role name and includes `name`, `town`, `type`, `ability`, `timing`, `reminders`, `firstNightInstructions`, `otherNightInstructions`, and an empty `flavor` string. `timing` and `reminders` are arrays split on commas. The `Setup` timing marks roles that affect setup. The private utility validates required headers on tabs with named roles before writing either output file.
+`src/roles.json` contains role records with a normalized `id` from each role name and `name`, `town`, `type`, `ability`, `timing`, `reminders`, `firstNightInstructions`, `otherNightInstructions`, and an empty `flavor` string. `timing` and `reminders` are arrays. The `Setup` timing marks roles that affect setup.
 
 Spreadsheet role types map to the app's existing categories as follows:
 
@@ -109,12 +154,7 @@ Spreadsheet role types map to the app's existing categories as follows:
 
 `Legacy` and `Haunt` are included in generated JSON but are not currently loaded into the playable role pool. Generated town records do not include `isOfficial`, `level`, `firstNight`, or `otherNight`.
 
-`src/counts.json` contains player-count composition rows using `townsfolk`, `drunks`, `strangers`, `corrupted`, and `beasts`. A Drunk may be a Townsfolk or Stranger. The randomizer assigns a Drunk slot to a Stranger with a 25% chance when available; the Keeper can adjust the selection and mark the player with a Drunk reminder. Paired `0 or 1` spreadsheet counts become one Drunk and zero Strangers by default. The private counts utility is `website_setup/populate_counts_json.py` in the sibling `redemption-utils` repository.
-
-Run `setup_website.py` in the sibling `redemption-utils` repository to update
-the website's generated data and role artwork. Review local changes first:
-the setup replaces generated JSON and artwork. `--dry-run` validates without
-writing files.
+`src/counts.json` contains player-count composition rows using `townsfolk`, `drunks`, `strangers`, `corrupted`, and `beasts`. A Drunk may be a Townsfolk or Stranger. The randomizer assigns a Drunk slot to a Stranger with a 25% chance when available; the Keeper can adjust the selection and mark the player with a Drunk reminder. Paired `0 or 1` spreadsheet counts become one Drunk and zero Strangers by default.
 
 ## Role `special` Metadata
 

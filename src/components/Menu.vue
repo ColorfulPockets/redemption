@@ -305,10 +305,20 @@ export default {
           this.$store.commit("toggleModal", "fateSelection");
       }
     },
-    copySessionUrl() {
+    async copySessionUrl() {
       const url = window.location.href.split("#")[0];
       const link = url + "#" + this.session.sessionId;
-      navigator.clipboard.writeText(link);
+      try {
+        if (!navigator.clipboard) {
+          throw new Error("Clipboard access is unavailable");
+        }
+        await navigator.clipboard.writeText(link);
+      } catch (error) {
+        prompt(
+          "Unable to copy the Player Link automatically. Copy it manually:",
+          link,
+        );
+      }
     },
     distributeRoles() {
       if (this.session.isSpectator) return;

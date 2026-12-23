@@ -2,8 +2,6 @@
 
 This is an isolated local feasibility test, **not a production media service**.
 It does not alter the game's UI, relay, or production dependency manifest.
-The approved rules and milestone tracking live in the private utilities repo's
-`design_docs/llm/SPATIAL_VIDEO_CHAT_PLAN.md`.
 
 ## Run
 

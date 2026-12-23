@@ -5,9 +5,7 @@
       :class="['town-' + town.id]"
       :style="{
         backgroundImage: `url(${
-          town.logo && logbook.isImageOptIn
-            ? town.logo
-            : require('../assets/placeholders/town-art.svg')
+          town.logo && logbook.isImageOptIn ? town.logo : townArt
         })`,
       }"
     ></li>
@@ -77,10 +75,12 @@
 import gameJSON from "./../counts.json";
 import { mapState } from "vuex";
 import FatePanel from "./FatePanel";
+import townArt from "../assets/placeholders/town-art.svg";
 
 export default {
   components: { FatePanel },
   computed: {
+    townArt: () => townArt,
     teams: function () {
       const { players } = this.$store.state.players;
       const nonVisitors = this.$store.getters["players/nonTravellers"];

@@ -1,3 +1,5 @@
+import roleNotification from "../assets/sounds/roles-notify.mp3";
+
 class LiveSession {
   constructor(store) {
     this._wss = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
@@ -12,7 +14,8 @@ class LiveSession {
     this._reconnectTimer = null;
     this._players = {}; // map of players connected to a session
     this._pings = {}; // map of player IDs to ping
-    this._notify = new Audio(require("@/assets/sounds/roles-notify.mp3"));
+    this._spatialConfigTimer = null;
+    this._notify = new Audio(roleNotification);
     // reconnect to previous session
     if (this._store.state.session.sessionId) {
       this.connect(this._store.state.session.sessionId);
@@ -26,6 +29,18 @@ class LiveSession {
    */
   _open(channel) {
     this.disconnect();
+    let keeperQuery = "";
+    if (!this._isSpectator && this._store.state.spatial?.available) {
+      const key = `rofhSpatialKeeper:${channel}`;
+      let secret = localStorage.getItem(key);
+      if (!secret) {
+        secret = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+          .map((value) => value.toString(16).padStart(2, "0"))
+          .join("");
+        localStorage.setItem(key, secret);
+      }
+      keeperQuery = `?keeperSecret=${encodeURIComponent(secret)}`;
+    }
     this._socket = new WebSocket(
       this._wss +
         channel +
@@ -34,11 +49,12 @@ class LiveSession {
           ? encodeURIComponent(this._store.state.session.playerId) +
             "?secret=" +
             encodeURIComponent(this._store.state.session.playerSecret)
-          : "host"),
+          : "host" + keeperQuery),
     );
     this._socket.addEventListener("message", this._handleMessage.bind(this));
     this._socket.onopen = this._onOpen.bind(this);
     this._socket.onclose = (err) => {
+      this._store.commit("spatial/setConnected", false);
       this._socket = null;
       clearInterval(this._pingTimer);
       this._pingTimer = null;
@@ -89,6 +105,11 @@ class LiveSession {
    * @private
    */
   _onOpen() {
+    if (this._store.state.spatial?.available) {
+      this._store.commit("spatial/setConnected", true);
+      this.configureSpatial();
+      if (this._store.state.spatial.open) this._send("spatialJoin", {});
+    }
     if (this._isSpectator) {
       this._sendDirect(
         "host",
@@ -130,6 +151,31 @@ class LiveSession {
       console.log("unsupported socket message", data);
     }
     switch (command) {
+      case "spatialState":
+        if (this._store.state.spatial?.available) {
+          this._store.commit("spatial/setSnapshot", params);
+          const identity = this._isSpectator
+            ? this._store.state.session.playerId
+            : "host";
+          if (
+            this._store.state.spatial.open &&
+            params.eligibleIds?.includes(identity) &&
+            !params.participants.some((person) => person.id === identity)
+          ) {
+            this._send("spatialJoin", {});
+          }
+          if (
+            params.participants.some((person) => person.id === identity) &&
+            this._store.state.spatial.error.startsWith("Claim a Logbook")
+          ) {
+            this._store.commit("spatial/setError", "");
+          }
+        }
+        break;
+      case "spatialError":
+        if (this._store.state.spatial?.available)
+          this._store.commit("spatial/setError", params);
+        break;
       case "getGamestate":
         this.sendGamestate(params);
         break;
@@ -281,7 +327,7 @@ class LiveSession {
     this._store.commit("session/setPlayerCount", 0);
     this._store.commit("session/setPing", 0);
     this._isSpectator = this._store.state.session.isSpectator;
-    if (!this._isSpectator) {
+    if (!this._isSpectator && !this._store.state.session.isReconnecting) {
       // clear all claimed and reserved seats when hosting a new session
       this._store.state.players.players.forEach((player) => {
         this._store.commit("players/update", {
@@ -303,6 +349,9 @@ class LiveSession {
    * Close the current session, if any.
    */
   disconnect() {
+    clearTimeout(this._spatialConfigTimer);
+    if (this._store.state.spatial?.available)
+      this._store.commit("spatial/setConnected", false);
     this._pings = {};
     this._store.commit("session/setPlayerCount", 0);
     this._store.commit("session/setPing", 0);
@@ -312,9 +361,29 @@ class LiveSession {
       if (this._isSpectator) {
         this._sendDirect("host", "bye", this._store.state.session.playerId);
       }
+      this._socket.onclose = null;
       this._socket.close(1000);
       this._socket = null;
     }
+  }
+
+  configureSpatial() {
+    if (!this._store.state.spatial?.available || this._isSpectator) return;
+    this._send("spatialConfigure", {
+      night: this._store.state.logbook.isNight,
+      players: this._store.state.players.players
+        .map((player, index) => ({
+          id: player.id,
+          name: player.name?.trim().slice(0, 80) || `Player ${index + 1}`,
+        }))
+        .filter((player) => player.id?.startsWith("__s_")),
+    });
+  }
+
+  scheduleSpatialConfig() {
+    if (!this._store.state.spatial?.available || this._isSpectator) return;
+    clearTimeout(this._spatialConfigTimer);
+    this._spatialConfigTimer = setTimeout(() => this.configureSpatial(), 50);
   }
 
   /**
@@ -1158,7 +1227,14 @@ export default (store) => {
 
   // listen to mutations
   store.subscribe(({ type, payload }, state) => {
+    if (type.startsWith("players/")) session.scheduleSpatialConfig();
     switch (type) {
+      case "spatial/setOpen":
+        session._send(payload ? "spatialJoin" : "spatialLeave", {});
+        break;
+      case "spatial/move":
+        session._send("spatialMove", payload);
+        break;
       case "session/setSessionId":
         if (state.session.sessionId) {
           session.connect(state.session.sessionId);
@@ -1204,6 +1280,7 @@ export default (store) => {
         session.setVoteWatchingAllowed();
         break;
       case "toggleNight":
+        session.configureSpatial();
         session.setIsNight();
         break;
       case "setTown":

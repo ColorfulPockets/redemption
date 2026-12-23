@@ -255,8 +255,8 @@ export default {
 }
 .night-sheet {
   color: #241b16;
-  background: url("../../assets/generated-redemption/parchment.jpg") center top /
-    cover;
+  background: url("../../assets/generated-redemption/parchment.jpg") center
+    top / cover;
   font-family: "Times New Roman", serif;
   padding: 12px 8px;
 }

@@ -1,15 +1,15 @@
-import Vue from "vue";
 import Vuex from "vuex";
 import persistence from "./persistence";
 import socket from "./socket";
 import players from "./modules/players";
 import session from "./modules/session";
 import fates from "./modules/fates";
+import spatial from "./modules/spatial";
 import townJSON from "../towns.json";
 import rolesJSON from "../roles.json";
 import jinxesJSON from "../jinxes.json";
-
-Vue.use(Vuex);
+import roleIcons from "../assets/role-icons";
+import placeholderRoleIcon from "../assets/placeholders/role-icon.svg";
 
 // helper functions
 const clean = (id) => id.toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
@@ -111,6 +111,7 @@ export default new Vuex.Store({
     players,
     session,
     fates,
+    spatial,
   },
   state: {
     logbook: {
@@ -201,18 +202,13 @@ export default new Vuex.Store({
             fate: "fate",
           }[role.type || roleTypesById.get(role.id)] || "other";
         const iconPath = `./${variant}/${role.id}.svg`;
-        const roleIcons = require.context(
-          "../assets/generated-redemption/icons",
-          true,
-          /\.svg$/,
-        );
-        if (roleIcons.keys().includes(iconPath)) {
-          return roleIcons(iconPath);
+        if (Object.hasOwn(roleIcons, iconPath)) {
+          return roleIcons[iconPath];
         }
         if (role.type === "generic") {
           return "";
         }
-        return require("../assets/placeholders/role-icon.svg");
+        return placeholderRoleIcon;
       },
     clean: () => (id) => clean(id),
     rolesJSONbyId: () => rolesJSONbyId,
@@ -221,7 +217,7 @@ export default new Vuex.Store({
     setFateSnapshot(state, snapshot) {
       state.fates.available = [...snapshot.available];
       state.players.players.forEach((player, index) => {
-        Vue.set(player, "fates", [...snapshot.assignments[index]]);
+        player.fates = [...snapshot.assignments[index]];
       });
     },
     setZoom: set("zoom"),
@@ -428,7 +424,7 @@ export default new Vuex.Store({
       state.fates.available = [];
       state.fates.selected = "";
       state.players.players.forEach((player) => {
-        Vue.set(player, "fates", []);
+        player.fates = [];
       });
       state.logbook.nightNumber = 0;
       state.logbook.nightStart = null;

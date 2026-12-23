@@ -30,9 +30,12 @@ const modules = {
   "./modules/players": { state: () => ({ players: [] }) },
   "./modules/session": { state: () => ({}) },
   "./modules/fates": { state: () => ({ available: [], selected: "" }) },
+  "./modules/spatial": { state: () => ({ available: false }) },
   "../towns.json": [town],
   "../roles.json": roles,
   "../jinxes.json": [],
+  "../assets/role-icons": {},
+  "../assets/placeholders/role-icon.svg": "",
 };
 
 async function main() {

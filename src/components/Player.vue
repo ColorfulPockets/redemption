@@ -598,7 +598,8 @@ export default {
 
     &:before {
       content: " ";
-      background: url("../assets/placeholders/player-state.svg") center -10px no-repeat;
+      background: url("../assets/placeholders/player-state.svg") center -10px
+        no-repeat;
       background-size: auto 110%;
       position: absolute;
       margin-left: -50%;

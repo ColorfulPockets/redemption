@@ -39,12 +39,12 @@ Before submitting your contribution, please make sure to take a moment and read 
 
 ## Development Setup
 
-You will need [Node.js](http://nodejs.org) **version 8+** and a Chrome browser.
+You will need [Node.js](http://nodejs.org) **version 22.12+** and a Chrome browser.
 
 After cloning the repo, run:
 
 ``` bash
-$ npm install
+$ npm ci
 ```
 
 The development server can be started with `npm run serve`.
@@ -53,16 +53,14 @@ The development server can be started with `npm run serve`.
 
 Deploying a forked version to GitHub Pages or running your local
 development copy in a sub-path (instead of the web root) will require you to modify
-the `vue.config.js` and configure the path at which the website will be served, as well
+the `vite.config.mjs` and configure the `base` path at which the website will be served, as well
 as removing the CNAME file and updating the GitHub pages configuration. Otherwise, your fork
 will think it should be served at clocktower.live instead of \<user\>.github.io/townsquare/.
 
 For example, deploying your forked `townsquare` project to GitHub pages would need the following
-`vue.config.js` changes: 
+`vite.config.mjs` changes inside the existing returned configuration:
 ```js
-module.exports = {
-  publicPath: process.env.NODE_ENV === "production" ? "/townsquare/" : "/"
-};
+base: mode === "production" ? "/townsquare/" : "/",
 ```
 
 ### Committing Changes
@@ -72,7 +70,7 @@ Commit messages should be verbose enough to allow someone else to follow your ch
 ### Commonly used NPM scripts
 
 ``` bash
-# watch and auto re-build dist/
+# start the Vite development server
 $ npm run serve
 
 # build all dist files, including npm packages
@@ -80,13 +78,16 @@ $ npm run build
 
 # run linting scripts
 $ npm run lint
+
+# run regression tests
+$ npm test
 ```
 
 ## Project Structure
 
 - **`dist`**: contains built files for distribution.
 
-- **`public`**: static assets and templates that don't need to be built dynamically.
+- **`public`**: static assets that don't need to be built dynamically.
   
 - **`server`**: NodeJS code for the live session backend server.
 

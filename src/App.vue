@@ -25,11 +25,19 @@
     ></video>
     <div class="backdrop"></div>
     <transition name="blur">
-      <Intro v-if="!players.length"></Intro>
-      <TownInfo v-if="players.length && !session.nomination"></TownInfo>
       <Vote v-if="session.nomination" ref="vote"></Vote>
+      <Intro v-else-if="!players.length && !spatial.open"></Intro>
+      <TownInfo v-else-if="players.length && !spatial.open"></TownInfo>
     </transition>
-    <TownSquare></TownSquare>
+    <TownSquare v-show="!spatial.open"></TownSquare>
+    <SpatialRoom v-if="spatial.available && spatial.open" />
+    <button
+      v-if="spatial.available && session.sessionId && !spatial.open"
+      class="spatial-toggle"
+      @click="$store.commit('spatial/setOpen', true)"
+    >
+      Spatial preview (no audio)
+    </button>
     <Menu ref="menu"></Menu>
     <TownModal />
     <NpcModal />
@@ -63,9 +71,11 @@ import VoteHistoryModal from "@/components/modals/VoteHistoryModal";
 import GameStateModal from "@/components/modals/GameStateModal";
 import FateSelectionModal from "./components/modals/FateSelectionModal";
 import FateModal from "./components/modals/FateModal";
+import SpatialRoom from "./components/SpatialRoom";
 
 export default {
   components: {
+    SpatialRoom,
     FateSelectionModal,
     FateModal,
     GameStateModal,
@@ -83,7 +93,7 @@ export default {
     Gradients,
   },
   computed: {
-    ...mapState(["town", "logbook", "session"]),
+    ...mapState(["town", "logbook", "session", "spatial", "modals"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -92,8 +102,26 @@ export default {
     };
   },
   methods: {
-    keyup({ key, ctrlKey, metaKey }) {
+    keyup({ key, ctrlKey, metaKey, target }) {
       if (ctrlKey || metaKey) return;
+      if (target?.closest("input, textarea, select, [contenteditable='true']"))
+        return;
+      if (
+        key.toLowerCase() !== "escape" &&
+        (Object.values(this.modals).some(Boolean) ||
+          (this.spatial.open &&
+            [
+              "a",
+              "s",
+              "d",
+              "w",
+              "arrowup",
+              "arrowdown",
+              "arrowleft",
+              "arrowright",
+            ].includes(key.toLowerCase())))
+      )
+        return;
       switch (key.toLocaleLowerCase()) {
         case "g":
           this.$store.commit("toggleLogbook");
@@ -146,6 +174,7 @@ export default {
       }
     },
     space() {
+      if (this.spatial.open || Object.values(this.modals).some(Boolean)) return;
       const player = this.players.find((p) => p.id === this.session.playerId);
       if (
         !player ||
@@ -221,6 +250,10 @@ ul {
   padding: 0;
 }
 
+#app-root {
+  height: 100%;
+}
+
 #app {
   height: 100%;
   background-position: center center;
@@ -246,6 +279,15 @@ ul {
   bottom: 10px;
   font-size: 60%;
   opacity: 0.5;
+}
+.spatial-toggle {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  font-size: 70%;
+  cursor: pointer;
 }
 
 .blur-enter-active,

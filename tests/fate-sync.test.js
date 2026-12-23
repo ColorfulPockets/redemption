@@ -33,12 +33,13 @@ const store = {
 };
 const socketContext = vm.createContext({
   console,
-  require: () => "",
+  roleNotification: "",
   window: { location: { protocol: "http:", hostname: "localhost" } },
   Audio: function () {},
 });
 const source = fs
   .readFileSync("src/store/socket.js", "utf8")
+  .replace(/^import .*;$/gm, "")
   .replace("export default (store) =>", "const plugin = (store) =>");
 vm.runInContext(
   source + "\nglobalThis.LiveSession = LiveSession;",
@@ -88,6 +89,7 @@ const serverContext = vm.createContext({
   require(name) {
     if (name === "ws") return { Server, OPEN: 1, CONNECTING: 0 };
     if (name === "https") return { createServer: () => new EventEmitter() };
+    if (name === "./spatial.cjs") return require("../server/spatial.cjs");
     return require(name);
   },
   process: { env: { NODE_ENV: "development" } },

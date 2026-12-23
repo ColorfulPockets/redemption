@@ -5,7 +5,6 @@ const Vue = require("vue");
 const Vuex = require("vuex");
 const reference = require("../src/night_order_reference.json");
 const counts = require("../src/counts.json");
-Vue.use(Vuex);
 
 async function load(filename, imports, context) {
   const module = new vm.SourceTextModule(fs.readFileSync(filename, "utf8"), {
@@ -54,11 +53,14 @@ async function main() {
       "./persistence": () => {},
       "./socket": () => {},
       "./modules/fates": fates,
+      "./modules/spatial": { state: () => ({ available: false }) },
       "./modules/players": players,
       "./modules/session": { state: () => ({ isSpectator: false }) },
       "../towns.json": require("../src/towns.json"),
       "../roles.json": require("../src/roles.json"),
       "../jinxes.json": [],
+      "../assets/role-icons": {},
+      "../assets/placeholders/role-icon.svg": "",
     },
     context,
   );
@@ -151,16 +153,16 @@ async function main() {
     },
   };
   const persistenceContext = vm.createContext({
-    module: { exports: {} },
     localStorage: storage,
     window: { location: { hash: "" } },
     document: {},
   });
-  vm.runInContext(
-    fs.readFileSync("src/store/persistence.js", "utf8"),
+  const persist = await load(
+    "src/store/persistence.js",
+    {},
     persistenceContext,
   );
-  persistenceContext.module.exports(store);
+  persist(store);
   assert.equal(storage.isGrimoire, undefined);
   assert.equal(storage.isLogbook, "1");
   assert.equal(

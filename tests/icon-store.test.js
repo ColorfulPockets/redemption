@@ -18,25 +18,22 @@ const modules = {
   "./modules/players": { state: () => ({ players: [] }) },
   "./modules/session": { state: () => ({}) },
   "./modules/fates": { state: () => ({ available: [], selected: "" }) },
+  "./modules/spatial": { state: () => ({ available: false }) },
   "../towns.json": [{ id: "tfhg", roles: roles.map((role) => role.id) }],
   "../roles.json": roles,
   "../jinxes.json": [],
-};
-const keys = [
-  "./good/resident.svg",
-  "./evil/villain.svg",
-  "./fate/destiny.svg",
-  "./other/visitor.svg",
-];
-const mockRequire = (name) => `fallback:${name}`;
-mockRequire.context = () => {
-  const context = (key) => `generated:${key}`;
-  context.keys = () => keys;
-  return context;
+  "../assets/role-icons": {
+    "./good/resident.svg": "generated:./good/resident.svg",
+    "./evil/villain.svg": "generated:./evil/villain.svg",
+    "./fate/destiny.svg": "generated:./fate/destiny.svg",
+    "./other/visitor.svg": "generated:./other/visitor.svg",
+  },
+  "../assets/placeholders/role-icon.svg":
+    "fallback:../assets/placeholders/role-icon.svg",
 };
 
 async function main() {
-  const context = vm.createContext({ console, require: mockRequire });
+  const context = vm.createContext({ console });
   const filename = path.join(__dirname, "../src/store/index.js");
   const source = new vm.SourceTextModule(fs.readFileSync(filename, "utf8"), {
     context,

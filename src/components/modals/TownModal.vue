@@ -8,7 +8,7 @@
           class="town"
           :class="['town-' + town.id]"
           :style="{
-            backgroundImage: `url(${require('../../assets/placeholders/town-art.svg')})`,
+            backgroundImage: `url(${townArt})`,
           }"
           :key="town.id"
           @click="loadOfficial(town)"
@@ -19,7 +19,7 @@
           class="town town-custom"
           @click="isCustom = true"
           :style="{
-            backgroundImage: `url(${require('../../assets/placeholders/town-art.svg')})`,
+            backgroundImage: `url(${townArt})`,
           }"
         >
           Custom Town / Roles
@@ -59,6 +59,7 @@
 import townJSON from "../../towns";
 import { mapMutations, mapState } from "vuex";
 import Modal from "./Modal";
+import townArt from "../../assets/placeholders/town-art.svg";
 
 export default {
   components: {
@@ -68,6 +69,7 @@ export default {
     return {
       towns: townJSON,
       isCustom: false,
+      townArt,
     };
   },
   computed: mapState(["roles", "modals", "town"]),
