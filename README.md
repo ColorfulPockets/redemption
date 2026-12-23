@@ -71,7 +71,7 @@ by default; they can be inspected but not assigned. Choosing another town
 clears availability and assignments. Fate state is saved locally, included in
 game-state export/import, and synchronized to players joining a live session.
 
-## Spatial room preview (M1, no audio)
+## Spatial room (M4, opt-in)
 
 The spatial room is opt-in and disabled by default. Run both ends with their
 flags enabled, in separate terminals from the repository root:
@@ -81,17 +81,32 @@ NODE_ENV=development SPATIAL_ENABLED=1 node server/index.js
 VUE_APP_SPATIAL_ENABLED=true npm run serve -- --host localhost --port 8090
 ```
 
-Host or join a live session normally, then choose **Spatial preview (no audio)**.
-Players must claim a Logbook seat to move; unseated spectators can inspect the
-map. Click the map and use WASD or arrows. The Keeper has a separate avatar,
-independent of seat order. The clearly marked placeholder map displays a
-central circle, personal proximity radius, named fixed-size avatars, and
-nearby/distant status. It never requests microphone or camera access.
+With the spatial flag enabled, the room is the main view, not a modal. Host or
+join normally; admitted players automatically enter after claiming a seat.
+Enable **Logbook editing** at the top to interact with the existing token
+circle inside the central circle, including seat claims, roles and reminders.
+Disable editing to click avatars instead. Editing does not leave the room or
+disconnect audio. The Keeper has a separate avatar at the circle center.
+Use WASD/arrows or the on-screen movement buttons. The camera follows your
+avatar, including at world edges; the world is larger than the viewport.
+Assets remain clearly marked placeholders. Without audio flags, no microphone
+or camera is requested.
 
-Movement pauses for dialogs, menus, text inputs/lost focus, voting, disconnects,
-and night. Night hides the map; returning to day restores positions.
-**Logbook** returns to the existing token-circle view. The future continuously
-connected Logbook modal is M4, not part of this preview.
+Movement pauses for covering dialogs, text entry, lost focus, votes, disconnects,
+night and the nomination phase, but not small top-right menus. Audio continues
+while editing/opening dialogs. In the Keeper's **Logbook** menu, **Start
+Nomination phase** teleports everyone to their seat-associated circle positions,
+centers the camera on the Keeper and locks movement. **End Nomination phase**
+resumes free movement. Individual nominations/votes keep their existing controls.
+
+The personal-radius diameter is one third of the central circle (radius 60
+versus 180 world units; proximity entry threshold 50). Click a distant avatar,
+or use **Find someone to chat**, to display a speech bubble above yourself
+containing `!` and their name. It expires after 15 seconds, can be cleared or
+replaced, and grants no audio access. Departure and phase changes clear it.
+The Keeper's **Call everyone back** is a separate notification visible through
+dialogs and during night, not a teleport or an audio grant; it persists until
+**Clear circle call**, and reconnecting players receive the active call.
 
 The server validates roster membership, connection identity, sequence/phase,
 map bounds, speed, and a separate movement rate budget. It publishes snapshots
@@ -133,11 +148,10 @@ It also tests hosting with denied clipboard access, Fate selection/cards, and
 bundled artwork. Both spatial and classic production modes are covered;
 `TEST_VITE_DEV=1` runs the same spatial flow through Vite's development compiler.
 
-## Spatial audio (M2, opt-in)
+## Spatial audio (M2/M3, opt-in)
 
-M2 adds audio to the existing spatial preview; it does not yet make the room
-the main view or embed the Logbook. Those game/camera integration changes are
-scheduled separately. Both spatial flags and both audio flags are required:
+Audio runs inside the persistent M4 room. Both spatial flags and both audio
+flags are required:
 
 ```sh
 NODE_ENV=development SPATIAL_ENABLED=1 AUDIO_ENABLED=1 node server/index.js
@@ -155,14 +169,14 @@ only its partner; both partners hear non-whispering central-circle audio at
 -18 dB. On returning to public mode, microphones are muted until explicitly
 unmuted. Invitations and accepted whispers each expire after 30 seconds.
 Night disables ordinary audio and movement. The Keeper can select connected
-players in the preview's **Night wake group** controls, then **Wake selected
+players in the room's **Night wake group** controls, then **Wake selected
 players**. Only that group and the connected Keeper can hear one another,
 regardless of daytime positions. Selected players see the spatial view and
 explicitly join/unmute audio; everyone else sees a sleeping screen.
 **Return group to sleep** ends the group. Replacing a group or returning to day
 mutes microphones before any newly authorized speech; unmute intentionally.
-Player disconnects revoke their wake access. Keeper disconnects or leaving the
-preview put the whole group to sleep; reconnect never restores a wake grant.
+Player disconnects revoke their wake access. Keeper disconnects put the whole
+group to sleep; reconnect never restores a wake grant.
 Wake-group state is transient, and sleepers do not receive its participant list.
 
 The trusted relay binds media requests to authenticated spatial membership.

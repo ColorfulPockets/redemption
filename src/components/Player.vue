@@ -1,5 +1,5 @@
 <template>
-  <li :style="zoom">
+  <li :style="[zoom, placement]">
     <div
       ref="player"
       class="player"
@@ -326,6 +326,7 @@ export default {
     isNominating: {
       type: Boolean,
     },
+    placement: { type: Object, default: () => ({}) },
   },
   computed: {
     ...mapState("players", ["players"]),

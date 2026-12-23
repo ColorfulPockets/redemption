@@ -101,6 +101,7 @@ async function main() {
           window.audioTestPeers = [];
           window.audioTestSources = [];
           window.audioTestGains = [];
+          window.audioTestContexts = [];
           const Peer = window.RTCPeerConnection;
           window.RTCPeerConnection = class extends Peer {
             constructor(...args) {
@@ -110,6 +111,10 @@ async function main() {
           };
           const Context = window.AudioContext;
           window.AudioContext = class extends Context {
+            constructor(...args) {
+              super(...args);
+              window.audioTestContexts.push(this);
+            }
             createGain() {
               const gain = super.createGain();
               const analyser = this.createAnalyser();
@@ -206,6 +211,17 @@ async function main() {
       { width: 900, height: 1100 },
     ]) {
       await host.setViewportSize(viewport);
+      if (process.env.TEST_CLASSIC_ONLY !== "1") {
+        await host.waitForFunction(() => {
+          const circle = document
+            .querySelector(".spatial-circle")
+            .getBoundingClientRect();
+          return (
+            Math.abs(circle.left + circle.width / 2 - innerWidth / 2) < 2 &&
+            Math.abs(circle.top + circle.height / 2 - innerHeight / 2) < 2
+          );
+        });
+      }
       const layout = await host.evaluate(() => {
         const rect = (selector) =>
           document.querySelector(selector).getBoundingClientRect().toJSON();
@@ -227,7 +243,7 @@ async function main() {
       );
       assert.ok(
         layout.intro.top >= 0 && layout.intro.bottom <= viewport.height,
-        "Introduction must not be clipped",
+        `Introduction must not be clipped: ${JSON.stringify({ viewport, layout })}`,
       );
     }
     await host.setViewportSize({ width: 1280, height: 720 });
@@ -323,7 +339,6 @@ async function main() {
       );
       return;
     }
-    await host.getByRole("button", { name: /Spatial preview/ }).click();
     await host.waitForSelector(".spatial-avatar.own");
     const player = await createPage();
     await player.evaluate(() => {
@@ -352,7 +367,6 @@ async function main() {
           .$store;
       return store.state.players.players[0].id === store.state.session.playerId;
     });
-    await player.getByRole("button", { name: /Spatial preview/ }).click();
     await player.waitForSelector(".spatial-avatar.own");
     if (process.env.TEST_AUDIO === "1") {
       const { verifyAudio } = require("./audio-browser.cjs");
@@ -378,6 +392,7 @@ async function main() {
         };
       });
     const before = await snapshot(player);
+    await player.bringToFront();
     await player.locator(".spatial-map").focus();
     await player.keyboard.down("ArrowUp");
     await player.waitForFunction(
@@ -416,8 +431,15 @@ async function main() {
       false,
       "S must move, not change phase",
     );
-    const hostBefore = await snapshot(host);
     await host.bringToFront();
+    await host.waitForFunction(() =>
+      document
+        .querySelector("#app-root")
+        .__vue_app__.config.globalProperties.$store.state.spatial.snapshot?.participants.some(
+          (p) => p.id === "host",
+        ),
+    );
+    const hostBefore = await snapshot(host);
     await host.locator(".spatial-map").click({ position: { x: 10, y: 10 } });
     await host.keyboard.down("a");
     await host.waitForFunction(
@@ -444,6 +466,86 @@ async function main() {
     );
     await player.bringToFront();
     await host.waitForTimeout(200);
+    await host.waitForFunction(() => {
+      const map = document
+        .querySelector(".spatial-map")
+        .getBoundingClientRect();
+      const avatar = document
+        .querySelector(".spatial-avatar.own")
+        .getBoundingClientRect();
+      return (
+        Math.abs(avatar.left + avatar.width / 2 - map.left - map.width / 2) <
+          2 &&
+        Math.abs(avatar.top + avatar.height / 2 - map.top - map.height / 2) < 2
+      );
+    });
+    await host
+      .getByRole("checkbox", { name: "Logbook editing", exact: true })
+      .check();
+    const roleToken = host
+      .locator("#townsquare .circle > li")
+      .first()
+      .locator(".player .token");
+    const tokenBox = await roleToken.boundingBox();
+    await roleToken.click({
+      position: { x: tokenBox.width / 2, y: tokenBox.height * 0.85 },
+    });
+    await host.waitForSelector(".role .role-groups");
+    const modalPosition = await host.locator(".role .modal").boundingBox();
+    assert.ok(
+      modalPosition.x >= 0 && modalPosition.y >= 0,
+      "Embedded Logbook modals remain viewport overlays",
+    );
+    await host.locator(".role .tokens > li.townsfolk").first().click();
+    await host.waitForFunction(() => !document.querySelector(".role"));
+    const hostRole = await host.evaluate(
+      () =>
+        document.querySelector("#app-root").__vue_app__.config.globalProperties
+          .$store.state.players.players[0].role.id,
+    );
+    assert.ok(hostRole, "Keeper can assign roles in the embedded Logbook");
+    assert.equal(
+      await player.evaluate(
+        () =>
+          document.querySelector("#app-root").__vue_app__.config
+            .globalProperties.$store.state.players.players[0].role.id || "",
+      ),
+      "",
+      "Keeper's secret role is not disclosed by spatial snapshots",
+    );
+    await host.locator("#townsquare .circle > li").first().hover();
+    await host
+      .locator("#townsquare .circle > li")
+      .first()
+      .getByRole("button", { name: "Add reminder", exact: true })
+      .click();
+    await host.waitForSelector(".generic-reminders");
+    await host.locator(".generic-reminders > li").first().click();
+    await host.waitForFunction(
+      () => !document.querySelector(".reminder-search"),
+    );
+    assert.equal(
+      await host.evaluate(
+        () =>
+          document.querySelector("#app-root").__vue_app__.config
+            .globalProperties.$store.state.players.players[0].reminders.length,
+      ),
+      1,
+    );
+    await host
+      .getByRole("checkbox", { name: "Logbook editing", exact: true })
+      .uncheck();
+    if (process.env.TEST_AUDIO === "1") {
+      assert.equal(
+        await host.evaluate(
+          () =>
+            document.querySelector("#app-root").__vue_app__.config
+              .globalProperties.$store.state.audio.joined,
+        ),
+        true,
+        "Audio membership survives role/reminder editing and dialogs",
+      );
+    }
     const unfocused = await snapshot(host);
     await host.waitForTimeout(300);
     assert.deepEqual(
@@ -476,6 +578,7 @@ async function main() {
         .querySelector("#app-root")
         .__vue_app__.config.globalProperties.$store.commit("toggleModal"),
     );
+    await verifyMainRoom(host, player);
     await host.evaluate(() =>
       document
         .querySelector("#app-root")
@@ -507,10 +610,14 @@ async function main() {
       nightPosition.own,
       "Day must restore positions",
     );
-    await player.getByRole("button", { name: "Logbook", exact: true }).click();
-    assert.equal(await player.locator(".spatial-room").count(), 0);
+    await player
+      .getByRole("checkbox", { name: "Logbook editing", exact: true })
+      .check();
+    assert.equal(await player.locator(".spatial-room").count(), 1);
     assert.equal(await player.locator("#townsquare").isVisible(), true);
-    await player.getByRole("button", { name: /Spatial preview/ }).click();
+    await player
+      .getByRole("checkbox", { name: "Logbook editing", exact: true })
+      .uncheck();
     await player.waitForSelector(".spatial-avatar.own");
     assert.deepEqual((await snapshot(player)).own, nightPosition.own);
     const playerIdentity = (await snapshot(player)).own;
@@ -568,7 +675,7 @@ async function main() {
     assert.equal(unexpected.length, 0, unexpected.map(String).join("\n"));
     assert.equal(errors.length, 0, errors.join("\n"));
     console.log(
-      "Production UI: Keeper/player movement, seat-claim admission, shortcuts, focus/dialog/night suspension, Logbook return and reconnect passed.",
+      "Production UI: persistent room, Keeper/player movement, seat-claim admission, shortcuts, focus/dialog/night suspension, embedded Logbook and reconnect passed.",
     );
   } catch (error) {
     console.error(error);
@@ -613,6 +720,252 @@ async function main() {
     await new Promise((resolve) => preview.close(resolve));
     await relayExited;
   }
+}
+
+async function verifyMainRoom(host, player) {
+  const state = (page) =>
+    page.evaluate(() =>
+      JSON.parse(
+        JSON.stringify(
+          document.querySelector("#app-root").__vue_app__.config
+            .globalProperties.$store.state.spatial.snapshot,
+        ),
+      ),
+    );
+  const camera = (page) =>
+    page.evaluate(() => {
+      const rect = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const map = rect(".spatial-map"),
+        avatar = rect(".spatial-avatar.own"),
+        circle = rect(".spatial-circle");
+      return {
+        map: { width: map.width, height: map.height },
+        avatar: {
+          x: avatar.left + avatar.width / 2 - map.left,
+          y: avatar.top + avatar.height / 2 - map.top,
+        },
+        circle: {
+          x: circle.left + circle.width / 2 - map.left,
+          y: circle.top + circle.height / 2 - map.top,
+          width: circle.width,
+        },
+        radius: rect(".personal-radius").width,
+        worldWidth: rect(".spatial-world").width,
+      };
+    });
+  await host.waitForTimeout(200);
+  let view = await camera(host);
+  assert.ok(
+    Math.abs(view.avatar.x - view.map.width / 2) < 2 &&
+      Math.abs(view.avatar.y - view.map.height / 2) < 2,
+    `Camera must follow local avatar: ${JSON.stringify(view)}`,
+  );
+  assert.ok(
+    view.worldWidth > view.map.width,
+    "World must exceed the camera viewport",
+  );
+  assert.ok(
+    Math.abs(view.radius / view.circle.width - 1 / 3) < 0.01,
+    "Personal diameter is exactly one third of the central circle",
+  );
+  await host.bringToFront();
+  await host.keyboard.down("ArrowLeft");
+  await host.waitForFunction(
+    () =>
+      document
+        .querySelector("#app-root")
+        .__vue_app__.config.globalProperties.$store.state.spatial.snapshot.participants.find(
+          (p) => p.id === "host",
+        ).x <= 1,
+    null,
+    { timeout: 15000 },
+  );
+  await host.keyboard.up("ArrowLeft");
+  await host.waitForTimeout(200);
+  view = await camera(host);
+  assert.ok(
+    Math.abs(view.avatar.x - view.map.width / 2) < 2,
+    "Camera must keep the avatar centered even at the world edge",
+  );
+  await host.locator("#controls .menu > svg").click();
+  await host.locator(".tabs svg[data-icon='book-open']").click();
+  const before = (await state(host)).participants.find((p) => p.id === "host");
+  await host.keyboard.down("d");
+  await host.waitForFunction(
+    (x) => {
+      const store =
+        document.querySelector("#app-root").__vue_app__.config.globalProperties
+          .$store;
+      return (
+        store.state.spatial.snapshot.participants.find((p) => p.id === "host")
+          .x >
+        x + 10
+      );
+    },
+    before.x,
+    { timeout: 4000 },
+  );
+  await host.keyboard.up("d");
+  assert.ok(
+    (await state(host)).participants.find((p) => p.id === "host").x >
+      before.x + 10,
+    "Small top-right menu must not block movement",
+  );
+  await host.getByText("Call everyone back", { exact: true }).click();
+  await player.locator(".circle-call").waitFor();
+  const recall = (await state(player)).recall.id;
+  await player.evaluate(() =>
+    document
+      .querySelector("#app-root")
+      .__vue_app__.config.globalProperties.$store.commit(
+        "toggleModal",
+        "reference",
+      ),
+  );
+  assert.ok(
+    await player.locator(".circle-call").isVisible(),
+    "Recall remains visible through covering dialogs",
+  );
+  await player.evaluate(() =>
+    document
+      .querySelector("#app-root")
+      .__vue_app__.config.globalProperties.$store.commit("toggleModal"),
+  );
+  await host.getByText("Start Nomination phase", { exact: true }).click();
+  await player.waitForFunction(
+    () =>
+      document.querySelector("#app-root").__vue_app__.config.globalProperties
+        .$store.state.spatial.snapshot.nominations,
+  );
+  assert.equal(
+    (await state(player)).recall.id,
+    recall,
+    "Nomination is distinct from notification-only recall",
+  );
+  await host.locator("#controls .menu > svg").click();
+  await host.waitForTimeout(250);
+  view = await camera(host);
+  assert.ok(
+    Math.abs(view.circle.x - view.map.width / 2) < 2 &&
+      Math.abs(view.circle.y - view.map.height / 2) < 2,
+    "Nomination camera must center the circle and Keeper",
+  );
+  const identity = await player.evaluate(
+    () =>
+      document.querySelector("#app-root").__vue_app__.config.globalProperties
+        .$store.state.session.playerId,
+  );
+  const locked = (await state(player)).participants.find(
+    (p) => p.id === identity,
+  );
+  await player.bringToFront();
+  await player.keyboard.down("w");
+  await player.waitForTimeout(250);
+  await player.keyboard.up("w");
+  assert.deepEqual(
+    (await state(player)).participants.find((p) => p.id === identity),
+    locked,
+    "Nominations must lock movement",
+  );
+  assert.equal((await state(host)).participants.find((p) => p.keeper).x, 500);
+  assert.equal((await state(host)).participants.find((p) => p.keeper).y, 350);
+  await host.evaluate(() =>
+    document
+      .querySelector("#app-root")
+      .__vue_app__.config.globalProperties.$store.commit("session/nomination", {
+        nomination: [0, 1],
+      }),
+  );
+  await player.waitForSelector("#vote");
+  await player.locator("#app").focus();
+  await player.keyboard.press("ArrowUp");
+  await host.waitForFunction(
+    () =>
+      document.querySelector("#app-root").__vue_app__.config.globalProperties
+        .$store.state.session.votes[0] === true,
+  );
+  await host.evaluate(() =>
+    document
+      .querySelector("#app-root")
+      .__vue_app__.config.globalProperties.$store.commit("session/nomination"),
+  );
+  await player.waitForFunction(() => !document.querySelector("#vote"));
+  await player.evaluate(() => window.spatialTestSocket.close(4000));
+  await player.waitForFunction(() => {
+    const { spatial, session } =
+      document.querySelector("#app-root").__vue_app__.config.globalProperties
+        .$store.state;
+    return (
+      spatial.connected &&
+      spatial.snapshot?.nominations &&
+      spatial.snapshot.participants.some((p) => p.id === session.playerId)
+    );
+  });
+  await host.bringToFront();
+  await host.locator("#controls .menu > svg").click();
+  await host.getByText("End Nomination phase", { exact: true }).click();
+  await host.getByText("Clear circle call", { exact: true }).click();
+  await host.locator("#controls .menu > svg").click();
+  await player.waitForFunction(
+    () =>
+      !document.querySelector("#app-root").__vue_app__.config.globalProperties
+        .$store.state.spatial.snapshot.nominations,
+  );
+  await player.locator(".chat-controls > summary").click();
+  await player
+    .getByRole("button", { name: "Call Keeper to chat", exact: true })
+    .click();
+  await host.locator(".chat-bubble").waitFor();
+  assert.ok(
+    (await host.locator(".chat-bubble").innerText()).includes("Keeper"),
+    "Chat bubble names target",
+  );
+  await player
+    .getByRole("button", { name: "Clear chat call", exact: true })
+    .click();
+  await host.waitForFunction(() => !document.querySelector(".chat-bubble"));
+  await player.locator(".chat-controls > summary").click();
+  await player
+    .getByRole("checkbox", { name: "Logbook editing", exact: true })
+    .check();
+  assert.equal(
+    await player
+      .locator("#townsquare")
+      .getAttribute("class")
+      .then((s) => s.includes("editing-disabled")),
+    false,
+  );
+  await player
+    .getByRole("checkbox", { name: "Logbook editing", exact: true })
+    .uncheck();
+  await player.bringToFront();
+  const touchBefore = (await state(player)).participants.find(
+    (p) => p.id === identity,
+  );
+  await player.getByRole("button", { name: "Move right", exact: true }).focus();
+  await player.keyboard.press("Enter");
+  await player.waitForFunction(
+    ({ identity, x }) =>
+      document
+        .querySelector("#app-root")
+        .__vue_app__.config.globalProperties.$store.state.spatial.snapshot.participants.find(
+          (person) => person.id === identity,
+        ).x > x,
+    { identity, x: touchBefore.x },
+  );
+  assert.ok(
+    (await state(player)).participants.find((p) => p.id === identity).x >
+      touchBefore.x,
+    "Keyboard-accessible touch controls must move",
+  );
+  await host.bringToFront();
+  await host.screenshot({
+    path: "/Users/andrew/.copilot/session-state/ed910ea5-5fb3-4ae3-a2b8-98801ae404d8/files/m4-room.png",
+  });
+  console.log(
+    "M4 browser: persistent embedded Logbook, camera, radius ratio, movement through menus, nomination recall/lock/reconnect, overlay circle call, chat bubbles and touch controls passed.",
+  );
 }
 
 main().catch((error) => {

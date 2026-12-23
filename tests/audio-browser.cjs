@@ -115,10 +115,12 @@ async function verifyAudio({ host, player, createPage }) {
         (person) => person.id === store.state.session.playerId,
       );
     });
-    await page.getByRole("button", { name: /Spatial preview/ }).click();
     await page.waitForSelector(".spatial-avatar.own");
     pages.push(page);
   }
+  await moveTo(pages[3], { x: 520, y: 350 });
+  await moveTo(pages[1], { x: 510, y: 390 });
+  await moveTo(pages[4], { x: 535, y: 395 });
   for (const page of pages) {
     console.log(`M2 browser: joining audio ${pages.indexOf(page)}`);
     await page.bringToFront();
@@ -141,6 +143,15 @@ async function verifyAudio({ host, player, createPage }) {
     );
   }
   await host.waitForTimeout(2000);
+  await host.bringToFront();
+  for (let attempt = 0; attempt < 20; attempt++) {
+    if (
+      (await receiveSnapshot(host)).filter((entry) => entry.rms > 0.005)
+        .length === 4
+    )
+      break;
+    await host.waitForTimeout(500);
+  }
   const before = await receiveSnapshot(host);
   await host.waitForTimeout(1000);
   const after = await receiveSnapshot(host);
@@ -517,7 +528,6 @@ async function verifyWakeGroups(pages) {
     "A reconnecting player must be reauthorized, not automatically awakened",
   );
   await sleeper.reload();
-  await sleeper.getByRole("button", { name: /Spatial preview/ }).click();
   await sleeper
     .getByText("Night — you are sleeping.", { exact: false })
     .waitFor();
@@ -589,3 +599,35 @@ async function verifyNight(page) {
 }
 
 module.exports = { verifyAudio, verifyNight };
+
+async function moveTo(page, target) {
+  for (let sequence = 1; sequence <= 60; sequence++) {
+    const position = await page.evaluate(
+      ({ target, sequence }) => {
+        const store =
+          document.querySelector("#app-root").__vue_app__.config
+            .globalProperties.$store;
+        const snapshot = store.state.spatial.snapshot;
+        const own = snapshot.participants.find(
+          (p) => p.id === store.state.session.playerId,
+        );
+        const distance = Math.hypot(target.x - own.x, target.y - own.y);
+        if (distance <= 1) return true;
+        const step = Math.min(distance, 12);
+        store.commit("spatial/move", {
+          x: own.x + ((target.x - own.x) * step) / distance,
+          y: own.y + ((target.y - own.y) * step) / distance,
+          sequence,
+          epoch: snapshot.epoch,
+        });
+        return false;
+      },
+      { target, sequence },
+    );
+    if (position) return;
+    await page.waitForTimeout(110);
+  }
+  assert.fail(
+    "Could not reach the real server-authorized whisper test position",
+  );
+}

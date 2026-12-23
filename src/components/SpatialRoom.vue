@@ -1,5 +1,5 @@
 <template>
-  <section class="spatial-room" aria-label="Spatial room preview">
+  <section class="spatial-room" aria-label="Spatial game room">
     <header>
       <h2>Spatial Room</h2>
       <p>
@@ -9,8 +9,6 @@
             : "Placeholder map and avatars · No audio"
         }}
       </p>
-      <button @click="join" :disabled="!spatial.connected">Enter room</button>
-      <button @click="$store.commit('spatial/setOpen', false)">Logbook</button>
     </header>
     <p v-if="spatial.error" role="alert" class="spatial-error">
       {{ spatial.error }}
@@ -66,7 +64,9 @@
         }}
       </p>
     </section>
-    <p role="status" v-if="!spatial.connected">Connecting — movement paused.</p>
+    <p role="status" v-if="session.sessionId && !spatial.connected">
+      Connecting — movement paused.
+    </p>
     <p role="status" v-else-if="!snapshot">
       Waiting for the spatial-enabled Keeper.
     </p>
@@ -81,15 +81,22 @@
       Night — you are sleeping. Movement is disabled and you cannot hear or
       speak to other participants. Wait for the Keeper to wake you.
     </p>
-    <template v-else>
+    <template
+      v-if="
+        !snapshot?.night ||
+        (audioEnabled && (snapshot.awake || identity === 'host'))
+      "
+    >
       <p class="spatial-status" role="status">
         {{ participants.length }}/21 in the room.
         {{
-          snapshot.night
-            ? "Night — movement is disabled. Only the active wake group can hear each other."
-            : own
-              ? "Move with WASD or arrow keys."
-              : "Claim a Logbook seat, then enter the room."
+          snapshot?.nominations
+            ? "Nomination phase — movement is locked."
+            : snapshot?.night
+              ? "Night — movement is disabled. Only the active wake group can hear each other."
+              : own
+                ? "Move with WASD or arrow keys."
+                : "Host or join a session and claim a Logbook seat."
         }}
         <span v-if="paused && own">Movement paused.</span>
       </p>
@@ -98,63 +105,115 @@
         ref="map"
         tabindex="0"
         aria-label="Placeholder spatial map. WASD or arrows to move."
-        @focus="focused = true"
-        @click="focused = true"
-        @blur="clearKeys"
-        @keydown="keydown"
-        @keyup="keyup"
+        @pointerdown="focusMap"
       >
-        <div class="spatial-circle">
-          <span>Central Circle</span>
-        </div>
-        <div
-          v-if="own && !snapshot.night"
-          class="personal-radius"
-          :style="radiusStyle"
-        ></div>
-        <div
-          v-for="person in visibleParticipants"
-          :key="person.id"
-          class="spatial-avatar"
-          :class="{
-            own: person.id === identity,
-            nearby: !snapshot.night && nearby[person.id],
-            keeper: person.keeper,
-            'whisper-eligible': canInvite(person.id),
-          }"
-          :style="avatarStyle(person)"
-          :aria-label="`${person.name}${person.keeper ? ', Keeper' : ''}${
-            person.inCircle ? ', central circle' : ''
-          }${speaking[person.id] ? ', Speaking' : ''}${
-            whispering.includes(person.id) ? ', Whispering' : ''
-          }${canInvite(person.id) ? ', Invite to whisper' : ''}`"
-          :role="canInvite(person.id) ? 'button' : undefined"
-          :tabindex="canInvite(person.id) ? 0 : undefined"
-          @click.stop="inviteAvatar(person.id)"
-          @keydown.enter.stop.prevent="inviteAvatar(person.id)"
-          @keydown.space.stop.prevent="inviteAvatar(person.id)"
-        >
-          <span class="avatar-placeholder" aria-hidden="true">{{
-            person.keeper ? "K" : person.name.slice(0, 1).toUpperCase()
-          }}</span>
-          <strong>{{ person.name }}</strong>
-          <small v-if="speaking[person.id]" class="audio-badge">Speaking</small>
-          <small v-if="whispering.includes(person.id)" class="audio-badge"
-            >Whispering</small
+        <div class="spatial-world" :style="worldStyle">
+          <div class="spatial-circle" :style="circleStyle">
+            <TownSquare
+              :embedded="true"
+              v-show="!snapshot?.night || identity === 'host'"
+            />
+            <Intro v-if="!players.length" />
+            <span class="circle-label">Central Circle · Placeholder</span>
+          </div>
+          <div
+            v-if="own && !snapshot?.night"
+            class="personal-radius"
+            :style="radiusStyle"
+          ></div>
+          <div
+            v-for="person in visibleParticipants"
+            :key="person.id"
+            class="spatial-avatar"
+            :class="{
+              own: person.id === identity,
+              nearby: !snapshot?.night && nearby[person.id],
+              keeper: person.keeper,
+              'whisper-eligible': canInvite(person.id),
+              'chat-eligible': canCall(person.id),
+              'logbook-editing': spatial.editing,
+            }"
+            :style="avatarStyle(person)"
+            :aria-label="`${person.name}${person.keeper ? ', Keeper' : ''}${
+              person.inCircle ? ', central circle' : ''
+            }${speaking[person.id] ? ', Speaking' : ''}${
+              whispering.includes(person.id) ? ', Whispering' : ''
+            }${canInvite(person.id) ? ', Invite to whisper' : ''}${canCall(person.id) ? ', Call to chat' : ''}`"
+            :role="
+              canInvite(person.id) || canCall(person.id) ? 'button' : undefined
+            "
+            :tabindex="
+              canInvite(person.id) || canCall(person.id) ? 0 : undefined
+            "
+            @click.stop="inviteAvatar(person.id)"
+            @keydown.enter.stop.prevent="inviteAvatar(person.id)"
+            @keydown.space.stop.prevent="inviteAvatar(person.id)"
           >
-          <small>{{
-            snapshot.night
-              ? "Awake"
-              : person.inCircle
-                ? "In circle"
-                : nearby[person.id]
-                  ? "Nearby"
-                  : "Distant"
-          }}</small>
+            <span class="avatar-placeholder" aria-hidden="true">{{
+              person.keeper ? "K" : person.name.slice(0, 1).toUpperCase()
+            }}</span>
+            <strong>{{ person.name }}</strong>
+            <span v-if="person.chatCall" class="chat-bubble" role="status">
+              ! {{ participantName(person.chatCall.targetId) }}
+            </span>
+            <small v-if="speaking[person.id]" class="audio-badge"
+              >Speaking</small
+            >
+            <small v-if="whispering.includes(person.id)" class="audio-badge"
+              >Whispering</small
+            >
+            <small>{{
+              snapshot?.night
+                ? "Awake"
+                : person.inCircle
+                  ? "In circle"
+                  : nearby[person.id]
+                    ? "Nearby"
+                    : "Distant"
+            }}</small>
+          </div>
         </div>
       </div>
+      <div class="movement-controls" aria-label="Touch movement controls">
+        <button
+          v-for="(key, label) in {
+            Up: 'arrowup',
+            Left: 'arrowleft',
+            Down: 'arrowdown',
+            Right: 'arrowright',
+          }"
+          :key="key"
+          :aria-label="`Move ${label.toLowerCase()}`"
+          :disabled="movementLocked"
+          @pointerdown.prevent="touchStart(key, $event)"
+          @pointerup="keys.delete(key)"
+          @pointercancel="keys.delete(key)"
+          @lostpointercapture="keys.delete(key)"
+          @keydown.enter.prevent="touchStep(key)"
+          @keydown.space.prevent="touchStep(key)"
+        >
+          {{ label }}
+        </button>
+      </div>
+      <details class="room-info" open>
+        <summary>Town &amp; Fates</summary>
+        <TownInfo v-if="players.length" />
+      </details>
+      <details class="chat-controls">
+        <summary>Find someone to chat</summary>
+        <button
+          v-for="person in participants.filter((person) => canCall(person.id))"
+          :key="person.id"
+          @click="inviteAvatar(person.id)"
+        >
+          Call {{ person.name }} to chat
+        </button>
+        <button v-if="own?.chatCall" @click="call(null)">
+          Clear chat call
+        </button>
+      </details>
       <section
-        v-if="audioEnabled && audio.joined && !snapshot.night"
+        v-if="audioEnabled && audio.joined && !snapshot?.night"
         class="whisper-controls"
         aria-label="Whisper controls"
       >
@@ -202,8 +261,8 @@
         </button>
       </section>
       <p class="spatial-hint">
-        Click the map to move. Dialogs, menus, voting, lost focus, and night
-        pause movement.
+        WASD/arrows or touch buttons move. Covering dialogs, lost focus, night
+        and nominations pause movement; small menus do not.
         <template v-if="!audioEnabled"
           >Highlighting previews proximity only; no microphone is
           connected.</template
@@ -217,6 +276,9 @@
 import { mapState } from "vuex";
 import { WORLD, proximity } from "../spatial/geometry";
 import AudioControls from "./AudioControls";
+import TownSquare from "./TownSquare";
+import TownInfo from "./TownInfo";
+import Intro from "./Intro";
 
 const directions = {
   w: [0, -1],
@@ -228,9 +290,11 @@ const directions = {
   d: [1, 0],
   arrowright: [1, 0],
 };
+const textInput =
+  "textarea, select, input:not([type='checkbox']):not([type='radio']):not([type='button']), [contenteditable='true']";
 
 export default {
-  components: { AudioControls },
+  components: { AudioControls, TownSquare, TownInfo, Intro },
   data: () => ({
     focused: false,
     keys: new Set(),
@@ -241,9 +305,13 @@ export default {
     lastSent: 0,
     sequence: 0,
     selectedWakeIds: [],
+    viewport: { width: 800, height: 600 },
+    observer: null,
+    stepTimer: null,
   }),
   computed: {
     ...mapState(["spatial", "session", "modals", "logbook"]),
+    ...mapState("players", ["players"]),
     snapshot() {
       return this.spatial.snapshot;
     },
@@ -295,6 +363,7 @@ export default {
       if (
         !this.own?.inCircle ||
         this.snapshot?.night ||
+        this.snapshot?.nominations ||
         this.whispering.includes(this.identity) ||
         this.incomingInvites.length ||
         this.outgoingInvites.length
@@ -309,17 +378,43 @@ export default {
             WORLD.entryRadius,
       );
     },
-    paused() {
+    movementLocked() {
       return (
-        !this.focused ||
         !this.spatial.connected ||
         !this.own ||
         this.snapshot?.night ||
-        this.logbook.isMenuOpen ||
+        this.snapshot?.nominations ||
         this.session.nomination ||
         Object.values(this.modals).some(Boolean) ||
         document.hidden
       );
+    },
+    paused() {
+      return this.movementLocked || !this.focused;
+    },
+    scale() {
+      return Math.min(this.viewport.width, this.viewport.height) / 440;
+    },
+    camera() {
+      return this.snapshot?.nominations || !this.own
+        ? WORLD.circle
+        : this.rendered[this.identity] || this.own;
+    },
+    worldStyle() {
+      return {
+        width: `${WORLD.width * this.scale}px`,
+        height: `${WORLD.height * this.scale}px`,
+        left: `${this.viewport.width / 2 - this.camera.x * this.scale}px`,
+        top: `${this.viewport.height / 2 - this.camera.y * this.scale}px`,
+      };
+    },
+    circleStyle() {
+      return {
+        left: `${((WORLD.circle.x - WORLD.circle.radius) / WORLD.width) * 100}%`,
+        top: `${((WORLD.circle.y - WORLD.circle.radius) / WORLD.height) * 100}%`,
+        width: `${((WORLD.circle.radius * 2) / WORLD.width) * 100}%`,
+        height: `${((WORLD.circle.radius * 2) / WORLD.height) * 100}%`,
+      };
     },
     radiusStyle() {
       const position = this.rendered[this.identity] || this.own;
@@ -343,6 +438,7 @@ export default {
         });
     },
     snapshot(value, previous) {
+      this.$nextTick(this.measure);
       this.selectedWakeIds = this.selectedWakeIds.filter((id) =>
         value?.participants.some((person) => person.id === id),
       );
@@ -357,6 +453,11 @@ export default {
     window.addEventListener("blur", this.clearKeys);
     window.addEventListener("focus", this.restoreFocus);
     document.addEventListener("visibilitychange", this.visibility);
+    window.addEventListener("keydown", this.keydown);
+    window.addEventListener("keyup", this.keyup);
+    document.addEventListener("focusin", this.inputFocus);
+    this.observer = new ResizeObserver(this.measure);
+    this.$nextTick(this.measure);
     this.frame = requestAnimationFrame(this.animate);
     this.$nextTick(() => this.$refs.map?.focus());
   },
@@ -365,9 +466,59 @@ export default {
     window.removeEventListener("blur", this.clearKeys);
     window.removeEventListener("focus", this.restoreFocus);
     document.removeEventListener("visibilitychange", this.visibility);
-    this.$store.commit("spatial/setOpen", false);
+    window.removeEventListener("keydown", this.keydown);
+    window.removeEventListener("keyup", this.keyup);
+    document.removeEventListener("focusin", this.inputFocus);
+    this.observer.disconnect();
+    clearTimeout(this.stepTimer);
   },
   methods: {
+    measure() {
+      const map = this.$refs.map;
+      if (map) {
+        this.observer.observe(map);
+        this.viewport = { width: map.clientWidth, height: map.clientHeight };
+      }
+    },
+    inputFocus(event) {
+      if (event.target.closest(textInput)) this.keys.clear();
+    },
+    focusMap(event) {
+      if (!event.target.closest("button, input, select, .player, .reminder"))
+        this.$refs.map.focus();
+      this.focused = true;
+    },
+    canCall(id) {
+      const target = this.participants.find((person) => person.id === id);
+      return Boolean(
+        this.own &&
+        target &&
+        id !== this.identity &&
+        !this.snapshot?.night &&
+        !this.snapshot?.nominations &&
+        Math.hypot(target.x - this.own.x, target.y - this.own.y) >=
+          WORLD.radius,
+      );
+    },
+    call(targetId) {
+      this.$store.commit("spatial/command", {
+        command: "spatialChatCall",
+        params: { targetId, epoch: this.snapshot.epoch },
+      });
+    },
+    touchStart(key, event) {
+      if (this.movementLocked) return;
+      event.target.setPointerCapture(event.pointerId);
+      this.focused = true;
+      this.keys.add(key);
+    },
+    touchStep(key) {
+      if (this.movementLocked) return;
+      this.focused = true;
+      this.keys.add(key);
+      clearTimeout(this.stepTimer);
+      this.stepTimer = setTimeout(() => this.keys.clear(), 150);
+    },
     wake(playerIds) {
       this.$store.commit("spatial/setError", "");
       this.$store.commit("spatial/wake", {
@@ -384,6 +535,7 @@ export default {
     },
     inviteAvatar(id) {
       if (this.canInvite(id)) this.whisper("whisperInvite", { targetId: id });
+      else if (this.canCall(id)) this.call(id);
     },
     participantName(id) {
       return (
@@ -414,9 +566,10 @@ export default {
       else this.restoreFocus();
     },
     restoreFocus() {
-      this.focused = document.activeElement === this.$refs.map;
+      this.focused = document.hasFocus();
     },
     keydown(event) {
+      if (event.target.closest(textInput)) return;
       if (
         !directions[event.key.toLowerCase()] ||
         event.ctrlKey ||
@@ -424,15 +577,20 @@ export default {
         event.altKey
       )
         return;
+      if (this.movementLocked) return;
+      this.focused = true;
       event.preventDefault();
       event.stopPropagation();
       if (!this.paused) this.keys.add(event.key.toLowerCase());
     },
     keyup(event) {
+      if (event.target.closest(textInput)) return;
       if (!directions[event.key.toLowerCase()]) return;
       this.keys.delete(event.key.toLowerCase());
-      event.preventDefault();
-      event.stopPropagation();
+      if (!this.session.nomination) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
     },
     avatarStyle(person) {
       const position = this.rendered[person.id] || person;
@@ -496,7 +654,12 @@ export default {
             y: previous.y + (person.y - previous.y) * blend,
           };
         }
-        this.$set(this.rendered, person.id, position);
+        if (
+          !this.rendered[person.id] ||
+          Math.abs(position.x - previous.x) > 0.01 ||
+          Math.abs(position.y - previous.y) > 0.01
+        )
+          this.$set(this.rendered, person.id, position);
         if (this.own && person.id !== this.identity) {
           const allowed =
             (this.own.inCircle && person.inCircle) ||
@@ -513,13 +676,13 @@ export default {
 <style scoped lang="scss">
 @import "../vars";
 .spatial-room {
-  width: min(1000px, 92vw);
-  max-height: 94vh;
-  overflow-y: auto;
-  padding: 12px 20px;
-  border-radius: 12px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  padding: 52px 12px 8px;
   background: rgba(28, 20, 33, 0.94);
-  border: 2px solid #b9b6ac;
   text-align: center;
   z-index: 5;
   font-size: 75%;
@@ -533,16 +696,21 @@ export default {
   }
 }
 .spatial-map {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 10 / 7;
+  height: 100%;
+  overflow: clip;
+  outline-offset: -3px;
+}
+.spatial-world {
+  position: absolute;
   background: #39313c;
   background-image:
     linear-gradient(#ffffff08 1px, transparent 1px),
     linear-gradient(90deg, #ffffff08 1px, transparent 1px);
   background-size: 5% 7.14%;
   border: 1px solid #b9b6ac;
-  overflow: hidden;
-  outline-offset: 3px;
 }
 .spatial-circle {
   position: absolute;
@@ -553,11 +721,126 @@ export default {
   border-radius: 50%;
   border: 2px solid #c1b681;
   background: #c1b68115;
-  span {
+  .circle-label {
+    position: absolute;
+    left: 50%;
+    top: -25px;
+    transform: translateX(-50%);
     display: block;
     margin-top: 15px;
     color: #e5dbaf;
   }
+  :deep(.intro) {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    font-size: 16px;
+  }
+}
+.spatial-room > header,
+.spatial-status,
+.spatial-hint,
+.spatial-error,
+.spatial-room > p,
+.spatial-room > .whisper-controls,
+.spatial-room > .audio-controls {
+  z-index: 40;
+  pointer-events: auto;
+}
+.spatial-room > header {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  font-size: 65%;
+}
+.spatial-status {
+  position: absolute;
+  bottom: 45px;
+  left: 12px;
+  max-width: 50%;
+}
+.spatial-hint {
+  position: absolute;
+  bottom: 4px;
+  left: 12px;
+  max-width: 45%;
+}
+.spatial-room > .audio-controls,
+.spatial-room > .whisper-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 85px;
+  width: min(260px, 40vw);
+  max-height: 30vh;
+  overflow: auto;
+  background: #211d24e6;
+  padding: 8px;
+  font-size: 80%;
+}
+.spatial-room > .whisper-controls {
+  bottom: auto;
+  top: 70px;
+}
+.movement-controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 45;
+  touch-action: none;
+}
+.room-info {
+  position: absolute;
+  top: 75px;
+  left: 12px;
+  z-index: 40;
+  max-width: min(260px, 35vw);
+  background: #211d24df;
+  font-size: 70%;
+}
+.room-info :deep(.info) {
+  position: relative;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  font-size: 14px;
+}
+.chat-controls {
+  position: absolute;
+  bottom: 110px;
+  left: 12px;
+  z-index: 45;
+  background: #211d24df;
+  max-width: 40vw;
+}
+.chat-bubble {
+  position: absolute;
+  bottom: 105%;
+  border-radius: 8px;
+  padding: 3px 8px;
+  background: #f1e6c8;
+  color: #211d24;
+  white-space: nowrap;
+}
+.spatial-avatar {
+  z-index: 35;
+  font-size: 14px;
+}
+.spatial-avatar.chat-eligible,
+.spatial-avatar.whisper-eligible {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.spatial-avatar.logbook-editing {
+  pointer-events: none;
+}
+.sleeping-screen {
+  position: absolute;
+  top: 45%;
+  left: 20%;
+  width: 60%;
+  padding: 30px;
+  background: #211d24;
 }
 .personal-radius {
   position: absolute;

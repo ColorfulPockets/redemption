@@ -500,6 +500,34 @@ test("ordinary movement preserves authorized consumers and updates gain", async 
   assert.equal(t.room.moveChangesAudio("a", { x: 900, y: 600 }), true);
 });
 
+test("M4 personal-radius hard limit, circle sharing and calls preserve audio policy", async () => {
+  const t = setup();
+  await joinAll(t);
+  t.spatial.positions.set("a", { x: 100, y: 100, inCircle: false });
+  t.spatial.positions.set("b", { x: 159, y: 100, inCircle: false });
+  assert.ok(
+    t.room.gain("a", "b") < -30,
+    "Outside-circle audio fades near the 60-unit hard limit",
+  );
+  t.spatial.positions.set("b", { x: 160, y: 100, inCircle: false });
+  assert.equal(
+    t.room.gain("a", "b"),
+    null,
+    "No forwarding at or beyond 60 units",
+  );
+  t.spatial.positions.set("a", { x: 380, y: 350, inCircle: true });
+  t.spatial.positions.set("b", { x: 620, y: 350, inCircle: true });
+  assert.equal(
+    t.room.gain("a", "b"),
+    0,
+    "All ordinary central-circle participants still share audio",
+  );
+  await assert.rejects(t.req("a", "whisperInvite", { targetId: "b" }), {
+    code: "WHISPER_DENIED",
+  });
+  t.room.close();
+});
+
 test("active whispers expire independently, revoke forwarding and mute before public routing", async () => {
   const t = setup();
   await joinAll(t);

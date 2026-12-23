@@ -6,6 +6,8 @@ export default {
     connected: false,
     snapshot: null,
     error: "",
+    editing: false,
+    dismissedRecall: null,
   }),
   mutations: {
     setOpen(state, value) {
@@ -25,5 +27,12 @@ export default {
     },
     move() {},
     wake() {},
+    command() {},
+    setEditing(state, value) {
+      state.editing = value;
+    },
+    dismissRecall(state, value) {
+      state.dismissedRecall = value;
+    },
   },
 };

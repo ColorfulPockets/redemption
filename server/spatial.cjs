@@ -1,12 +1,20 @@
 const crypto = require("node:crypto");
 
-const { WORLD, inside, proximity } = require("../src/spatial/geometry.js");
+const {
+  WORLD,
+  inside,
+  proximity,
+  seatPosition,
+} = require("../src/spatial/geometry.js");
 const COMMANDS = new Set([
   "spatialConfigure",
   "spatialJoin",
   "spatialLeave",
   "spatialMove",
   "spatialWake",
+  "spatialNomination",
+  "spatialChatCall",
+  "spatialRecall",
   "spatialState",
   "spatialError",
 ]);
@@ -22,6 +30,12 @@ class SpatialRoom {
     this.revision = 0;
     this.night = false;
     this.wakeGroup = new Set();
+    this.nominations = false;
+    this.seats = new Map();
+    this.seatCount = 0;
+    this.chatCalls = new Map();
+    this.recall = null;
+    this.recallRevision = 0;
     this.roster = new Map();
     this.members = new Map();
     this.positions = new Map();
@@ -49,6 +63,14 @@ class SpatialRoom {
     )
       throw new Error("Invalid spatial roster or phase.");
     const roster = new Map();
+    const seats = new Map();
+    const seatCount = params.seatCount ?? params.players.length;
+    if (
+      !Number.isInteger(seatCount) ||
+      seatCount < params.players.length ||
+      seatCount > 20
+    )
+      throw new Error("Invalid spatial seat count.");
     for (const player of params.players) {
       if (
         !secureId(player.id) ||
@@ -62,8 +84,19 @@ class SpatialRoom {
         );
       }
       roster.set(player.id, player.name);
+      const seat = player.seat ?? seats.size;
+      if (
+        !Number.isInteger(seat) ||
+        seat < 0 ||
+        seat >= seatCount ||
+        [...seats.values()].includes(seat)
+      )
+        throw new Error("Invalid or duplicate spatial seat.");
+      seats.set(player.id, seat);
     }
     this.roster = roster;
+    this.seats = seats;
+    this.seatCount = seatCount;
     for (const id of this.members.keys()) {
       if (id !== "host" && !roster.has(id)) this.members.delete(id);
     }
@@ -78,6 +111,8 @@ class SpatialRoom {
     }
     if (params.night !== this.night) {
       this.night = params.night;
+      this.nominations = false;
+      this.chatCalls.clear();
       this.wakeGroup.clear();
       this.epoch++;
       for (const member of this.members.values()) {
@@ -86,6 +121,8 @@ class SpatialRoom {
         member.sequence = -1;
       }
     }
+    if (this.nominations) this.reseat();
+    this.clearChatCalls();
     this.dirty = true;
   }
 
@@ -100,12 +137,8 @@ class SpatialRoom {
       );
     }
     if (!existing) {
-      const index = this.positions.size;
-      const position = this.positions.get(id) || {
-        x: WORLD.circle.x + 120 * Math.cos(index * 2.4),
-        y: WORLD.circle.y + 120 * Math.sin(index * 2.4),
-        inCircle: true,
-      };
+      const position =
+        (!this.nominations && this.positions.get(id)) || this.seatFor(id);
       this.positions.set(id, position);
       this.members.set(id, {
         connection,
@@ -123,6 +156,8 @@ class SpatialRoom {
   leave(id, connection) {
     if (this.members.get(id)?.connection === connection) {
       this.members.delete(id);
+      this.chatCalls.delete(id);
+      this.clearChatCalls();
       if (this.wakeGroup.has(id)) {
         if (id === "host") this.wakeGroup.clear();
         else {
@@ -134,6 +169,95 @@ class SpatialRoom {
       this.lastActive = Date.now();
       this.dirty = true;
     }
+  }
+
+  seatFor(id) {
+    return id === "host"
+      ? { x: WORLD.circle.x, y: WORLD.circle.y, inCircle: true }
+      : seatPosition(this.seats.get(id), this.seatCount);
+  }
+
+  reseat() {
+    for (const id of this.members.keys())
+      this.positions.set(id, this.seatFor(id));
+  }
+
+  keeper(id, connection, params) {
+    if (id !== "host" || this.members.get(id)?.connection !== connection)
+      throw new Error(
+        "Only the connected Keeper can change room phases or calls.",
+      );
+    if (!params || params.epoch !== this.epoch)
+      throw new Error("Stale room command.");
+  }
+
+  nomination(id, connection, params) {
+    this.keeper(id, connection, params);
+    if (this.night || typeof params.active !== "boolean")
+      throw new Error("Nomination phase is available only during day.");
+    if (this.nominations === params.active) return;
+    this.nominations = params.active;
+    this.chatCalls.clear();
+    this.epoch++;
+    if (params.active) this.reseat();
+    for (const member of this.members.values()) {
+      member.lastMove = Date.now();
+      member.sequence = -1;
+      member.movementBudget = 0;
+    }
+    this.dirty = true;
+  }
+
+  callBack(id, connection, params) {
+    this.keeper(id, connection, params);
+    if (typeof params.active !== "boolean")
+      throw new Error("Invalid circle call.");
+    this.recall = params.active ? { id: ++this.recallRevision } : null;
+    this.dirty = true;
+  }
+
+  chatCall(id, connection, params, now = Date.now()) {
+    if (this.members.get(id)?.connection !== connection)
+      throw new Error("Join the room before calling another participant.");
+    if (
+      !params ||
+      params.epoch !== this.epoch ||
+      this.night ||
+      this.nominations
+    )
+      throw new Error(
+        "Chat calls are available only during free daytime movement.",
+      );
+    const target = params.targetId;
+    if (target === null) this.chatCalls.delete(id);
+    else {
+      const a = this.positions.get(id),
+        b = this.positions.get(target);
+      if (
+        target === id ||
+        !this.members.has(target) ||
+        !a ||
+        !b ||
+        Math.hypot(a.x - b.x, a.y - b.y) < WORLD.radius
+      )
+        throw new Error(
+          "Choose a connected avatar outside your personal radius.",
+        );
+      this.chatCalls.set(id, { targetId: target, expiresAt: now + 15000 });
+    }
+    this.dirty = true;
+  }
+
+  clearChatCalls(now = Date.now()) {
+    for (const [id, call] of this.chatCalls)
+      if (
+        !this.members.has(id) ||
+        !this.members.has(call.targetId) ||
+        call.expiresAt <= now
+      ) {
+        this.chatCalls.delete(id);
+        this.dirty = true;
+      }
   }
 
   wake(id, connection, params) {
@@ -171,6 +295,8 @@ class SpatialRoom {
     if (member.budget < 1) throw new Error("Spatial movement rate exceeded.");
     member.budget--;
     if (this.night) throw new Error("Movement is disabled at night.");
+    if (this.nominations)
+      throw new Error("Movement is disabled during nominations.");
     if (
       !params ||
       params.epoch !== this.epoch ||
@@ -208,12 +334,15 @@ class SpatialRoom {
   }
 
   snapshot(viewer = "host") {
+    this.clearChatCalls();
     const awake = !this.night || this.wakeGroup.has(viewer);
     return {
       world: WORLD,
       epoch: this.epoch,
       revision: ++this.revision,
       night: this.night,
+      nominations: this.nominations,
+      recall: this.recall,
       awake,
       wakeGroup: viewer === "host" || awake ? [...this.wakeGroup] : [],
       eligibleIds: ["host", ...this.roster.keys()],
@@ -229,10 +358,21 @@ class SpatialRoom {
           id,
           name: id === "host" ? "Keeper" : this.roster.get(id),
           keeper: id === "host",
+          ...(this.chatCalls.has(id)
+            ? { chatCall: this.chatCalls.get(id) }
+            : {}),
           ...this.positions.get(id),
         })),
     };
   }
 }
 
-module.exports = { SpatialRoom, WORLD, COMMANDS, secureId, inside, proximity };
+module.exports = {
+  SpatialRoom,
+  WORLD,
+  COMMANDS,
+  secureId,
+  inside,
+  proximity,
+  seatPosition,
+};

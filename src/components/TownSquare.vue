@@ -6,6 +6,8 @@
       public: logbook.isPublic,
       spectator: session.isSpectator,
       vote: session.nomination,
+      embedded,
+      'editing-disabled': embedded && !spatial.editing,
     }"
   >
     <ul class="circle" :class="['size-' + players.length]">
@@ -13,6 +15,7 @@
         v-for="(player, index) in players"
         :key="index"
         :player="player"
+        :placement="embedded ? placement(index) : {}"
         :is-nominating="nominate === players.indexOf(player)"
         @trigger="handleTrigger(index, $event)"
         :class="{
@@ -105,8 +108,10 @@ import Player from "./Player";
 import Token from "./Token";
 import ReminderModal from "./modals/ReminderModal";
 import RoleModal from "./modals/RoleModal";
+import { WORLD, seatPosition } from "../spatial/geometry";
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: {
     Player,
     Token,
@@ -115,7 +120,7 @@ export default {
   },
   computed: {
     ...mapGetters({ nightOrder: "players/nightOrder" }),
-    ...mapState(["logbook", "roles", "session", "bluffs", "npcs"]),
+    ...mapState(["logbook", "roles", "session", "bluffs", "npcs", "spatial"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -130,6 +135,16 @@ export default {
     };
   },
   methods: {
+    placement(index) {
+      const position = seatPosition(index, this.players.length);
+      return {
+        left: `${((position.x - WORLD.circle.x + WORLD.circle.radius) / (WORLD.circle.radius * 2)) * 100}%`,
+        top: `${((position.y - WORLD.circle.y + WORLD.circle.radius) / (WORLD.circle.radius * 2)) * 100}%`,
+        width: `${Math.min(50, 700 / Math.max(1, this.players.length)) / 3.6}%`,
+        height: "auto",
+        transform: "translate(-50%, -50%)",
+      };
+    },
     formatNightReminder(text) {
       return text
         .replace(/\*(.*?)\*/g, "<b>$1</b>")
@@ -292,6 +307,43 @@ export default {
   align-items: center;
   align-content: center;
   justify-content: center;
+}
+
+#townsquare.embedded {
+  padding: 0;
+  .circle {
+    width: 100%;
+    height: 100%;
+    > li > * {
+      transform: none;
+    }
+    > li > .player {
+      margin: 0;
+    }
+    > li > .reminder {
+      margin-left: 25%;
+    }
+  }
+  &.editing-disabled .circle > li > .player,
+  &.editing-disabled .circle > li > .reminder,
+  &.editing-disabled .circle > li > .player * {
+    pointer-events: none;
+  }
+  > .bluffs,
+  > .npcs {
+    left: 0;
+    font-size: 12px;
+    ul li {
+      width: 45px;
+      height: 45px;
+    }
+  }
+  > .bluffs {
+    bottom: -55px;
+  }
+  > .npcs {
+    top: -45px;
+  }
 }
 
 .circle {

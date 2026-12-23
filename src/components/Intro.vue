@@ -11,8 +11,9 @@
       <span class="button" @click="toggleMenu">
         <font-awesome-icon icon="cog" /> Menu
       </span>
-      on the top right or by pressing <b>[A]</b>. You can also join a game
-      session by pressing <b>[J]</b>.<br />
+      on the top right
+      <template v-if="!spatial.available">or by pressing <b>[A]</b></template
+      >. You can also join a game session by pressing <b>[J]</b>.<br />
       <div class="footer">
         Artwork marked PLACEHOLDER is temporary and should be replaced with
         Redemption of Fell Harbor assets.
@@ -22,9 +23,10 @@
 </template>
 
 <script>
-import { mapMutations } from "vuex";
+import { mapMutations, mapState } from "vuex";
 
 export default {
+  computed: mapState(["spatial"]),
   methods: mapMutations(["toggleMenu"]),
 };
 </script>

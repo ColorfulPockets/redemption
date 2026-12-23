@@ -54,6 +54,39 @@
             <template v-if="logbook.isNight">Switch to Day</template>
             <em>[S]</em>
           </li>
+          <template
+            v-if="
+              spatial.available && session.sessionId && !session.isSpectator
+            "
+          >
+            <li
+              v-if="!spatial.snapshot?.night"
+              @click="
+                roomCommand('spatialNomination', {
+                  active: !spatial.snapshot?.nominations,
+                })
+              "
+            >
+              {{
+                spatial.snapshot?.nominations
+                  ? "End Nomination phase"
+                  : "Start Nomination phase"
+              }}
+            </li>
+            <li
+              @click="
+                roomCommand('spatialRecall', {
+                  active: !spatial.snapshot?.recall,
+                })
+              "
+            >
+              {{
+                spatial.snapshot?.recall
+                  ? "Clear circle call"
+                  : "Call everyone back"
+              }}
+            </li>
+          </template>
           <li
             @click="toggleNightOrder"
             v-if="players.length && !session.isSpectator"
@@ -271,7 +304,7 @@ export default {
         !this.npcs.some((npc) => npc.id === "tor")
       );
     },
-    ...mapState(["logbook", "session", "town", "npcs"]),
+    ...mapState(["logbook", "session", "town", "npcs", "spatial"]),
     ...mapState("players", ["players"]),
   },
   data() {
@@ -280,6 +313,20 @@ export default {
     };
   },
   methods: {
+    roomCommand(command, params) {
+      this.$store.commit("spatial/setError", "");
+      if (!this.spatial.connected || !this.spatial.snapshot) {
+        this.$store.commit(
+          "spatial/setError",
+          "Room connection is unavailable. Reconnect before changing phases or calls.",
+        );
+        return;
+      }
+      this.$store.commit("spatial/command", {
+        command,
+        params: { ...params, epoch: this.spatial.snapshot?.epoch },
+      });
+    },
     setBackground() {
       const background = prompt("Enter custom background URL");
       if (background || background === "") {
@@ -519,6 +566,13 @@ export default {
   50% {
     opacity: 0.5;
     color: gray;
+  }
+}
+
+#controls .menu:not(.open) {
+  pointer-events: none;
+  > svg {
+    pointer-events: auto;
   }
 }
 

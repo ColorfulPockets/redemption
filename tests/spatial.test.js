@@ -5,6 +5,7 @@ const {
   WORLD,
   inside,
   proximity,
+  seatPosition,
 } = require("../server/spatial.cjs");
 
 const secret = "a".repeat(64);
@@ -123,10 +124,11 @@ assert.equal(inside({ x: 670, y: 350 }), true);
 assert.equal(inside({ x: 675, y: 350 }), false);
 assert.equal(inside({ x: 675, y: 350 }, true), true);
 assert.equal(inside({ x: 681, y: 350 }, true), false);
-assert.equal(proximity({ x: 0, y: 0 }, { x: 159, y: 0 }), true);
-assert.equal(proximity({ x: 0, y: 0 }, { x: 170, y: 0 }), false);
-assert.equal(proximity({ x: 0, y: 0 }, { x: 170, y: 0 }, true), true);
-assert.equal(proximity({ x: 0, y: 0 }, { x: 180, y: 0 }, true), false);
+assert.equal(WORLD.radius * 3, WORLD.circle.radius);
+assert.equal(proximity({ x: 0, y: 0 }, { x: 49, y: 0 }), true);
+assert.equal(proximity({ x: 0, y: 0 }, { x: 55, y: 0 }), false);
+assert.equal(proximity({ x: 0, y: 0 }, { x: 55, y: 0 }, true), true);
+assert.equal(proximity({ x: 0, y: 0 }, { x: 60, y: 0 }, true), false);
 const waking = new SpatialRoom(secret);
 waking.configure("host", { players: roster.slice(0, 3), night: true });
 const keeper = {};
@@ -238,6 +240,125 @@ assert.throws(
       1000,
     ),
   /rate/,
+);
+const phases = new SpatialRoom(secret);
+phases.configure("host", {
+  night: false,
+  seatCount: 5,
+  players: [{ ...roster[0], seat: 3 }],
+});
+const phaseHost = {},
+  phasePlayer = {};
+phases.join("host", phaseHost);
+phases.join(identities[0], phasePlayer);
+assert.deepEqual(phases.positions.get(identities[0]), seatPosition(3, 5));
+assert.deepEqual(phases.positions.get("host"), {
+  x: 500,
+  y: 350,
+  inCircle: true,
+});
+assert.throws(
+  () =>
+    phases.nomination(identities[0], phasePlayer, {
+      epoch: phases.epoch,
+      active: true,
+    }),
+  /Keeper/,
+);
+assert.throws(
+  () => phases.nomination("host", {}, { epoch: phases.epoch, active: true }),
+  /Keeper/,
+);
+assert.throws(
+  () => phases.nomination("host", phaseHost, { epoch: 0, active: true }),
+  /Stale/,
+);
+const oldPositions = structuredClone([...phases.positions]);
+phases.callBack("host", phaseHost, { epoch: phases.epoch, active: true });
+assert.deepEqual(
+  [...phases.positions],
+  oldPositions,
+  "Notification-only recall cannot teleport",
+);
+assert.equal(phases.snapshot(identities[0]).recall.id, phases.recall.id);
+assert.throws(
+  () =>
+    phases.callBack(identities[0], phasePlayer, {
+      epoch: phases.epoch,
+      active: false,
+    }),
+  /Keeper/,
+);
+phases.chatCall(identities[0], phasePlayer, {
+  epoch: phases.epoch,
+  targetId: "host",
+});
+assert.equal(
+  phases.snapshot().participants.find((p) => p.id === identities[0]).chatCall
+    .targetId,
+  "host",
+);
+phases.clearChatCalls(Date.now() + 15001);
+assert.equal(phases.chatCalls.size, 0);
+phases.chatCall(identities[0], phasePlayer, {
+  epoch: phases.epoch,
+  targetId: "host",
+});
+phases.positions.set(identities[0], { x: 900, y: 600, inCircle: false });
+phases.nomination("host", phaseHost, { epoch: phases.epoch, active: true });
+assert.deepEqual(phases.positions.get(identities[0]), seatPosition(3, 5));
+assert.equal(phases.chatCalls.size, 0);
+assert.throws(
+  () =>
+    phases.move(identities[0], phasePlayer, {
+      epoch: phases.epoch,
+      sequence: 0,
+      x: 500,
+      y: 350,
+    }),
+  /nominations/,
+);
+assert.throws(
+  () =>
+    phases.chatCall(identities[0], phasePlayer, {
+      epoch: phases.epoch,
+      targetId: "host",
+    }),
+  /free daytime/,
+);
+phases.leave(identities[0], phasePlayer);
+phases.positions.set(identities[0], { x: 900, y: 600 });
+phases.join(identities[0], phasePlayer);
+assert.deepEqual(
+  phases.positions.get(identities[0]),
+  seatPosition(3, 5),
+  "Nomination reconnect restores seat position",
+);
+phases.nomination("host", phaseHost, { epoch: phases.epoch, active: false });
+phases.chatCall(identities[0], phasePlayer, {
+  epoch: phases.epoch,
+  targetId: "host",
+});
+phases.leave("host", phaseHost);
+assert.equal(phases.chatCalls.size, 0, "Target departure clears chat call");
+phases.join("host", phaseHost);
+phases.positions.set(identities[0], { x: 510, y: 350, inCircle: true });
+assert.throws(
+  () =>
+    phases.chatCall(identities[0], phasePlayer, {
+      epoch: phases.epoch,
+      targetId: "host",
+    }),
+  /outside/,
+);
+phases.callBack("host", phaseHost, { epoch: phases.epoch, active: false });
+assert.equal(phases.recall, null);
+phases.configure("host", { night: true, players: [roster[0]] });
+assert.equal(phases.nominations, false);
+assert.throws(
+  () =>
+    phases.nomination("host", phaseHost, { epoch: phases.epoch, active: true }),
+  /day/,
 );
 console.log(
   "Spatial authentication, 21-member identity, movement bounds/rate/epoch, reconnect and geometry checks passed.",

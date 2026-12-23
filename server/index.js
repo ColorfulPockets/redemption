@@ -418,6 +418,15 @@ wss.on("connection", function connection(ws, req) {
             case "spatialWake":
               room.wake(ws.playerId, ws, params);
               break;
+            case "spatialNomination":
+              room.nomination(ws.playerId, ws, params);
+              break;
+            case "spatialChatCall":
+              room.chatCall(ws.playerId, ws, params);
+              break;
+            case "spatialRecall":
+              room.callBack(ws.playerId, ws, params);
+              break;
             default:
               throw new Error("Clients cannot publish spatial snapshots.");
           }
@@ -425,8 +434,15 @@ wss.on("connection", function connection(ws, req) {
         if (audio) {
           const mediaRoom = audio.room(ws.channel, room);
           const invalidate =
-            command !== "spatialMove" ||
-            mediaRoom.moveChangesAudio(ws.playerId, params);
+            [
+              "spatialConfigure",
+              "spatialJoin",
+              "spatialLeave",
+              "spatialWake",
+              "spatialNomination",
+            ].includes(command) ||
+            (command === "spatialMove" &&
+              mediaRoom.moveChangesAudio(ws.playerId, params));
           mediaRoom.change(change, invalidate).catch((error) => {
             if (ws.readyState === WebSocket.OPEN) {
               ws.send(JSON.stringify(["spatialError", error.message]));
@@ -627,6 +643,7 @@ const spatialInterval = spatialEnabled
           audio?.delete(channel);
           continue;
         }
+        room.clearChatCalls();
         if (!room.dirty) continue;
         room.dirty = false;
         for (const peer of peers)

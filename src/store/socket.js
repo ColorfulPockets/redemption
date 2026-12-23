@@ -112,7 +112,8 @@ class LiveSession {
     if (this._store.state.spatial?.available) {
       this._store.commit("spatial/setConnected", true);
       this.configureSpatial();
-      if (this._store.state.spatial.open) this._send("spatialJoin", {});
+      if (this._store.state.spatial.open && !this._isSpectator)
+        this._send("spatialJoin", {});
     }
     if (this._isSpectator) {
       this._sendDirect(
@@ -385,10 +386,12 @@ class LiveSession {
     if (!this._store.state.spatial?.available || this._isSpectator) return;
     this._send("spatialConfigure", {
       night: this._store.state.logbook.isNight,
+      seatCount: this._store.state.players.players.length,
       players: this._store.state.players.players
         .map((player, index) => ({
           id: player.id,
           name: player.name?.trim().slice(0, 80) || `Player ${index + 1}`,
+          seat: index,
         }))
         .filter((player) => player.id?.startsWith("__s_")),
     });
@@ -1261,6 +1264,9 @@ export default (store) => {
         break;
       case "spatial/wake":
         session._send("spatialWake", payload);
+        break;
+      case "spatial/command":
+        session._send(payload.command, payload.params);
         break;
       case "session/setSessionId":
         if (state.session.sessionId) {
